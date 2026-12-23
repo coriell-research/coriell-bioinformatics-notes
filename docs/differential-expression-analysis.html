@@ -303,7 +303,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <ol type="1">
 <li>Quality control of the fastq files with a tool like <a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a> or <a href="https://github.com/OpenGene/fastp">fastp</a> and more recently, <a href="https://seqeralabs.github.io/RustQC/">RustQC</a></li>
 <li>Alignment of fastq files to a reference genome using a splice-aware aligner like <a href="https://github.com/alexdobin/STAR">STAR</a> <em>or</em> transcript quantification using a pseudoaligner like <a href="https://combine-lab.github.io/salmon/">Salmon</a>.</li>
-<li>If using a genome aligner, read counting with <a href="https://bioconductor.org/packages/release/bioc/html/Rsubread.html">Rsubread::featureCounts</a> or <a href="https://htseq.readthedocs.io/en/release_0.11.1/count.html">HTSeq count</a> to generate gene counts. If using a transcript aligner, importing gene-level counts using the appropriate offsets with <a href="https://bioconductor.org/packages/release/bioc/html/tximport.html">tximport</a> or <a href="https://bioconductor.org/packages/release/bioc/html/tximeta.html">tximeta</a></li>
+<li>If using a genome aligner, read counting with <a href="https://bioconductor.org/packages/release/bioc/html/Rsubread.html">Rsubread::featureCounts</a> or <a href="https://htseq.readthedocs.io/en/release_0.11.1/count.html">HTSeq count</a> to generate gene counts. If using a transcript aligner, importing gene-level counts using length-corrected counts (or the appropriate offsets) with <a href="https://bioconductor.org/packages/release/bioc/html/tximport.html">tximport</a> or <a href="https://bioconductor.org/packages/release/bioc/html/tximeta.html">tximeta</a></li>
 <li>Quality control plots of the count level data including PCA, heatmaps, relative-log expression boxplots, density plots of count distributions, and parallel coordinate plots of libraries. Additionally, check the assumptions of global scaling normalization.</li>
 <li>Differential expression testing on the raw counts using <a href="https://bioconductor.org/packages/release/bioc/html/edgeR.html">edgeR</a>, <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeq2</a>, <a href="https://bioconductor.org/packages/release/bioc/html/baySeq.html">baySeq</a>, or <a href="https://bioconductor.org/packages/release/bioc/html/limma.html">limma::voom</a></li>
 <li>Creation of results plots such as volcano or MA plots.</li>
@@ -320,7 +320,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <h2 class="anchored" data-anchor-id="quality-control">Quality Control</h2>
 <p><a href="https://github.com/OpenGene/fastp">fastp</a> has quickly become my favorite tool for QC’ing fastq files primarily because it is fast and produces nice looking output files that are also amenable to summarization with <a href="https://multiqc.info/">MultiQC</a>. fastp can also perform adapter trimming on paired-end reads. I tend to fall in the camp that believes read quality trimming is <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7671312/">not necessary</a> for RNA-seq alignment. However, I have never experienced <em>worse</em> results after using the adapter trimming with fastp so I leave it be and just inspect the output carefully.</p>
 <p>A simple bash script for running fastp over a set of fastq files might look something like this:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Run fastp on the raw fastq files&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;FQ=/path/to/00_fastq       # Directory containing raw fastq files&quot;,&quot;SAMPLES=sample-names.txt   # A text file listing basenames of fastq files&quot;,&quot;OUT=/path/to/put/01_fastp  # Where to save the fastp results&quot;,&quot;THREADS=8&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;for SAMPLE in $(cat $SAMPLES)&quot;,&quot;do&quot;,&quot;    fastp -i $FQ/${SAMPLE}_R1.fq.gz \&quot;,&quot;          -I $FQ/${SAMPLE}_R2.fq.gz \&quot;,&quot;          -o $OUT/${SAMPLE}.trimmed.1.fq.gz \&quot;,&quot;          -O $OUT/${SAMPLE}.trimmed.2.fq.gz \&quot;,&quot;          -h $OUT/${SAMPLE}.fastp.html \&quot;,&quot;          -j $OUT/${SAMPLE}.fastp.json \&quot;,&quot;          --detect_adapter_for_pe \&quot;,&quot;          -w $THREADS&quot;,&quot;done&quot;]">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Run fastp on the raw fastq files</span></span>
@@ -361,7 +361,7 @@ Treatment3</code></pre>
 <section id="salmon" class="level3">
 <h3 class="anchored" data-anchor-id="salmon">Salmon</h3>
 <p>I tend to perform quantification with Salmon to obtain transcript-level counts for each sample. A simple bash script for performing quantification with Salmon looks like:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Perform transcript quantification with Salmon&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;SAMPLES=sample-names.txt  # Same sample-names.txt file as above  &quot;,&quot;IDX=/path/to/salmon-idx   # Index used by Salmon&quot;,&quot;FQ=/path/to/01_fastp      # Directory containing the fastp output&quot;,&quot;OUT=/path/to/02_quants    # Where to save the Salmon results&quot;,&quot;THREADS=12&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;for SAMPLE in $(cat $SAMPLES)&quot;,&quot;do&quot;,&quot;    salmon quant \&quot;,&quot;           -i $IDX \&quot;,&quot;           -l A \&quot;,&quot;           -1 $FQ/${SAMPLE}.trimmed.1.fq.gz \&quot;,&quot;           -2 $FQ/${SAMPLE}.trimmed.2.fq.gz \&quot;,&quot;           --gcBias \&quot;,&quot;           --seqBias \&quot;,&quot;           --threads $THREADS \&quot;,&quot;           -o $OUT/${SAMPLE}_quants&quot;,&quot;done&quot;]">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform transcript quantification with Salmon</span></span>
@@ -394,8 +394,8 @@ Treatment3</code></pre>
 </section>
 <section id="star" class="level3">
 <h3 class="anchored" data-anchor-id="star">STAR</h3>
-<p>Sometimes I also need to produce genomic coordinates for alignments. For this purpose I tend to use <a href="https://github.com/alexdobin/STAR">STAR</a> to generate BAM files as well as produce gene-level counts with it’s inbuilt HTSeq-count functionality. A simple bash script for running STAR might look like:</p>
-<div class="cell">
+<p>Sometimes I also need to produce genomic coordinates for alignments. For this purpose I tend to use <a href="https://github.com/alexdobin/STAR">STAR</a> to generate BAM files as well as produce gene-level counts with its inbuilt HTSeq-count functionality. A simple bash script for running STAR might look like:</p>
+<div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Align reads with STAR&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;SAMPLES=sample-names.txt   # Same sample-names.txt file as above&quot;,&quot;FQ=/path/to/01_fastp       # Directory containing the fastp output&quot;,&quot;OUT=/path/to/03_STAR_outs  # Where to save the STAR results&quot;,&quot;IDX=/path/to/STAR-idx      # Index used by STAR for alignment&quot;,&quot;THREADS=24&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;for SAMPLE in $(cat $SAMPLES)&quot;,&quot;do&quot;,&quot;  STAR --runThreadN $THREADS \&quot;,&quot;       --genomeDir $IDX \&quot;,&quot;       --readFilesIn ${FQ}/${SAMPLE}.trimmed.1.fq.gz ${FQ}/${SAMPLE}.trimmed.2.fq.gz \&quot;,&quot;       --readFilesCommand zcat \&quot;,&quot;       --outFilterType BySJout \&quot;,&quot;       --outFileNamePrefix ${OUT}/${SAMPLE}_ \&quot;,&quot;       --alignSJoverhangMin 8 \&quot;,&quot;       --alignSJDBoverhangMin 1 \&quot;,&quot;       --outFilterMismatchNmax 999 \&quot;,&quot;       --outFilterMismatchNoverReadLmax 0.04 \&quot;,&quot;       --alignIntronMin 20 \&quot;,&quot;       --alignIntronMax 1000000 \&quot;,&quot;       --alignMatesGapMax 1000000 \&quot;,&quot;       --outMultimapperOrder Random \&quot;,&quot;       --outSAMtype BAM SortedByCoordinate \&quot;,&quot;       --quantMode GeneCounts;&quot;,&quot;done&quot;]">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Align reads with STAR</span></span>
@@ -440,8 +440,9 @@ Treatment3</code></pre>
 <section id="importing-transcript-level-counts-from-salmon" class="level3">
 <h3 class="anchored" data-anchor-id="importing-transcript-level-counts-from-salmon">Importing transcript-level counts from <code>Salmon</code></h3>
 <p>We use <code>R</code> to import the quant files into the active session. <code>tximeta</code> will download the appropriate metadata for the reference genome used and import the results as a <code>SummarizedExperiment</code> object. Check out the <a href="https://coriell-research.github.io/coriell/articles/Practical-analysis-with-SummarizedExperiments.html">tutorial</a> for working with <code>SummarizedExperiment</code> objects if you are unfamiliar with their structure.</p>
-<p>The code below will create a data.frame mapping sample names to file paths containing quantification results. This data.frame is then used by <code>tximeta</code> to import <code>Salmon</code> quantification results at the transcript level (along with transcript annotations). Then, we use <code>summarizeToGene()</code> to summarize the tx counts to the gene level. Finally, we transform the <code>SummarizedExperiment</code> object to a <code>DGEList</code> for use in downstream analysis with <code>edgeR</code></p>
-<div class="cell">
+<p>The code below will create a data.frame mapping sample names to file paths containing quantification results. This data.frame is then used by <code>tximeta</code> to import <code>Salmon</code> quantification results at the transcript level (along with transcript annotations). Then, we use <code>summarizeToGene()</code> to summarize the tx counts to the gene level. Finally, we transform the <code>SummarizedExperiment</code> object to a <code>DGEList</code> for use in downstream analysis with <code>edgeR</code>.</p>
+<p>We use <code>countsFromAbundance = "lengthScaledTPM"</code> when summarizing to the gene level. Isoform switching between conditions can change a gene’s average transcript length, which makes raw summed counts biased for gene-level testing. <code>lengthScaledTPM</code> takes the TPM values (which are already length-normalized), scales them by each gene’s average transcript length <em>across all samples</em>, and then rescales them to each library’s size. The resulting ‘pseudo-counts’ are corrected for differences in transcript length between samples, so no additional offset matrix is needed for <code>edgeR</code>. By contrast, <code>scaledTPM</code> only scales TPMs back up to the library size and does <em>not</em> correct for changes in transcript length. See the <a href="https://f1000research.com/articles/4-1521">tximport paper</a> for details.</p>
+<div class="cell" data-original.code="[&quot;library(tximeta)&quot;,&quot;library(edgeR)&quot;,&quot;&quot;,&quot;&quot;,&quot;quant_files <- list.files(&quot;,&quot;  path = &quot;02_quants&quot;,&quot;,&quot;  pattern = &quot;quant.sf&quot;,&quot;,&quot;  full.names = TRUE,&quot;,&quot;  recursive = TRUE&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Extract samples names from filepaths&quot;,&quot;names(quant_files) <- sub(&quot;_quants$&quot;, &quot;&quot;, basename(dirname(quant_files)))&quot;,&quot;&quot;,&quot;# Create metadata for import&quot;,&quot;coldata <- data.frame(&quot;,&quot;  names = names(quant_files),&quot;,&quot;  files = quant_files,&quot;,&quot;  group = factor(rep(c(&quot;Control&quot;, &quot;Treatment&quot;), each = 3))&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Import transcript counts with tximeta&quot;,&quot;se <- tximeta(coldata)&quot;,&quot;&quot;,&quot;# Summarize tx counts to the gene-level&quot;,&quot;gse <- summarizeToGene(se, countsFromAbundance = &quot;lengthScaledTPM&quot;)&quot;,&quot;&quot;,&quot;# Import into edgeR for downstream analysis&quot;,&quot;y <- SE2DGEList(gse)&quot;]">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tximeta)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(edgeR)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -454,55 +455,54 @@ Treatment3</code></pre>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract samples names from filepaths</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(quant_files) <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"02_quants"</span>, <span class="st">""</span>, quant_files, <span class="at">fixed =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(quant_files) <span class="ot">&lt;-</span> <span class="fu">gsub</span>(</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"_quants/quant.sf"</span>,</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">""</span>,</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(quant_files),</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">fixed =</span> <span class="cn">TRUE</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Create metadata for import</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>coldata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">names =</span> <span class="fu">names</span>(quant_files),</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">files =</span> quant_files,</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">each =</span> <span class="dv">3</span>))</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(quant_files) <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">"_quants$"</span>, <span class="st">""</span>, <span class="fu">basename</span>(<span class="fu">dirname</span>(quant_files)))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Create metadata for import</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>coldata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">names =</span> <span class="fu">names</span>(quant_files),</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">files =</span> quant_files,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">each =</span> <span class="dv">3</span>))</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Import transcript counts with tximeta</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">tximeta</span>(coldata)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Summarize tx counts to the gene-level</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>gse <span class="ot">&lt;-</span> <span class="fu">summarizeToGene</span>(se, <span class="at">countsFromAbundance =</span> <span class="st">"lengthScaledTPM"</span>)</span>
 <span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Import transcript counts with tximeta</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">tximeta</span>(coldata)</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Summarize tx counts to the gene-level</span></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>gse <span class="ot">&lt;-</span> <span class="fu">summarizeToGene</span>(se, <span class="at">countsFromAbundance =</span> <span class="st">"scaledTPM"</span>)</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Import into edgeR for downstream analysis</span></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">SE2DGEList</span>(gse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Import into edgeR for downstream analysis</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">SE2DGEList</span>(gse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="importing-gene-counts-from-star" class="level3">
 <h3 class="anchored" data-anchor-id="importing-gene-counts-from-star">Importing gene counts from STAR</h3>
 <p>If you used STAR to generate counts with HTSeq-count then <code>edgeR</code> can directly import the results for downstream analysis like so:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(edgeR)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Specify the filepaths to gene counts from STAR&quot;,&quot;count_files <- list.files(&quot;,&quot;  path = &quot;03_STAR_outs&quot;,&quot;,&quot;  pattern = &quot;_ReadsPerGene\\.out\\.tab$&quot;,&quot;,&quot;  full.names = TRUE&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Name the file with their sample names&quot;,&quot;names(count_files) <- sub(&quot;_ReadsPerGene\\.out\\.tab$&quot;, &quot;&quot;, basename(count_files))&quot;,&quot;&quot;,&quot;# Import HTSeq counts into a DGEList. The STAR files have no header row.&quot;,&quot;y <- readDGE(&quot;,&quot;  files = count_files,&quot;,&quot;  columns = c(1, 2), # Gene name and 'unstranded' count columns&quot;,&quot;  header = FALSE,&quot;,&quot;  group = factor(rep(c(&quot;Control&quot;, &quot;Treatment&quot;), each = 3)),&quot;,&quot;  labels = names(count_files)&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Remove the STAR summary rows (N_unmapped, N_multimapping, N_noFeature,&quot;,&quot;# N_ambiguous) which are not genes&quot;,&quot;y <- y[!grepl(&quot;^N_&quot;, rownames(y)), , keep.lib.sizes = FALSE]&quot;]">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(edgeR)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Specify the filepaths to gene counts from STAR</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>count_files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">path =</span> <span class="st">"03_STAR_outs"</span>,</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">"*.ReadsPerGene.out.tab"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">"_ReadsPerGene</span><span class="sc">\\</span><span class="st">.out</span><span class="sc">\\</span><span class="st">.tab$"</span>,</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">full.names =</span> <span class="cn">TRUE</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Name the file with their sample names</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(count_files) <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">".ReadsPerGene.out.tab"</span>, <span class="st">""</span>, <span class="fu">basename</span>(count_files))</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(count_files) <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">"_ReadsPerGene</span><span class="sc">\\</span><span class="st">.out</span><span class="sc">\\</span><span class="st">.tab$"</span>, <span class="st">""</span>, <span class="fu">basename</span>(count_files))</span>
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Import HTSeq counts into a DGEList</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Import HTSeq counts into a DGEList. The STAR files have no header row.</span></span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">readDGE</span>(</span>
 <span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">files =</span> count_files,</span>
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">columns =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="co"># Gene name and 'unstranded' count columns</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">each =</span> <span class="dv">3</span>)),</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels =</span> <span class="fu">names</span>(count_files)</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">header =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>), <span class="at">each =</span> <span class="dv">3</span>)),</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels =</span> <span class="fu">names</span>(count_files)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove the STAR summary rows (N_unmapped, N_multimapping, N_noFeature,</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="co"># N_ambiguous) which are not genes</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> y[<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^N_"</span>, <span class="fu">rownames</span>(y)), , keep.lib.sizes <span class="ot">=</span> <span class="cn">FALSE</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="counting-reads-with-featurecounts" class="level3">
@@ -510,19 +510,19 @@ Treatment3</code></pre>
 <p>Another (preferred) option for generating counts from BAM files is to use the function <code>featureCounts()</code> from the <code>Rsubread</code> R package. <code>featureCounts()</code> is very fast and has many options to control exactly how reads are counted. <code>featureCounts()</code> is also very general. For example, you can use <code>featureCounts()</code> to count reads over exons, introns, or arbitrary genomic ranges - it’s a very useful tool.</p>
 <p><code>featureCounts()</code> can use an inbuilt annotation or take a user supplied GTF file to count reads over. The inbuilt annotation (NCBI RefSeq) works particularly well with downstream functions implemented in <code>edgeR</code>. See <code>?Rsubread::featureCounts()</code> for more information about using your own GTF file.</p>
 <p>The resulting object can also be easily coerced to a <code>DGEList</code> for downstream analysis.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(Rsubread)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Specify the path to the BAM files produced by STAR&quot;,&quot;bam_files <- list.files(&quot;,&quot;  path = &quot;path/to/bam_files&quot;,&quot;,&quot;  pattern = &quot;\\.bam$&quot;,&quot;,&quot;  full.names = TRUE&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Optionally name the bam files&quot;,&quot;names(bam_files) <- sub(&quot;\\.bam$&quot;, &quot;&quot;, basename(bam_files))&quot;,&quot;&quot;,&quot;# Count reads over genes for a paired-end library&quot;,&quot;fc <- featureCounts(&quot;,&quot;  files = bam_files,&quot;,&quot;  annot.inbuilt = &quot;hg38&quot;,&quot;,&quot;  isPairedEnd = TRUE,&quot;,&quot;  countReadPairs = TRUE,&quot;,&quot;  nThreads = 12&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Coerce to DGEList for downstream analysis&quot;,&quot;y <- edgeR::featureCounts2DGEList(fc)&quot;]">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Rsubread)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Specify the path to the BAM files produced by STAR</span></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>bam_files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(</span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">path =</span> <span class="st">"path/to/bam_files"</span>,</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">"*.bam$"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">.bam$"</span>,</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">full.names =</span> <span class="cn">TRUE</span></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Optionally name the bam files</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(bam_files) <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">".bam"</span>, <span class="st">""</span>, <span class="fu">basename</span>(bam_files))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(bam_files) <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">.bam$"</span>, <span class="st">""</span>, <span class="fu">basename</span>(bam_files))</span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Count reads over genes for a paired-end library</span></span>
 <span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>fc <span class="ot">&lt;-</span> <span class="fu">featureCounts</span>(</span>
@@ -540,9 +540,9 @@ Treatment3</code></pre>
 </section>
 <section id="test-data" class="level2">
 <h2 class="anchored" data-anchor-id="test-data">Test data</h2>
-<p>We will use data from the <a href="https://bioconductor.org/packages/3.19/data/experiment/html/airway.html">airway</a> package to illustrate differential expression analysis steps. Please see <a href="https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2">Section 2</a> of the <em>rnaseqGene</em> workflow for more information.</p>
+<p>We will use data from the <a href="https://bioconductor.org/packages/release/data/experiment/html/airway.html">airway</a> package to illustrate differential expression analysis steps. Please see <a href="https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2">Section 2</a> of the <em>rnaseqGene</em> workflow for more information.</p>
 <p>Below, we load the data from the airway package and use <code>SE2DGEList</code> to convert the object to a <code>DGElist</code> for use with <code>edgeR</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(airway)&quot;,&quot;library(edgeR)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Load the SummarizedExperiment object&quot;,&quot;data(airway)&quot;,&quot;&quot;,&quot;# Set the group levels&quot;,&quot;airway$group <- factor(airway$dex, levels = c(&quot;untrt&quot;, &quot;trt&quot;))&quot;,&quot;&quot;,&quot;# Convert to a DGEList to be consistent with above steps&quot;,&quot;y <- SE2DGEList(airway)&quot;,&quot;&quot;,&quot;# Reorder so that replicates from the same group are next to each other&quot;,&quot;# this will make this easier to visualize downstream&quot;,&quot;y <- y[, order(y$samples$group)]&quot;]">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(airway)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(edgeR)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -564,7 +564,7 @@ Treatment3</code></pre>
 <section id="library-qc" class="level2">
 <h2 class="anchored" data-anchor-id="library-qc">Library QC</h2>
 <p>Before we perform differential expression analysis it is important to explore the samples’ library distributions to ensure good quality before downstream analysis. There are several diagnostic plots we can use for this purpose implemented in the <code>coriell</code> package. However, first we must remove any features that have too low of counts for meaningful differential expression analysis. This can be achieved using <code>edgeR::filterByExpr()</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Determine which genes have enough counts to keep around&quot;,&quot;keep <- filterByExpr(y)&quot;,&quot;&quot;,&quot;# How many genes are kept?&quot;,&quot;table(keep)&quot;,&quot;&quot;,&quot;# Remove the unexpressed genes&quot;,&quot;y <- y[keep, , keep.lib.sizes = FALSE]&quot;]">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Determine which genes have enough counts to keep around</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>keep <span class="ot">&lt;-</span> <span class="fu">filterByExpr</span>(y)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -580,13 +580,13 @@ FALSE  TRUE
 </div>
 <p>At this stage it is often wise to perform library QC on the library size normalized counts. This will give us an idea about potential global expression differences and potential outliers <em>before</em> introducing normalization factors. I also like to check the same plots <em>after</em> applying normalization factors.</p>
 <p>We can use <code>edgeR</code> to generate log2 counts-per-million values for the retained genes.</p>
-<div class="cell">
+<div class="cell" data-original.code="logcounts <- cpm(y, log = TRUE)">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>logcounts <span class="ot">&lt;-</span> <span class="fu">cpm</span>(y, <span class="at">log =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <section id="relative-log-expression-boxplots" class="level3">
 <h3 class="anchored" data-anchor-id="relative-log-expression-boxplots">Relative log-expression boxplots</h3>
 <p>The first diagnostic plot we can look at is a plot of the relative log expression values. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0191629">RLE plots</a> are good diagnostic tools for evaluating unwanted variation in libraries.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(coriell)&quot;,&quot;&quot;,&quot;&quot;,&quot;plot_boxplot2(&quot;,&quot;  logcounts,&quot;,&quot;  y$samples,&quot;,&quot;  fill_by = &quot;group&quot;,&quot;,&quot;  rle = TRUE,&quot;,&quot;  show_outliers = FALSE,&quot;,&quot;  plot_title = &quot;Relative Log Expression&quot;,&quot;,&quot;  y_label = &quot;RLE&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(coriell)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -608,7 +608,7 @@ FALSE  TRUE
 <section id="library-density-plots" class="level3">
 <h3 class="anchored" data-anchor-id="library-density-plots">Library density plots</h3>
 <p>Library density plots show the density of reads corresponding to a particular magnitude of counts. Shifts of these curves should align with group differences and generally samples from the same group should have overlapping density curves</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;plot_density2(&quot;,&quot;  logcounts,&quot;,&quot;  y$samples,&quot;,&quot;  col_by = &quot;group&quot;,&quot;,&quot;  plot_title = &quot;Library Density&quot;,&quot;,&quot;  x_label = &quot;logCPM&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_density2</span>(</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  logcounts,</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  y<span class="sc">$</span>samples,</span>
@@ -624,7 +624,7 @@ FALSE  TRUE
 <section id="sample-vs-sample-distances" class="level3">
 <h3 class="anchored" data-anchor-id="sample-vs-sample-distances">Sample vs Sample Distances</h3>
 <p>We can also calculate the euclidean distance between all pairs of samples and display this on a heatmap. Again, samples from the same group should show smaller distances than sample pairs from differing groups.</p>
-<div class="cell">
+<div class="cell" data-original.code="plot_dist(logcounts, metadata = y$samples[, &quot;group&quot;, drop = FALSE])">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_dist</span>(logcounts, <span class="at">metadata =</span> y<span class="sc">$</span>samples[, <span class="st">"group"</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <p><img src="differential-expression-analysis_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid" width="672"></p>
@@ -634,7 +634,7 @@ FALSE  TRUE
 <section id="parallel-coordinates-plot" class="level3">
 <h3 class="anchored" data-anchor-id="parallel-coordinates-plot">Parallel coordinates plot</h3>
 <p>Parallel coordinates plots are useful for giving you an idea of how the most variable genes change between treatment groups. These plots show the expression of each gene as a line on the y-axis traced between samples on the x-axis.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;plot_parallel2(&quot;,&quot;  logcounts,&quot;,&quot;  plot_title = &quot;10% Most Variable Genes&quot;,&quot;,&quot;  y_label = &quot;Scaled Expression&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_parallel2</span>(</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  logcounts,</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot_title =</span> <span class="st">"10% Most Variable Genes"</span>,</span>
@@ -651,7 +651,7 @@ FALSE  TRUE
 <section id="correlations-between-samples" class="level3">
 <h3 class="anchored" data-anchor-id="correlations-between-samples">Correlations between samples</h3>
 <p>We can also plot the pairwise correlations between all samples. These plots can be useful for identifying technical replicates that deviate from the group</p>
-<div class="cell">
+<div class="cell" data-original.code="plot_cor_pairs(logcounts, cex_labels = 1)">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_cor_pairs</span>(logcounts, <span class="at">cex_labels =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <p><img src="differential-expression-analysis_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid" width="672"></p>
@@ -662,12 +662,12 @@ FALSE  TRUE
 <h3 class="anchored" data-anchor-id="pca">PCA</h3>
 <p>Principal components analysis is an unsupervised method for reducing the dimensionality of a dataset while maintaining its fundamental structure. PCA biplots can be used to examine sample groupings following PCA. These biplots can reveal overall patterns of expression as well as potential problematic samples prior to downstream analysis. For simple analyses we expect to see the ‘main’ effect primarily along the first component.</p>
 <p>I like to use <code>edgeR::plotMDS(y)</code> for quickly computing and plotting principal components. For more complicated experiments I have also found UMAP (see <code>coriell::UMAP()</code>) to be useful for dimensionality reduction (although using UMAP is not without its <a href="https://simplystatistics.org/posts/2024-12-23-biologists-stop-including-umap-plots-in-your-papers/">problems for biologists</a>).</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Set up the color palette to match the above plots&quot;,&quot;grp_pal <- hcl.colors(n = nlevels(y$samples$group), palette = &quot;Dark 3&quot;)&quot;,&quot;names(grp_pal) <- levels(y$samples$group)&quot;,&quot;&quot;,&quot;# Create the PCA plot by using 'gene.selection = &quot;common&quot;'&quot;,&quot;plotMDS(&quot;,&quot;  logcounts,&quot;,&quot;  pch = 16,&quot;,&quot;  col = grp_pal[y$samples$group],&quot;,&quot;  cex = 1.8,&quot;,&quot;  gene.selection = &quot;common&quot;&quot;,&quot;)&quot;,&quot;legend(&quot;top&quot;, legend = levels(y$samples$group), col = grp_pal, pch = 16)&quot;]">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up the color palette to match the above plots</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>grp_pal <span class="ot">&lt;-</span> <span class="fu">hcl.colors</span>(<span class="at">n =</span> <span class="fu">nlevels</span>(y<span class="sc">$</span>samples<span class="sc">$</span>group), <span class="at">palette =</span> <span class="st">"Dark 3"</span>)</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(grp_pal) <span class="ot">&lt;-</span> <span class="fu">levels</span>(y<span class="sc">$</span>samples<span class="sc">$</span>group)</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create the PCA plot by using 'gene.selection = "common"''</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create the PCA plot by using 'gene.selection = "common"'</span></span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plotMDS</span>(</span>
 <span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  logcounts,</span>
 <span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">pch =</span> <span class="dv">16</span>,</span>
@@ -685,30 +685,32 @@ FALSE  TRUE
 <h3 class="anchored" data-anchor-id="assessing-global-scaling-normalization-assumptions">Assessing global scaling normalization assumptions</h3>
 <p>Most downstream differential expression testing methods apply a global scaling normalization factor to each library prior to DE testing. Applying these normalization factors when there are global expression differences can lead to spurious results. In typical experiments this is usually not a problem but when dealing with cancer or epigenetic drug treatment this can actually lead to many problems if not identified.</p>
 <p>To identify potential violations of global scaling normalization I use the <a href="https://www.bioconductor.org/packages/release/bioc/vignettes/quantro/inst/doc/quantro.html">quantro</a> R package. <code>quantro</code> uses two data driven approaches to assess the appropriateness of global scaling normalization. The first involves testing if the medians of the distributions differ between groups. These differences could indicate technical or real biological variation. The second test assesses the ratio of between group variability to within group variability using a permutation test similar to an ANOVA. If this value is large, it suggests global adjustment methods might not be appropriate.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(quantro)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Initialize multiple (8) cores for permutation testing&quot;,&quot;doParallel::registerDoParallel(cores = 8)&quot;,&quot;&quot;,&quot;# Compute the qstat on the filtered, log-transformed libraries&quot;,&quot;qtest <- quantro(logcounts, groupFactor = y$samples$group, B = 500)&quot;]">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(quantro)</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize multiple (8) cores for permutation testing</span></span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>doParallel<span class="sc">::</span><span class="fu">registerDoParallel</span>(<span class="at">cores =</span> <span class="dv">8</span>)</span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute the qstat on the filtered libraries</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>qtest <span class="ot">&lt;-</span> <span class="fu">quantro</span>(y<span class="sc">$</span>counts, <span class="at">groupFactor =</span> y<span class="sc">$</span>samples<span class="sc">$</span>group, <span class="at">B =</span> <span class="dv">500</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute the qstat on the filtered, log-transformed libraries</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>qtest <span class="ot">&lt;-</span> <span class="fu">quantro</span>(logcounts, <span class="at">groupFactor =</span> y<span class="sc">$</span>samples<span class="sc">$</span>group, <span class="at">B =</span> <span class="dv">500</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Now we can assess the results. We can use <code>anova()</code> to test for differences in medians across groups. Here, they do not significantly differ.</p>
-<div class="cell">
+<div class="cell" data-original.code="anova(qtest)">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(qtest)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Analysis of Variance Table
 
 Response: objectMedians
-            Df  Sum Sq Mean Sq F value Pr(&gt;F)
-groupFactor  1  1984.5  1984.5  0.3813 0.5596
-Residuals    6 31225.5  5204.2               </code></pre>
+            Df   Sum Sq   Mean Sq F value  Pr(&gt;F)  
+groupFactor  1 0.015140 0.0151396  7.0392 0.03787 *
+Residuals    6 0.012904 0.0021508                  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
 <p>We can also plot the results of the permutation test to see the between:within group ratios. Again, there are no large differences in this dataset suggesting that global scaling normalization such as TMM is appropriate.</p>
-<div class="cell">
+<div class="cell" data-original.code="quantroPlot(qtest)">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantroPlot</span>(qtest)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <p><img src="differential-expression-analysis_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid" width="672"></p>
@@ -722,14 +724,14 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <p>In short, we need to specify the experimental design, estimate normalization factors, fit the models, and perform DE testing.</p>
 <section id="creating-the-experimental-design" class="level3">
 <h3 class="anchored" data-anchor-id="creating-the-experimental-design">Creating the experimental design</h3>
-<p>Maybe the most important step in DE analysis is properly constructing a design matrix. The details of design matrices are outside of the scope of this tutorial but a good overview can be found <a href="https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/designmatrices.html">here</a>. Generally, your samples will fall nicely into several well defined groups, facilitating the use of a design matrix without an intercept e.g.&nbsp;<code>design ~ model.matrix(~0 + group, ...)</code>. This kind of design matrix makes it relatively simple to construct contrasts that describe exactly what pairs of groups you want to compare.</p>
+<p>Maybe the most important step in DE analysis is properly constructing a design matrix. The details of design matrices are outside of the scope of this tutorial but a good overview can be found <a href="https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/designmatrices.html">here</a>. Generally, your samples will fall nicely into several well defined groups, facilitating the use of a design matrix without an intercept e.g.&nbsp;<code>design &lt;- model.matrix(~0 + group, ...)</code>. This kind of design matrix makes it relatively simple to construct contrasts that describe exactly what pairs of groups you want to compare.</p>
 <p>Since this example experiment is simply comparing treatments to control samples we can model the differences in means by using a model <em>with</em> an intercept where the intercept is the mean of the control samples and the 2nd coefficient represents the differences in the treatment group.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Model with intercept&quot;,&quot;design <- model.matrix(~group, data = y$samples)&quot;]">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model with intercept</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>design <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span>group, <span class="at">data =</span> y<span class="sc">$</span>samples)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We can make an equivalent model and test <em>without</em> an intercept like so:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# A means model&quot;,&quot;design_no_intercept <- model.matrix(~ 0 + group, data = y$samples)&quot;,&quot;&quot;,&quot;# Construct contrasts to test the difference in means between the groups&quot;,&quot;cm <- makeContrasts(&quot;,&quot;  Treatment_vs_Control = grouptrt - groupuntrt,&quot;,&quot;  levels = design_no_intercept&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A means model</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>design_no_intercept <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> group, <span class="at">data =</span> y<span class="sc">$</span>samples)</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -743,8 +745,8 @@ Residuals    6 31225.5  5204.2               </code></pre>
 </section>
 <section id="estimating-normalization-factors" class="level3">
 <h3 class="anchored" data-anchor-id="estimating-normalization-factors">Estimating normalization factors</h3>
-<p>We use <code>edgeR</code> to calculate trimmed mean of the M-value (TMM) normalization factors for each library. Then we compute the logCPMs usning the TMM scaling factors. At this point running <code>plot_density2(lcpms)</code>, etc. is recommended.</p>
-<div class="cell">
+<p>We use <code>edgeR</code> to calculate trimmed mean of the M-value (TMM) normalization factors for each library. Then we compute the logCPMs using the TMM scaling factors. At this point running <code>plot_density2(lcpms)</code>, etc. is recommended.</p>
+<div class="cell" data-original.code="[&quot;# Estimate TMM normalization factors&quot;,&quot;y <- normLibSizes(y)&quot;,&quot;&quot;,&quot;# Compute the log2 CPMs after normalization&quot;,&quot;lcpms <- cpm(y, log = TRUE)&quot;]">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimate TMM normalization factors</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">normLibSizes</span>(y)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -752,7 +754,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>lcpms <span class="ot">&lt;-</span> <span class="fu">cpm</span>(y, <span class="at">log =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We can check the normalization by creating MA plots for each library. The bulk of the data should be centered on zero without any obvious differences in the logFC as a function of average abundance.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;par(mfrow = c(2, 4))&quot;,&quot;for (i in 1:ncol(y)) {&quot;,&quot;  plotMD(lcpms, column = i)&quot;,&quot;  abline(h = 0, lty = 2, col = &quot;red2&quot;)&quot;,&quot;}&quot;]">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>))</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(y)) {</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plotMD</span>(lcpms, <span class="at">column =</span> i)</span>
@@ -763,7 +765,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 </div>
 </div>
 <p>At this point it’s also a good idea to recheck the above plots using the normalized data</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# RLE boxplots after normalization&quot;,&quot;plot_boxplot2(&quot;,&quot;  lcpms,&quot;,&quot;  y$samples,&quot;,&quot;  fill_by = &quot;group&quot;,&quot;,&quot;  rle = TRUE,&quot;,&quot;  show_outliers = FALSE,&quot;,&quot;  plot_title = &quot;Normalized Relative Log-Expression&quot;,&quot;,&quot;  y_label = &quot;RLE&quot;&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Normalized library densities&quot;,&quot;plot_density2(&quot;,&quot;  lcpms,&quot;,&quot;  y$samples,&quot;,&quot;  col_by = &quot;group&quot;,&quot;,&quot;  plot_title = &quot;Normalized Library Density&quot;,&quot;,&quot;  x_label = &quot;logCPM&quot;&quot;,&quot;)&quot;,&quot;&quot;,&quot;# PCA&quot;,&quot;plotMDS(&quot;,&quot;  lcpms,&quot;,&quot;  pch = 16,&quot;,&quot;  col = grp_pal[y$samples$group],&quot;,&quot;  cex = 1.8,&quot;,&quot;  gene.selection = &quot;common&quot;&quot;,&quot;)&quot;,&quot;legend(&quot;top&quot;, legend = levels(y$samples$group), col = grp_pal, pch = 16)&quot;]">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># RLE boxplots after normalization</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_boxplot2</span>(</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  lcpms,</span>
@@ -799,7 +801,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <p>Above I described testing for violations of global scaling normalization. So what should we do if these assumptions are violated and we don’t have a good set of control genes or spike-ins etc.?</p>
 <p>If we believe that the differences we are observing are due to true biological phenomena (<strong>this is a big assumption</strong>) then we can try to apply a method such as <a href="https://academic.oup.com/biostatistics/article/19/2/185/3949169">smooth quantile normalization</a> to the data using the <a href="https://www.bioconductor.org/packages/release/bioc/html/qsmooth.html">qsmooth</a> package.</p>
 <p>Below I will show how to apply <code>qsmooth</code> to our filtered counts and then calculate offsets to be used in downstream DE analysis with <code>edgeR</code>. Please note <strong>this is not a benchmarked or ‘official’ workflow</strong> just a method that I have implemented based on reading forums and github issues.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(qsmooth)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Compute the smooth quantile factors&quot;,&quot;qs <- qsmooth(y$counts, group_factor = y$samples$group)&quot;,&quot;&quot;,&quot;# Extract the qsmooth transformed data&quot;,&quot;qsd <- qsmoothData(qs)&quot;,&quot;&quot;,&quot;# Calculate offsets to be used by edgeR in place of norm.factors&quot;,&quot;# Offsets are on the natural log scale.&quot;,&quot;# Add a small prior_count to avoid taking logs of zero&quot;,&quot;prior_count <- 0.1&quot;,&quot;offset <- log(y$counts + prior_count) - log(qsd + prior_count)&quot;,&quot;&quot;,&quot;# Add the offset matrix to the edgeR object&quot;,&quot;y <- scaleOffset(y, offset)&quot;,&quot;&quot;,&quot;# To create logCPM values with the offsets&quot;,&quot;lcpms <- cpm(y, offset = y$offset, log = TRUE)&quot;]">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(qsmooth)</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -826,24 +828,24 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <section id="fit-the-model" class="level3">
 <h3 class="anchored" data-anchor-id="fit-the-model">Fit the model</h3>
 <p>New in <a href="https://academic.oup.com/nar/article/53/2/gkaf018/7973897?login=false">edgeR 4.0</a> is the ability to estimate dispersions while performing the model fitting step. I typically tend to ‘robustify’ the fit to outliers. NOTE: if you are familiar with the old edgeR workflow this step directly skips <code>estimateDisp()</code></p>
-<div class="cell">
+<div class="cell" data-original.code="fit <- glmQLFit(y, design, robust = TRUE)">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glmQLFit</span>(y, design, <span class="at">robust =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="test-for-differential-expression" class="level3">
 <h3 class="anchored" data-anchor-id="test-for-differential-expression">Test for differential expression</h3>
 <p>Now that the models have been fit we can test for differential expression.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Test the treatment vs control condition&quot;,&quot;qlf <- glmQLFTest(fit, coef = 2)&quot;]">
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Test the treatment vs control condition</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>qlf <span class="ot">&lt;-</span> <span class="fu">glmQLFTest</span>(fit, <span class="at">coef =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Often it is more biologically relevant to give more weight to higher fold changes. This can be achieved using <code>glmTreat()</code>. <strong>NOTE</strong> do not use <code>glmQLFTest()</code> and then filter by fold-change - <a href="https://academic.oup.com/bioinformatics/article/25/6/765/251641">you destroy the FDR correction!</a></p>
 <p>When testing against a fold-change we can use relatively modest values since the fold-change must exceed this threshold before being considered for significance. Values such as <code>log2(1.2)</code> or <code>log2(1.5)</code> work well in practice.</p>
-<div class="cell">
+<div class="cell" data-original.code="trt_vs_control_fc <- glmTreat(fit, coef = 2, lfc = log2(1.2))">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>trt_vs_control_fc <span class="ot">&lt;-</span> <span class="fu">glmTreat</span>(fit, <span class="at">coef =</span> <span class="dv">2</span>, <span class="at">lfc =</span> <span class="fu">log2</span>(<span class="fl">1.2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>In any case, the results of the differential expression test can be extracted to a data.frame for downstream plotting with <code>coriell::edger_to_df()</code>. This function simply returns a data.frame of all results from the differential expression object in the same order as <code>y</code>. (i.e.&nbsp;<code>topTags(..., n=Inf, sort.by="none")</code>)</p>
-<div class="cell">
+<div class="cell" data-original.code="de_result <- edger_to_df(qlf)">
 <div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>de_result <span class="ot">&lt;-</span> <span class="fu">edger_to_df</span>(qlf)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
@@ -851,7 +853,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <section id="plotting-de-results" class="level2">
 <h2 class="anchored" data-anchor-id="plotting-de-results">Plotting DE results</h2>
 <p>The two most common plots for differential expression analysis results are the volcano plot and the MA plot. Volcano plots display the negative log10 of the significance value on the y-axis vs the log2 fold-change on the x-axis. MA plots show the average expression of the gene on the x-axis vs the log2 fold-change of the gene on the y-axis. The <code>coriell</code> package includes functions for producing both.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(patchwork)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Create a volcano plot of the results&quot;,&quot;v <- plot_volcano(de_result, fdr = 0.05)&quot;,&quot;&quot;,&quot;# Create and MA plot of the results&quot;,&quot;m <- plot_md(de_result, fdr = 0.05)&quot;,&quot;&quot;,&quot;# Patch both plots together&quot;,&quot;(v | m) +&quot;,&quot;  plot_annotation(title = &quot;Treatment vs. Control&quot;) &amp;&quot;,&quot;  theme_coriell()&quot;]">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -870,7 +872,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 </div>
 </div>
 <p>The <code>coriell</code> package also has a function for quickly producing heatmaps with nice defaults for RNA-seq. Sometimes it’s useful to show the heatmaps of the DE genes.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Compute logCPM values after normalization&quot;,&quot;lcpm <- cpm(y, log = TRUE)&quot;,&quot;&quot;,&quot;# Determine which of the genes in the result were differentially expressed&quot;,&quot;is_de <- de_result$FDR < 0.05&quot;,&quot;&quot;,&quot;# Produce a heatmap from the DE genes&quot;,&quot;quickmap(&quot;,&quot;  x = lcpm[is_de, ],&quot;,&quot;  metadata = y$samples[, &quot;group&quot;, drop = FALSE],&quot;,&quot;  main = &quot;Differentially Expressed Genes&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute logCPM values after normalization</span></span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>lcpm <span class="ot">&lt;-</span> <span class="fu">cpm</span>(y, <span class="at">log =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -891,8 +893,8 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <section id="competitive-gene-set-testing-with-camera" class="level2">
 <h2 class="anchored" data-anchor-id="competitive-gene-set-testing-with-camera">Competitive gene set testing with <code>camera()</code></h2>
 <p>I’ve recently become aware of some of the <a href="https://support.bioconductor.org/p/9158100/#9158105">problems</a> with gene set enrichment analysis using the <code>fgsea</code> package. Following Gordon Smyth’s advice, I have switched all of my pipelines to using competitive gene set testing (when appropriate) in <code>limma</code> to avoid problems with correlated genes.</p>
-<p>Below we use the <code>msigdbr</code> R package to retrieve HALLMARK gene sets and then use camera()` for gene set testing.</p>
-<div class="cell">
+<p>Below we use the <code>msigdbr</code> R package to retrieve HALLMARK gene sets and then use <code>camera()</code> for gene set testing.</p>
+<div class="cell" data-original.code="[&quot;library(msigdbr)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Get the HALLMARK gene set data&quot;,&quot;msigdb_hs <- msigdbr(species = &quot;Homo sapiens&quot;, collection = &quot;H&quot;)&quot;,&quot;&quot;,&quot;# Split into list of gene names per HALLMARK pathway&quot;,&quot;msigdb_hs <- split(as.character(msigdb_hs$gene_symbol), msigdb_hs$gs_name)&quot;,&quot;&quot;,&quot;# Convert the gene sets into lists of indices for edgeR&quot;,&quot;idx <- ids2indices(gene.sets = msigdb_hs, identifiers = y$genes$gene_name)&quot;]">
 <div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(msigdbr)</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -902,15 +904,15 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Split into list of gene names per HALLMARK pathway</span></span>
 <span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>msigdb_hs <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">as.character</span>(msigdb_hs<span class="sc">$</span>gene_symbol), msigdb_hs<span class="sc">$</span>gs_name)</span>
 <span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert the gene sets into lists of indeces for edgeR</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert the gene sets into lists of indices for edgeR</span></span>
 <span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">ids2indices</span>(<span class="at">gene.sets =</span> msigdb_hs, <span class="at">identifiers =</span> y<span class="sc">$</span>genes<span class="sc">$</span>gene_name)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Perform gene set testing. Note here we can use <code>camera()</code> <code>mroast()</code>, or <code>romer()</code> depending on the hypothesis being tested. The above setup code provides valid input for all of the above functions.</p>
+<p>Perform gene set testing. Note here we can use <code>camera()</code>, <code>mroast()</code>, or <code>romer()</code> depending on the hypothesis being tested. The above setup code provides valid input for all of the above functions.</p>
 <p>See this <a href="https://support.bioconductor.org/p/103504/#103505">comment</a> from Aaron Lun describing the difference between <code>camera()</code> and <code>roast()</code>. For GSEA like hypothesis we can use <code>romer()</code></p>
 <blockquote class="blockquote">
 <p><code>roast()</code> performs a self-contained gene set test, where it looks for any DE within the set of genes. <code>camera()</code> performs a competitive gene set test, where it compares the DE within the gene set to the DE outside of the gene set.</p>
 </blockquote>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# NOTE: if you used the new edgeR 4.0 workflow you can add common dispersion&quot;,&quot;# needed by downstream plotting/gene set testing with:&quot;,&quot;y$common.dispersion <- fit$dispersion&quot;,&quot;&quot;,&quot;# Use camera to perform competitive gene set testing&quot;,&quot;camera_result <- camera(y, idx, design, contrast = 2)&quot;,&quot;&quot;,&quot;# Use mroast for rotational gene set testing - bump up number of rotations&quot;,&quot;mroast_result <- mroast(y, idx, design, contrast = 2, nrot = 1e4)&quot;,&quot;&quot;,&quot;# Use romer for GSEA like hypothesis testing&quot;,&quot;romer_result <- romer(y, idx, design, contrast = 2)&quot;]">
 <div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">: if you used the new edgeR 4.0 workflow you can add common dispersion</span></span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="co"># needed by downstream plotting/gene set testing with:</span></span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>y<span class="sc">$</span>common.dispersion <span class="ot">&lt;-</span> fit<span class="sc">$</span>dispersion</span>
@@ -925,7 +927,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>romer_result <span class="ot">&lt;-</span> <span class="fu">romer</span>(y, idx, design, <span class="at">contrast =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We can also perform a pre-ranked version of the camera test using <code>cameraPR()</code>. To use the pre-ranked version we need to create a ranking statistic. The <a href="https://support.bioconductor.org/p/120780/#120785">suggestion</a> from Gordon Smyth is to derive a z-statistic from the F-scores like so:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;t_stat <- sign(de_result$logFC) * sqrt(de_result$`F`)&quot;,&quot;z <- zscoreT(t_stat, df = qlf$df.total)&quot;,&quot;&quot;,&quot;# Name the stat vector with the gene names&quot;,&quot;names(z) <- de_result$gene_name&quot;,&quot;&quot;,&quot;# Use the z-scores as the ranking stat for cameraPR&quot;,&quot;camera_pr_result <- cameraPR(z, idx)&quot;]">
 <div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>t_stat <span class="ot">&lt;-</span> <span class="fu">sign</span>(de_result<span class="sc">$</span>logFC) <span class="sc">*</span> <span class="fu">sqrt</span>(de_result<span class="sc">$</span><span class="st">`</span><span class="at">F</span><span class="st">`</span>)</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">zscoreT</span>(t_stat, <span class="at">df =</span> qlf<span class="sc">$</span>df.total)</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -935,8 +937,8 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the z-scores as the ranking stat for cameraPR</span></span>
 <span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>camera_pr_result <span class="ot">&lt;-</span> <span class="fu">cameraPR</span>(z, idx)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Another useful plot to show following gene set testing is a barcodeplot. We The barcodeplot displays the enrichment of a given signature for a ranked list of genes. The <code>limma::barcodeplot()</code> function allows us to easily create these plots for any of the gene sets of interest using any ranking stat of our choice.</p>
-<div class="cell">
+<p>Another useful plot to show following gene set testing is a barcodeplot. The barcodeplot displays the enrichment of a given signature for a ranked list of genes. The <code>limma::barcodeplot()</code> function allows us to easily create these plots for any of the gene sets of interest using any ranking stat of our choice.</p>
+<div class="cell" data-original.code="[&quot;# Show barcodeplot using the z-scores&quot;,&quot;barcodeplot(&quot;,&quot;  z,&quot;,&quot;  index = idx[[&quot;HALLMARK_ANDROGEN_RESPONSE&quot;]],&quot;,&quot;  main = &quot;HALLMARK_ANDROGEN_RESPONSE&quot;,&quot;,&quot;  xlab = &quot;z-score&quot;&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Or you can use the logFC&quot;,&quot;barcodeplot(&quot;,&quot;  de_result$logFC,&quot;,&quot;  index = idx[[&quot;HALLMARK_ANDROGEN_RESPONSE&quot;]],&quot;,&quot;  main = &quot;HALLMARK_ANDROGEN_RESPONSE&quot;,&quot;,&quot;  xlab = &quot;logFC&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Show barcodeplot using the z-scores</span></span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">barcodeplot</span>(</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  z,</span>
@@ -959,7 +961,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 </div>
 </div>
 <p>We can also visualize the <code>camera()</code> results using an enrichment map from the <code>TMSig</code> package. To make the results conform to the expected input of the <code>TMSig::enrichmap()</code> function, we need to add a few new columns to the results data.frame.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(TMSig)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Add columns needed by TMSig::enrichmap()&quot;,&quot;camera_result$Pathway <- rownames(camera_result)&quot;,&quot;camera_result$Contrast <- &quot;Treatment vs. Control&quot;&quot;,&quot;camera_result$stat <- ifelse(camera_result$Direction == &quot;Down&quot;, -1, 1)&quot;,&quot;&quot;,&quot;# Finally, show the enrichment map for the top 15 results&quot;,&quot;enrichmap(&quot;,&quot;  x = camera_result,&quot;,&quot;  scale_by = &quot;max&quot;,&quot;,&quot;  n_top = 15,&quot;,&quot;  plot_sig_only = FALSE,&quot;,&quot;  set_column = &quot;Pathway&quot;,&quot;,&quot;  statistic_column = &quot;stat&quot;,&quot;,&quot;  contrast_column = &quot;Contrast&quot;,&quot;,&quot;  padj_column = &quot;FDR&quot;,&quot;,&quot;  padj_legend_title = &quot;BH Adjusted\nP-Value&quot;,&quot;,&quot;  padj_cutoff = 0.05&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(TMSig)</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -992,8 +994,8 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <section id="computing-gene-lengths" class="level3">
 <h3 class="anchored" data-anchor-id="computing-gene-lengths">Computing gene lengths</h3>
 <p>If you do not have gene length information available, one way of deriving it is by computing the sum of the reduced exon lengths for each gene. This can be accomplished using a TxDb object or creating one directly from a GTF.</p>
-<p>The annotation used in the airway package is from Ensembl v75 we can import the gtf as a txdb object in order to compute gene length information</p>
-<div class="cell">
+<p>The annotation used in the airway package is from Ensembl v75, so we can import the gtf as a txdb object in order to compute gene length information</p>
+<div class="cell" data-original.code="[&quot;library(txdbmaker)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Download and create a txdb object from the ensembl GTF&quot;,&quot;url <- &quot;https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz&quot;&quot;,&quot;txdb <- makeTxDbFromGFF(url, format = &quot;gtf&quot;)&quot;,&quot;&quot;,&quot;# Extract exon features by gene id, create reduced features, sum the widths by gene&quot;,&quot;exons_by_gene <- exonsBy(txdb, by = &quot;gene&quot;)&quot;,&quot;reduced_exon_lengths <- sum(width(reduce(exons_by_gene)))&quot;,&quot;names(reduced_exon_lengths) <- names(exons_by_gene)&quot;,&quot;&quot;,&quot;# Add the length information back to the de_results&quot;,&quot;de_result$Length <- unname(reduced_exon_lengths[de_result$gene_id])&quot;]">
 <div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(txdbmaker)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1007,43 +1009,41 @@ Residuals    6 31225.5  5204.2               </code></pre>
 <span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(reduced_exon_lengths) <span class="ot">&lt;-</span> <span class="fu">names</span>(exons_by_gene)</span>
 <span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the length information back to the de_results</span></span>
-<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>de_result<span class="sc">$</span>Length <span class="ot">&lt;-</span> reduced_exon_lengths[de_result<span class="sc">$</span>gene_id]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>de_result<span class="sc">$</span>Length <span class="ot">&lt;-</span> <span class="fu">unname</span>(reduced_exon_lengths[de_result<span class="sc">$</span>gene_id])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="converting-from-ensembl-ids-to-entrez-ids" class="level3">
 <h3 class="anchored" data-anchor-id="converting-from-ensembl-ids-to-entrez-ids">Converting from ENSEMBL Ids to Entrez Ids</h3>
-<p>If you have Ensembl Ids you’ll need to find the coresponding Entrez Id before proceeding with <code>goana()</code>. We can use the <code>mapIds()</code> function from the <code>AnnotationDbi</code> package and the Ensembl Org Db object to get this mapping. NOTE: the mapping is generally not one-to-one.</p>
-<div class="cell">
+<p>If you have Ensembl Ids you’ll need to find the corresponding Entrez Id before proceeding with <code>goana()</code>. We can use the <code>mapIds()</code> function from the <code>AnnotationDbi</code> package and the Ensembl Org Db object to get this mapping. NOTE: the mapping is generally not one-to-one.</p>
+<div class="cell" data-original.code="[&quot;library(org.Hs.eg.db)&quot;,&quot;library(AnnotationDbi)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Convert gene IDs to Entrez IDs&quot;,&quot;de_result$entrez_id <- unname(mapIds(&quot;,&quot;  org.Hs.eg.db,&quot;,&quot;  keys = de_result$gene_id,&quot;,&quot;  keytype = &quot;ENSEMBL&quot;,&quot;,&quot;  column = &quot;ENTREZID&quot;&quot;,&quot;))&quot;]">
 <div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(org.Hs.eg.db)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AnnotationDbi)</span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert gene IDs to Entrez IDs</span></span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>de_result<span class="sc">$</span>entrez_id <span class="ot">&lt;-</span> <span class="fu">mapIds</span>(</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>de_result<span class="sc">$</span>entrez_id <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">mapIds</span>(</span>
 <span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  org.Hs.eg.db,</span>
 <span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">keys =</span> de_result<span class="sc">$</span>gene_id,</span>
 <span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">keytype =</span> <span class="st">"ENSEMBL"</span>,</span>
 <span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">column =</span> <span class="st">"ENTREZID"</span></span>
-<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Now we have all of the ingredients to perform GO (or KEGG) over-representation analysis. First, we will need to create subsets for up and down-regulated genes. Then we can test for over-representation adjusting for gene length biases.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract all assayed genes (that have entrez IDs) to be used as background</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>universe <span class="ot">&lt;-</span> de_result<span class="sc">$</span>entrez_id</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>universe <span class="ot">&lt;-</span> universe[<span class="sc">!</span><span class="fu">is.na</span>(universe)]</span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract the lengths for genes in the universe</span></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>lengths <span class="ot">&lt;-</span> de_result<span class="sc">$</span>Length[<span class="fu">match</span>(universe, de_result<span class="sc">$</span>entrez_id)]</span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Get Entrez Ids of up and down genes</span></span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>up_genes <span class="ot">&lt;-</span> de_result[de_result<span class="sc">$</span>logFC <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> de_result<span class="sc">$</span>FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="st">"entrez_id"</span>]</span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>down_genes <span class="ot">&lt;-</span> de_result[de_result<span class="sc">$</span>logFC <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> de_result<span class="sc">$</span>FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="st">"entrez_id"</span>]</span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>up_genes <span class="ot">&lt;-</span> up_genes[<span class="sc">!</span><span class="fu">is.na</span>(up_genes)]</span>
-<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>down_genes <span class="ot">&lt;-</span> down_genes[<span class="sc">!</span><span class="fu">is.na</span>(down_genes)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;# Keep all assayed genes that have an Entrez ID and a length. These are used&quot;,&quot;# as the background, with the lengths as the covariate. Keeping them in the&quot;,&quot;# same data.frame guarantees the two vectors are aligned.&quot;,&quot;# NOTE: goana() removes duplicated IDs in the universe (keeping the first)&quot;,&quot;bg <- de_result[!is.na(de_result$entrez_id) &amp; !is.na(de_result$Length), ]&quot;,&quot;universe <- bg$entrez_id&quot;,&quot;lengths <- bg$Length&quot;,&quot;&quot;,&quot;# Get Entrez Ids of up and down genes&quot;,&quot;up_genes <- bg$entrez_id[bg$logFC > 0 &amp; bg$FDR < 0.05]&quot;,&quot;down_genes <- bg$entrez_id[bg$logFC < 0 &amp; bg$FDR < 0.05]&quot;]">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep all assayed genes that have an Entrez ID and a length. These are used</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="co"># as the background, with the lengths as the covariate. Keeping them in the</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co"># same data.frame guarantees the two vectors are aligned.</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">: goana() removes duplicated IDs in the universe (keeping the first)</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>bg <span class="ot">&lt;-</span> de_result[<span class="sc">!</span><span class="fu">is.na</span>(de_result<span class="sc">$</span>entrez_id) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(de_result<span class="sc">$</span>Length), ]</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>universe <span class="ot">&lt;-</span> bg<span class="sc">$</span>entrez_id</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>lengths <span class="ot">&lt;-</span> bg<span class="sc">$</span>Length</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Get Entrez Ids of up and down genes</span></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>up_genes <span class="ot">&lt;-</span> bg<span class="sc">$</span>entrez_id[bg<span class="sc">$</span>logFC <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> bg<span class="sc">$</span>FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>]</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>down_genes <span class="ot">&lt;-</span> bg<span class="sc">$</span>entrez_id[bg<span class="sc">$</span>logFC <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> bg<span class="sc">$</span>FDR <span class="sc">&lt;</span> <span class="fl">0.05</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Perform GO over-representation testing</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;up_go <- goana(&quot;,&quot;  up_genes,&quot;,&quot;  universe = universe,&quot;,&quot;  species = &quot;Hs&quot;,&quot;,&quot;  null.prob = NULL,&quot;,&quot;  covariate = lengths,&quot;,&quot;  plot = TRUE&quot;,&quot;)&quot;,&quot;&quot;,&quot;down_go <- goana(&quot;,&quot;  down_genes,&quot;,&quot;  universe = universe,&quot;,&quot;  species = &quot;Hs&quot;,&quot;,&quot;  null.prob = NULL,&quot;,&quot;  covariate = lengths,&quot;,&quot;  plot = TRUE&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>up_go <span class="ot">&lt;-</span> <span class="fu">goana</span>(</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  up_genes,</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">universe =</span> universe,</span>
@@ -1068,7 +1068,7 @@ Residuals    6 31225.5  5204.2               </code></pre>
 </div>
 </div>
 <p>We can also plot these results after creating a simple function. Below I am plotting the top GO results from biological processes (BP)</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;library(ggplot2)&quot;,&quot;&quot;,&quot;&quot;,&quot;plot_dotplot <- function(df, n = 15, term = &quot;Term&quot;) {&quot;,&quot;  df <- df[order(df$P.DE), ]&quot;,&quot;  df <- head(df, n = n)&quot;,&quot;  df$prop_in_set <- df$N / df$DE&quot;,&quot;&quot;,&quot;  ggplot(df, aes(x = -log10(P.DE), y = reorder(df[[term]], -P.DE))) +&quot;,&quot;    geom_point(aes(size = prop_in_set, color = -log10(P.DE))) +&quot;,&quot;    scale_color_viridis_c() +&quot;,&quot;    labs(&quot;,&quot;      x = &quot;-log10(P-value)&quot;,&quot;,&quot;      y = NULL,&quot;,&quot;      color = &quot;-log10(P-value)&quot;,&quot;,&quot;      size = &quot;Prop. Genes in Set&quot;&quot;,&quot;    ) +&quot;,&quot;    theme_classic()&quot;,&quot;}&quot;,&quot;&quot;,&quot;d1 <- plot_dotplot(subset(up_go, Ont == &quot;BP&quot;)) +&quot;,&quot;  labs(title = &quot;Up-regulated Genes&quot;)&quot;,&quot;d2 <- plot_dotplot(subset(down_go, Ont == &quot;BP&quot;)) +&quot;,&quot;  labs(title = &quot;Down-regulated Genes&quot;)&quot;,&quot;&quot;,&quot;(d1 | d2) + plot_annotation(title = &quot;Top GO Terms&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1103,16 +1103,16 @@ Residuals    6 31225.5  5204.2               </code></pre>
 </section>
 <section id="session-info" class="level2">
 <h2 class="anchored" data-anchor-id="session-info">Session Info</h2>
-<div class="cell">
+<div class="cell" data-original.code="sessionInfo()">
 <div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.5.1 (2025-06-13)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: x86_64-apple-darwin20
-Running under: macOS Sequoia 15.7.8
+Running under: macOS Sequoia 15.8.3
 
 Matrix products: default
-BLAS:   /Library/Frameworks/R.framework/Versions/4.5-x86_64/Resources/lib/libRblas.0.dylib 
-LAPACK: /Library/Frameworks/R.framework/Versions/4.5-x86_64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6-x86_64/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6-x86_64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 
 locale:
 [1] C
@@ -1125,91 +1125,92 @@ attached base packages:
 [8] base     
 
 other attached packages:
- [1] ggplot2_4.0.1               org.Hs.eg.db_3.21.0        
- [3] txdbmaker_1.4.2             GenomicFeatures_1.60.0     
- [5] AnnotationDbi_1.70.0        TMSig_1.2.0                
- [7] msigdbr_25.1.1              patchwork_1.3.2            
- [9] quantro_1.42.0              coriell_0.18.0             
-[11] edgeR_4.6.3                 limma_3.64.3               
-[13] airway_1.28.0               SummarizedExperiment_1.38.1
-[15] Biobase_2.68.0              GenomicRanges_1.60.0       
-[17] GenomeInfoDb_1.44.3         IRanges_2.42.0             
-[19] S4Vectors_0.46.0            BiocGenerics_0.54.1        
-[21] generics_0.1.4              MatrixGenerics_1.20.0      
-[23] matrixStats_1.5.0          
+ [1] ggplot2_4.0.5               org.Hs.eg.db_3.24.6        
+ [3] txdbmaker_1.9.0             GenomicFeatures_1.66.0     
+ [5] AnnotationDbi_1.76.1        TMSig_1.8.0                
+ [7] msigdbr_26.2.0              patchwork_1.3.2            
+ [9] quantro_1.48.0              coriell_0.20.1.9000        
+[11] edgeR_5.0.1                 limma_4.0.1                
+[13] airway_1.34.0               SummarizedExperiment_1.44.0
+[15] Biobase_2.74.1              GenomicRanges_1.66.0       
+[17] Seqinfo_1.4.0               IRanges_2.48.0             
+[19] S4Vectors_0.52.1            BiocGenerics_0.60.1        
+[21] generics_0.1.4              MatrixGenerics_1.26.0      
+[23] matrixStats_1.6.0          
 
 loaded via a namespace (and not attached):
-  [1] splines_4.5.1             BiocIO_1.18.0            
-  [3] filelock_1.0.3            bitops_1.0-9             
+  [1] splines_4.6.2             BiocIO_1.24.0            
+  [3] filelock_1.0.3            bitops_1.1-0             
   [5] BiasedUrn_2.0.12          tibble_3.3.1             
-  [7] preprocessCore_1.70.0     graph_1.86.0             
-  [9] XML_3.99-0.20             httr2_1.2.2              
+  [7] preprocessCore_1.76.0     graph_1.92.0             
+  [9] XML_3.99-0.25             httr2_1.3.0              
  [11] lifecycle_1.0.5           doParallel_1.0.17        
- [13] lattice_0.22-7            MASS_7.3-65              
- [15] base64_2.0.2              scrime_1.3.5             
- [17] magrittr_2.0.4            minfi_1.54.1             
- [19] rmarkdown_2.30            yaml_2.3.12              
- [21] otel_0.2.0                doRNG_1.8.6.2            
- [23] askpass_1.2.1             DBI_1.2.3                
+ [13] lattice_0.23-1            MASS_7.3-66              
+ [15] base64_2.0.2              scrime_1.3.7             
+ [17] magrittr_2.0.5            minfi_1.60.0             
+ [19] rmarkdown_2.33            yaml_2.3.12              
+ [21] otel_0.3.0                doRNG_1.8.6.3            
+ [23] askpass_1.2.1             DBI_1.4.0                
  [25] RColorBrewer_1.1-3        abind_1.4-8              
- [27] quadprog_1.5-8            purrr_1.2.1              
- [29] RCurl_1.98-1.17           rappdirs_0.3.3           
- [31] circlize_0.4.17           GenomeInfoDbData_1.2.14  
- [33] rentrez_1.2.4             genefilter_1.90.0        
- [35] pheatmap_1.0.13           annotate_1.86.1          
- [37] DelayedMatrixStats_1.30.0 codetools_0.2-20         
- [39] DelayedArray_0.34.1       xml2_1.5.1               
- [41] tidyselect_1.2.1          shape_1.4.6.1            
- [43] UCSC.utils_1.4.0          farver_2.1.2             
- [45] beanplot_1.3.1            BiocFileCache_2.16.2     
- [47] illuminaio_0.50.0         GenomicAlignments_1.44.0 
- [49] jsonlite_2.0.0            GetoptLong_1.1.0         
- [51] multtest_2.64.0           survival_3.8-3           
- [53] iterators_1.0.14          foreach_1.5.2            
- [55] progress_1.2.3            tools_4.5.1              
- [57] Rcpp_1.1.1                glue_1.8.0               
- [59] SparseArray_1.8.1         xfun_0.55                
- [61] dplyr_1.1.4               HDF5Array_1.36.0         
- [63] withr_3.0.2               fastmap_1.2.0            
- [65] rhdf5filters_1.20.0       openssl_2.3.4            
+ [27] quadprog_1.5-8            purrr_1.3.0              
+ [29] RCurl_1.98-1.20           circlize_0.4.18          
+ [31] rentrez_1.3.0             genefilter_1.96.0        
+ [33] pheatmap_1.0.13           annotate_1.92.0          
+ [35] DelayedMatrixStats_1.36.0 codetools_0.2-20         
+ [37] DelayedArray_0.40.0       xml2_1.6.0               
+ [39] tidyselect_1.2.1          shape_1.4.6.1            
+ [41] UCSC.utils_1.10.1         farver_2.1.2             
+ [43] beanplot_1.3.1            BiocFileCache_3.4.0      
+ [45] illuminaio_0.56.0         GenomicAlignments_1.50.0 
+ [47] jsonlite_2.1.0            GetoptLong_1.1.1         
+ [49] multtest_2.70.0           survival_3.8-13          
+ [51] iterators_1.0.14          foreach_1.5.2            
+ [53] progress_1.2.3            tools_4.6.2              
+ [55] Rcpp_1.1.2                glue_1.8.1               
+ [57] SparseArray_1.14.0        BiocBaseUtils_1.16.0     
+ [59] xfun_0.64                 GenomeInfoDb_1.50.0      
+ [61] dplyr_1.2.1               HDF5Array_1.42.2         
+ [63] withr_3.0.3               fastmap_1.2.0            
+ [65] rhdf5filters_1.26.0       openssl_3.0.0            
  [67] digest_0.6.39             R6_2.6.1                 
- [69] colorspace_2.1-2          GO.db_3.21.0             
- [71] biomaRt_2.64.0            RSQLite_2.4.5            
- [73] h5mread_1.0.1             tidyr_1.3.2              
- [75] data.table_1.18.0         rtracklayer_1.68.0       
- [77] prettyunits_1.2.0         httr_1.4.7               
- [79] htmlwidgets_1.6.4         S4Arrays_1.8.1           
- [81] pkgconfig_2.0.3           gtable_0.3.6             
- [83] blob_1.2.4                ComplexHeatmap_2.24.1    
- [85] S7_0.2.1                  siggenes_1.82.0          
- [87] XVector_0.48.0            htmltools_0.5.9          
- [89] GSEABase_1.70.1           clue_0.3-66              
- [91] scales_1.4.0              png_0.1-8                
- [93] knitr_1.51                tzdb_0.5.0               
- [95] rjson_0.2.23              nlme_3.1-168             
- [97] curl_7.0.0                bumphunter_1.50.0        
- [99] cachem_1.1.0              rhdf5_2.52.1             
-[101] GlobalOptions_0.1.3       stringr_1.6.0            
-[103] KernSmooth_2.23-26        parallel_4.5.1           
-[105] restfulr_0.0.16           GEOquery_2.76.0          
-[107] pillar_1.11.1             grid_4.5.1               
-[109] reshape_0.8.10            vctrs_0.6.5              
-[111] dbplyr_2.5.1              xtable_1.8-4             
-[113] cluster_2.1.8.1           evaluate_1.0.5           
-[115] readr_2.1.6               cli_3.6.5                
-[117] locfit_1.5-9.12           compiler_4.5.1           
-[119] Rsamtools_2.24.1          rlang_1.1.7              
-[121] crayon_1.5.3              rngtools_1.5.2           
-[123] labeling_0.4.3            nor1mix_1.3-3            
-[125] mclust_6.1.2              plyr_1.8.9               
-[127] stringi_1.8.7             viridisLite_0.4.2        
-[129] BiocParallel_1.42.2       assertthat_0.2.1         
-[131] babelgene_22.9            Biostrings_2.76.0        
-[133] Matrix_1.7-4              hms_1.1.4                
-[135] sparseMatrixStats_1.20.0  bit64_4.6.0-1            
-[137] Rhdf5lib_1.30.0           KEGGREST_1.48.1          
-[139] statmod_1.5.1             memoise_2.0.1            
-[141] bit_4.6.0                </code></pre>
+ [69] colorspace_2.1-4          GO.db_3.24.0             
+ [71] Cairo_1.7-0               biomaRt_2.70.7           
+ [73] RSQLite_3.54.1            cigarillo_1.4.0          
+ [75] h5mread_1.6.0             tidyr_1.3.2              
+ [77] data.table_1.18.6.1       rtracklayer_1.74.1       
+ [79] prettyunits_1.2.0         httr_1.4.9               
+ [81] htmlwidgets_1.6.4         S4Arrays_1.14.3          
+ [83] pkgconfig_2.0.3           gtable_0.3.6             
+ [85] rdist_0.0.6               blob_1.3.0               
+ [87] ComplexHeatmap_2.30.0     S7_1.0.1                 
+ [89] siggenes_1.88.0           XVector_0.54.0           
+ [91] htmltools_0.5.9           GSEABase_1.76.0          
+ [93] clue_0.3-69               scales_1.4.0             
+ [95] png_0.1-9                 knitr_1.53               
+ [97] tzdb_0.5.0                rjson_0.2.23             
+ [99] nlme_3.1-173              curl_8.3.0               
+[101] bumphunter_1.56.0         cachem_1.1.0             
+[103] rhdf5_2.58.1              GlobalOptions_0.1.4      
+[105] stringr_1.6.0             KernSmooth_2.23-27       
+[107] parallel_4.6.2            restfulr_0.0.17          
+[109] GEOquery_2.82.0           pillar_1.11.1            
+[111] grid_4.6.2                reshape_0.8.10           
+[113] vctrs_0.7.4               dbplyr_2.6.1             
+[115] xtable_1.8-8              cluster_2.1.8.3          
+[117] evaluate_1.0.5            readr_2.2.0              
+[119] cli_3.6.6                 locfit_1.5-9.12          
+[121] compiler_4.6.2            Rsamtools_2.30.1         
+[123] rlang_1.3.0               crayon_1.5.3             
+[125] rngtools_1.5.2            labeling_0.4.3           
+[127] nor1mix_1.3-3             mclust_6.1.4             
+[129] plyr_1.8.9                stringi_1.8.9            
+[131] viridisLite_0.4.3         BiocParallel_1.48.1      
+[133] assertthat_0.2.1          Biostrings_2.82.0        
+[135] Matrix_1.7-8              hms_1.1.4                
+[137] sparseMatrixStats_1.26.0  bit64_4.8.6              
+[139] Rhdf5lib_2.2.0            KEGGREST_1.54.0          
+[141] statmod_1.5.3             memoise_2.0.1            
+[143] bit_4.6.0                </code></pre>
 </div>
 </div>
 

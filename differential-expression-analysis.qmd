@@ -23,7 +23,7 @@ using a pseudoaligner like [Salmon](https://combine-lab.github.io/salmon/).
 3. If using a genome aligner, read counting with [Rsubread::featureCounts](https://bioconductor.org/packages/release/bioc/html/Rsubread.html) 
 or [HTSeq count](https://htseq.readthedocs.io/en/release_0.11.1/count.html) to 
 generate gene counts. If using a transcript aligner, importing gene-level counts
-using the appropriate offsets with 
+using length-corrected counts (or the appropriate offsets) with
 [tximport](https://bioconductor.org/packages/release/bioc/html/tximport.html) or
 [tximeta](https://bioconductor.org/packages/release/bioc/html/tximeta.html)
 4. Quality control plots of the count level data including PCA, heatmaps, 
@@ -146,7 +146,7 @@ accuracy in the absence of biases (quantification just takes a little longer).
 
 Sometimes I also need to produce genomic coordinates for alignments. For this 
 purpose I tend to use [STAR](https://github.com/alexdobin/STAR) to generate 
-BAM files as well as produce gene-level counts with it's inbuilt HTSeq-count 
+BAM files as well as produce gene-level counts with its inbuilt HTSeq-count 
 functionality. A simple bash script for running STAR might look like:
 
 ```{bash eval=FALSE}
@@ -207,7 +207,19 @@ containing quantification results. This data.frame is then used by `tximeta` to
 import `Salmon` quantification results at the transcript level (along with 
 transcript annotations). Then, we use `summarizeToGene()` to summarize the tx
 counts to the gene level. Finally, we transform the `SummarizedExperiment` 
-object to a `DGEList` for use in downstream analysis with `edgeR`
+object to a `DGEList` for use in downstream analysis with `edgeR`.
+
+We use `countsFromAbundance = "lengthScaledTPM"` when summarizing to the gene
+level. Isoform switching between conditions can change a gene's average
+transcript length, which makes raw summed counts biased for gene-level testing.
+`lengthScaledTPM` takes the TPM values (which are already length-normalized),
+scales them by each gene's average transcript length *across all samples*, and
+then rescales them to each library's size. The resulting 'pseudo-counts'
+are corrected for differences in transcript length between samples, so no
+additional offset matrix is needed for `edgeR`. By contrast, `scaledTPM` only
+scales TPMs back up to the library size and does *not* correct for changes in
+transcript length. See the [tximport paper](https://f1000research.com/articles/4-1521)
+for details.
 
 ```{r, eval=FALSE, warning=FALSE}
 library(tximeta)
@@ -222,13 +234,7 @@ quant_files <- list.files(
 )
 
 # Extract samples names from filepaths
-names(quant_files) <- gsub("02_quants", "", quant_files, fixed = TRUE)
-names(quant_files) <- gsub(
-  "_quants/quant.sf",
-  "",
-  names(quant_files),
-  fixed = TRUE
-)
+names(quant_files) <- sub("_quants$", "", basename(dirname(quant_files)))
 
 # Create metadata for import
 coldata <- data.frame(
@@ -241,7 +247,7 @@ coldata <- data.frame(
 se <- tximeta(coldata)
 
 # Summarize tx counts to the gene-level
-gse <- summarizeToGene(se, countsFromAbundance = "scaledTPM")
+gse <- summarizeToGene(se, countsFromAbundance = "lengthScaledTPM")
 
 # Import into edgeR for downstream analysis
 y <- SE2DGEList(gse)
@@ -259,20 +265,25 @@ library(edgeR)
 # Specify the filepaths to gene counts from STAR
 count_files <- list.files(
   path = "03_STAR_outs",
-  pattern = "*.ReadsPerGene.out.tab",
+  pattern = "_ReadsPerGene\\.out\\.tab$",
   full.names = TRUE
 )
 
 # Name the file with their sample names
-names(count_files) <- gsub(".ReadsPerGene.out.tab", "", basename(count_files))
+names(count_files) <- sub("_ReadsPerGene\\.out\\.tab$", "", basename(count_files))
 
-# Import HTSeq counts into a DGEList
+# Import HTSeq counts into a DGEList. The STAR files have no header row.
 y <- readDGE(
   files = count_files,
   columns = c(1, 2), # Gene name and 'unstranded' count columns
+  header = FALSE,
   group = factor(rep(c("Control", "Treatment"), each = 3)),
   labels = names(count_files)
 )
+
+# Remove the STAR summary rows (N_unmapped, N_multimapping, N_noFeature,
+# N_ambiguous) which are not genes
+y <- y[!grepl("^N_", rownames(y)), , keep.lib.sizes = FALSE]
 ```
 
 ### Counting reads with `featureCounts()`
@@ -300,12 +311,12 @@ library(Rsubread)
 # Specify the path to the BAM files produced by STAR
 bam_files <- list.files(
   path = "path/to/bam_files",
-  pattern = "*.bam$",
+  pattern = "\\.bam$",
   full.names = TRUE
 )
 
 # Optionally name the bam files
-names(bam_files) <- gsub(".bam", "", basename(bam_files))
+names(bam_files) <- sub("\\.bam$", "", basename(bam_files))
 
 # Count reads over genes for a paired-end library
 fc <- featureCounts(
@@ -322,7 +333,7 @@ y <- edgeR::featureCounts2DGEList(fc)
 
 ## Test data
 
-We will use data from the [airway](https://bioconductor.org/packages/3.19/data/experiment/html/airway.html) package to illustrate differential expression analysis steps. Please
+We will use data from the [airway](https://bioconductor.org/packages/release/data/experiment/html/airway.html) package to illustrate differential expression analysis steps. Please
 see [Section 2](https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2) of the *rnaseqGene* workflow for more information.
 
 Below, we load the data from the airway package and use `SE2DGEList` to convert 
@@ -473,7 +484,7 @@ its [problems for biologists](https://simplystatistics.org/posts/2024-12-23-biol
 grp_pal <- hcl.colors(n = nlevels(y$samples$group), palette = "Dark 3")
 names(grp_pal) <- levels(y$samples$group)
 
-# Create the PCA plot by using 'gene.selection = "common"''
+# Create the PCA plot by using 'gene.selection = "common"'
 plotMDS(
   logcounts,
   pch = 16,
@@ -509,8 +520,8 @@ library(quantro)
 # Initialize multiple (8) cores for permutation testing
 doParallel::registerDoParallel(cores = 8)
 
-# Compute the qstat on the filtered libraries
-qtest <- quantro(y$counts, groupFactor = y$samples$group, B = 500)
+# Compute the qstat on the filtered, log-transformed libraries
+qtest <- quantro(logcounts, groupFactor = y$samples$group, B = 500)
 ```
 
 Now we can assess the results. We can use `anova()` to test for differences in 
@@ -544,7 +555,7 @@ Maybe the most important step in DE analysis is properly constructing a design
 matrix. The details of design matrices are outside of the scope of this tutorial 
 but a good overview can be found [here](https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/designmatrices.html). Generally, your samples will fall nicely into several well defined groups, 
 facilitating the use of a design matrix without an intercept 
-e.g. `design ~ model.matrix(~0 + group, ...)`. This kind of design matrix makes 
+e.g. `design <- model.matrix(~0 + group, ...)`. This kind of design matrix makes 
 it relatively simple to construct contrasts that describe exactly what pairs of 
 groups you want to compare. 
 
@@ -577,7 +588,7 @@ for the experiment at hand. In this case, that is the model with an intercept.
 ### Estimating normalization factors
 
 We use `edgeR` to calculate trimmed mean of the M-value (TMM) normalization
-factors for each library. Then we compute the logCPMs usning the TMM scaling
+factors for each library. Then we compute the logCPMs using the TMM scaling
 factors. At this point running `plot_density2(lcpms)`, etc. is recommended.
 
 ```{r}
@@ -767,7 +778,7 @@ enrichment analysis using the `fgsea` package. Following Gordon Smyth's advice, 
 of my pipelines to using competitive gene set testing (when appropriate) in `limma` to avoid 
 problems with correlated genes.
 
-Below we use the `msigdbr` R package to retrieve HALLMARK gene sets and then use camera()` for gene 
+Below we use the `msigdbr` R package to retrieve HALLMARK gene sets and then use `camera()` for gene
 set testing.
 
 ```{r, warning=FALSE, message=FALSE}
@@ -780,11 +791,11 @@ msigdb_hs <- msigdbr(species = "Homo sapiens", collection = "H")
 # Split into list of gene names per HALLMARK pathway
 msigdb_hs <- split(as.character(msigdb_hs$gene_symbol), msigdb_hs$gs_name)
 
-# Convert the gene sets into lists of indeces for edgeR
+# Convert the gene sets into lists of indices for edgeR
 idx <- ids2indices(gene.sets = msigdb_hs, identifiers = y$genes$gene_name)
 ```
 
-Perform gene set testing. Note here we can use `camera()`
+Perform gene set testing. Note here we can use `camera()`,
 `mroast()`, or `romer()` depending on the hypothesis being tested. 
 The above setup code provides valid input for all of the above functions. 
 
@@ -827,8 +838,8 @@ names(z) <- de_result$gene_name
 camera_pr_result <- cameraPR(z, idx)
 ```
 
-Another useful plot to show following gene set testing is a barcodeplot. We
-The barcodeplot displays the enrichment of a given signature for a ranked list
+Another useful plot to show following gene set testing is a barcodeplot. The
+barcodeplot displays the enrichment of a given signature for a ranked list
 of genes. The `limma::barcodeplot()` function allows us to easily create these
 plots for any of the gene sets of interest using any ranking stat of our choice.
 
@@ -892,7 +903,7 @@ If you do not have gene length information available, one way of deriving it is 
 sum of the reduced exon lengths for each gene. This can be accomplished using a TxDb object or 
 creating one directly from a GTF.
 
-The annotation used in the airway package is from Ensembl v75 we can import the gtf as a txdb object 
+The annotation used in the airway package is from Ensembl v75, so we can import the gtf as a txdb object 
 in order to compute gene length information
 
 ```{r, warning=FALSE, message=FALSE}
@@ -909,12 +920,12 @@ reduced_exon_lengths <- sum(width(reduce(exons_by_gene)))
 names(reduced_exon_lengths) <- names(exons_by_gene)
 
 # Add the length information back to the de_results
-de_result$Length <- reduced_exon_lengths[de_result$gene_id]
+de_result$Length <- unname(reduced_exon_lengths[de_result$gene_id])
 ```
 
 ### Converting from ENSEMBL Ids to Entrez Ids
 
-If you have Ensembl Ids you'll need to find the coresponding Entrez Id before proceeding with 
+If you have Ensembl Ids you'll need to find the corresponding Entrez Id before proceeding with 
 `goana()`. We can use the `mapIds()` function from the `AnnotationDbi` package and the Ensembl 
 Org Db object to get this mapping. NOTE: the mapping is generally not one-to-one.
 
@@ -924,12 +935,12 @@ library(AnnotationDbi)
 
 
 # Convert gene IDs to Entrez IDs
-de_result$entrez_id <- mapIds(
+de_result$entrez_id <- unname(mapIds(
   org.Hs.eg.db,
   keys = de_result$gene_id,
   keytype = "ENSEMBL",
   column = "ENTREZID"
-)
+))
 ```
 
 Now we have all of the ingredients to perform GO (or KEGG) over-representation analysis. First, 
@@ -937,19 +948,17 @@ we will need to create subsets for up and down-regulated genes. Then we can test
 over-representation adjusting for gene length biases.
 
 ```{r}
-# Extract all assayed genes (that have entrez IDs) to be used as background
-universe <- de_result$entrez_id
-universe <- universe[!is.na(universe)]
-
-# Extract the lengths for genes in the universe
-lengths <- de_result$Length[match(universe, de_result$entrez_id)]
+# Keep all assayed genes that have an Entrez ID and a length. These are used
+# as the background, with the lengths as the covariate. Keeping them in the
+# same data.frame guarantees the two vectors are aligned.
+# NOTE: goana() removes duplicated IDs in the universe (keeping the first)
+bg <- de_result[!is.na(de_result$entrez_id) & !is.na(de_result$Length), ]
+universe <- bg$entrez_id
+lengths <- bg$Length
 
 # Get Entrez Ids of up and down genes
-up_genes <- de_result[de_result$logFC > 0 & de_result$FDR < 0.05, "entrez_id"]
-down_genes <- de_result[de_result$logFC < 0 & de_result$FDR < 0.05, "entrez_id"]
-
-up_genes <- up_genes[!is.na(up_genes)]
-down_genes <- down_genes[!is.na(down_genes)]
+up_genes <- bg$entrez_id[bg$logFC > 0 & bg$FDR < 0.05]
+down_genes <- bg$entrez_id[bg$logFC < 0 & bg$FDR < 0.05]
 ```
 
 Perform GO over-representation testing
