@@ -1,7 +1,7 @@
 # RNA-seq Differential Expression Analysis {.unnumbered}
 
 This vignette outlines some common steps for RNA-seq analysis highlighting 
-functions present in the `coriell` package. To illustrate some of the 
+functions present in the `coriell` package [@coriell]. To illustrate some of the 
 analysis steps I will borrow examples and data from the [rnaseqGene](https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html) and [RNAseq123](https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/limmaWorkflow.html) Bioconductor workflows. Please check out the above workflows for more details regarding 
 RNA-seq analysis. 
 
@@ -15,22 +15,22 @@ Differential gene expression analysis using RNA-seq typically consists of
 several steps: 
 
 1. Quality control of the fastq files with a tool like 
-[FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) or 
-[fastp](https://github.com/OpenGene/fastp) and more recently, [RustQC](https://seqeralabs.github.io/RustQC/)
+[FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) [@fastqc] or 
+[fastp](https://github.com/OpenGene/fastp) [@chen2018fastp] and more recently, [RustQC](https://seqeralabs.github.io/RustQC/) [@rustqc]
 2. Alignment of fastq files to a reference genome using a splice-aware aligner 
-like [STAR](https://github.com/alexdobin/STAR) *or* transcript quantification 
-using a pseudoaligner like [Salmon](https://combine-lab.github.io/salmon/).
-3. If using a genome aligner, read counting with [Rsubread::featureCounts](https://bioconductor.org/packages/release/bioc/html/Rsubread.html) 
-or [HTSeq count](https://htseq.readthedocs.io/en/release_0.11.1/count.html) to 
+like [STAR](https://github.com/alexdobin/STAR) [@dobin2013star] *or* transcript quantification 
+using a pseudoaligner like [Salmon](https://combine-lab.github.io/salmon/) [@patro2017salmon].
+3. If using a genome aligner, read counting with [Rsubread::featureCounts](https://bioconductor.org/packages/release/bioc/html/Rsubread.html) [@liao2014featurecounts; @liao2019rsubread] 
+or [HTSeq count](https://htseq.readthedocs.io/en/release_0.11.1/count.html) [@anders2015htseq] to 
 generate gene counts. If using a transcript aligner, importing gene-level counts
 using length-corrected counts (or the appropriate offsets) with
-[tximport](https://bioconductor.org/packages/release/bioc/html/tximport.html) or
-[tximeta](https://bioconductor.org/packages/release/bioc/html/tximeta.html)
+[tximport](https://bioconductor.org/packages/release/bioc/html/tximport.html) [@soneson2016tximport] or
+[tximeta](https://bioconductor.org/packages/release/bioc/html/tximeta.html) [@love2020tximeta]
 4. Quality control plots of the count level data including PCA, heatmaps, 
 relative-log expression boxplots, density plots of count distributions, and 
 parallel coordinate plots of libraries. Additionally, check the assumptions of 
 global scaling normalization.
-5. Differential expression testing on the raw counts using [edgeR](https://bioconductor.org/packages/release/bioc/html/edgeR.html), [DESeq2](https://bioconductor.org/packages/release/bioc/html/DESeq2.html), [baySeq](https://bioconductor.org/packages/release/bioc/html/baySeq.html), or [limma::voom](https://bioconductor.org/packages/release/bioc/html/limma.html)
+5. Differential expression testing on the raw counts using [edgeR](https://bioconductor.org/packages/release/bioc/html/edgeR.html) [@robinson2010edger; @chen2025edger4], [DESeq2](https://bioconductor.org/packages/release/bioc/html/DESeq2.html) [@love2014deseq2], [baySeq](https://bioconductor.org/packages/release/bioc/html/baySeq.html) [@hardcastle2010bayseq], or [limma::voom](https://bioconductor.org/packages/release/bioc/html/limma.html) [@ritchie2015limma; @law2014voom]
 6. Creation of results plots such as volcano or MA plots.
 7. Gene ontology analysis of interesting genes.
 8. Gene set enrichment analysis.
@@ -38,7 +38,7 @@ global scaling normalization.
 ### Workflow managers
 
 Most of the above processing steps can (and should) be orchestrated using a workflow manager like 
-[Snakemake](https://snakemake.readthedocs.io/en/stable/) or [Nextflow](https://www.nextflow.io/). 
+[Snakemake](https://snakemake.readthedocs.io/en/stable/) [@molder2021snakemake] or [Nextflow](https://www.nextflow.io/) [@ditommaso2017nextflow]. 
 Below, I demonstrate example processing steps using simple Bash scripts for simplicity and 
 illustrative purposes.
 
@@ -48,7 +48,7 @@ Check out the [Coriell RNA-seq Snakemake pipeline](https://github.com/coriell-re
 
 [fastp](https://github.com/OpenGene/fastp) has quickly become my favorite tool 
 for QC'ing fastq files primarily because it is fast and produces nice looking 
-output files that are also amenable to summarization with [MultiQC](https://multiqc.info/). 
+output files that are also amenable to summarization with [MultiQC](https://multiqc.info/) [@ewels2016multiqc]. 
 fastp can also perform adapter trimming on paired-end reads. I tend to fall in 
 the camp that believes read quality trimming is 
 [not necessary](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7671312/) for 
@@ -334,7 +334,7 @@ y <- edgeR::featureCounts2DGEList(fc)
 
 ## Test data
 
-We will use data from the [airway](https://bioconductor.org/packages/release/data/experiment/html/airway.html) package to illustrate differential expression analysis steps. Please
+We will use data from the [airway](https://bioconductor.org/packages/release/data/experiment/html/airway.html) package [@himes2014airway] to illustrate differential expression analysis steps. Please
 see [Section 2](https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2) of the *rnaseqGene* workflow for more information.
 
 Below, we load the data from the airway package and use `SE2DGEList` to convert 
@@ -366,7 +366,7 @@ the samples' library distributions to ensure good quality before
 downstream analysis. There are several diagnostic plots we can use for this 
 purpose implemented in the `coriell` package. However, first we must remove 
 any features that have counts too low for meaningful differential expression 
-analysis. This can be achieved using `edgeR::filterByExpr()`. 
+analysis. This can be achieved using `edgeR::filterByExpr()` [@chen2016reads]. 
 
 ```{r}
 # Determine which genes have enough counts to keep around
@@ -394,7 +394,7 @@ logcounts <- cpm(y, log = TRUE)
 ### Relative log-expression boxplots
 
 The first diagnostic plot we can look at is a plot of the relative log expression
-values. [RLE plots](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0191629) 
+values. [RLE plots](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0191629) [@gandolfo2018rle] 
 are good diagnostic tools for evaluating unwanted variation in libraries. 
 
 ```{r, warning=FALSE, message=FALSE}
@@ -477,7 +477,7 @@ samples prior to downstream analysis. For simple analyses we expect to see the
 
 I like to use `plotMDS(y)`, from `limma`, for quickly computing and plotting a multidimensional scaling (MDS) view of the samples, which is similar to PCA.
 For more complicated experiments I have also found UMAP (see `coriell::UMAP()`)
-to be useful for dimensionality reduction (although using UMAP is not without 
+to be useful for dimensionality reduction [@mcinnes2018umap] (although using UMAP is not without 
 its [problems for biologists](https://simplystatistics.org/posts/2024-12-23-biologists-stop-including-umap-plots-in-your-papers/)).
 
 ```{r, warning=FALSE, message=FALSE}
@@ -506,7 +506,7 @@ dealing with cancer or epigenetic drug treatment this can actually lead to many
 problems if not identified. 
 
 To identify potential violations of global scaling normalization I use
-the [quantro](https://www.bioconductor.org/packages/release/bioc/vignettes/quantro/inst/doc/quantro.html) R package. `quantro` uses two data driven approaches to assess the 
+the [quantro](https://www.bioconductor.org/packages/release/bioc/vignettes/quantro/inst/doc/quantro.html) R package [@hicks2015quantro]. `quantro` uses two data driven approaches to assess the 
 appropriateness of global scaling normalization. The first involves testing if 
 the medians of the distributions differ between groups. These differences could 
 indicate technical or real biological variation. The second test assesses the 
@@ -589,7 +589,7 @@ for the experiment at hand. In this case, that is the model with an intercept.
 ### Estimating normalization factors
 
 We use `edgeR` to calculate trimmed mean of the M-value (TMM) normalization
-factors for each library. Then we compute the logCPMs using the TMM scaling
+factors [@robinson2010tmm] for each library. Then we compute the logCPMs using the TMM scaling
 factors. At this point running `plot_density2(lcpms)`, etc. is recommended.
 
 ```{r}
@@ -656,7 +656,7 @@ If we believe that the differences we are observing are due to true biological
 phenomena (**this is a big assumption**) then we can try to apply a method such 
 as [smooth quantile normalization](https://academic.oup.com/biostatistics/article/19/2/185/3949169) 
 to the data using the [qsmooth](https://www.bioconductor.org/packages/release/bioc/html/qsmooth.html) 
-package. 
+package [@hicks2018qsmooth]. 
 
 Below I will show how to apply `qsmooth` to our filtered counts and then 
 calculate offsets to be used in downstream DE analysis with `edgeR`. Please note
@@ -690,7 +690,7 @@ lcpms <- cpm(y, offset = y$offset, log = TRUE)
 
 New in [edgeR 4.0](https://academic.oup.com/nar/article/53/2/gkaf018/7973897?login=false) is the 
 ability to estimate dispersions while performing the model fitting step. I typically tend to 
-'robustify' the fit to outliers. NOTE: if you are familiar with the old edgeR workflow this step
+'robustify' the fit to outliers [@lund2012ql; @chen2025edger4]. NOTE: if you are familiar with the old edgeR workflow this step
 directly skips `estimateDisp()`
 
 ```{r}
@@ -707,7 +707,7 @@ qlf <- glmQLFTest(fit, coef = 2)
 ```
 
 Often it is more biologically relevant to give more weight to higher fold 
-changes. This can be achieved using `glmTreat()`. **NOTE** do not use 
+changes. This can be achieved using `glmTreat()` [@mccarthy2009treat]. **NOTE** do not use 
 `glmQLFTest()` and then filter by fold-change - [you destroy the FDR correction!](https://academic.oup.com/bioinformatics/article/25/6/765/251641)
 
 When testing against a fold-change we can use relatively modest values since the
@@ -735,7 +735,7 @@ volcano plot and the MA plot. Volcano plots display the negative log10 of the
 significance value on the y-axis vs the log2 fold-change on the x-axis. MA plots
 show the average expression of the gene on the x-axis vs the log2 fold-change
 of the gene on the y-axis. The `coriell` package includes functions for 
-producing both. 
+producing both [@coriell]. 
 
 ```{r, warning=FALSE, message=FALSE}
 library(patchwork)
@@ -777,9 +777,9 @@ quickmap(
 I've recently become aware of some of the [problems](https://support.bioconductor.org/p/9158100/#9158105) with gene set 
 enrichment analysis using the `fgsea` package. Following Gordon Smyth's advice, I have switched all 
 of my pipelines to using competitive gene set testing (when appropriate) in `limma` to avoid 
-problems with correlated genes.
+problems with correlated genes [@wu2012camera; @subramanian2005gsea].
 
-Below we use the `msigdbr` R package to retrieve HALLMARK gene sets and then use `camera()` for gene
+Below we use the `msigdbr` R package [@msigdbr] to retrieve HALLMARK gene sets [@liberzon2015hallmark] and then use `camera()` for gene
 set testing.
 
 ```{r, warning=FALSE, message=FALSE}
@@ -801,8 +801,8 @@ Perform gene set testing. Note here we can use `camera()`,
 The above setup code provides valid input for all of the above functions. 
 
 See this [comment](https://support.bioconductor.org/p/103504/#103505) from Aaron
-Lun describing the difference between `camera()` and `roast()`. For GSEA like 
-hypothesis we can use `romer()`
+Lun describing the difference between `camera()` and `roast()` [@wu2012camera; @wu2010roast]. For GSEA like 
+hypothesis we can use `romer()` [@majewski2010romer]
 
 > `roast()` performs a self-contained gene set test, where it looks for any DE within the 
 set of genes. `camera()` performs a competitive gene set test, where it compares 
@@ -863,7 +863,7 @@ barcodeplot(
 ```
 
 We can also visualize the `camera()` results using an enrichment map from the 
-`TMSig` package. To make the results conform to the expected input of the 
+`TMSig` package [@tmsig]. To make the results conform to the expected input of the 
 `TMSig::enrichmap()` function, we need to add a few new columns to the results 
 data.frame.
 
@@ -894,7 +894,7 @@ enrichmap(
 ## Gene ontology (GO) over-representation test
 
 Over-representation testing can be performed with edgeR's `goana()` and `kegga()` functions. These
-functions also enable adjusting for [gene length bias](https://link.springer.com/article/10.1186/1745-6150-4-14) by incorporating gene lengths as a covariate during testing. The only slightly annoying aspect to 
+functions also enable adjusting for [gene length bias](https://link.springer.com/article/10.1186/1745-6150-4-14) [@oshlack2009length] by incorporating gene lengths as a covariate during testing. The only slightly annoying aspect to 
 using these functions is that they use Entrez IDs as input and I typically use GENCODE / Ensembl 
 IDs.
 
@@ -902,7 +902,7 @@ IDs.
 
 If you do not have gene length information available, one way of deriving it is by computing the 
 sum of the reduced exon lengths for each gene. This can be accomplished using a TxDb object or 
-creating one directly from a GTF.
+creating one directly from a GTF [@txdbmaker; @lawrence2013ranges].
 
 The annotation used in the airway package is from Ensembl v75, so we can import the gtf as a txdb object 
 in order to compute gene length information
@@ -928,7 +928,7 @@ de_result$Length <- unname(reduced_exon_lengths[de_result$gene_id])
 
 If you have Ensembl IDs you'll need to find the corresponding Entrez ID before proceeding with 
 `goana()`. We can use the `mapIds()` function from the `AnnotationDbi` package and the Ensembl 
-Org Db object to get this mapping. NOTE: the mapping is generally not one-to-one.
+Org Db object [@annotationdbi; @orghs] to get this mapping. NOTE: the mapping is generally not one-to-one.
 
 ```{r, warning=FALSE, message=FALSE}
 library(org.Hs.eg.db)
@@ -984,7 +984,7 @@ down_go <- goana(
 )
 ```
 
-We can also plot these results after creating a simple function. Below I am plotting the top GO 
+We can also plot these results after creating a simple function [@patchwork]. Below I am plotting the top GO 
 results from biological processes (BP)
 
 ```{r, warning=FALSE, message=FALSE, fig.width=9, fig.height=10}

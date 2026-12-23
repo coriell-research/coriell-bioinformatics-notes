@@ -2,11 +2,11 @@
 
 ## Introduction to programming in R
 
-There are tons of great resources for learning R. [R for Data Science](https://r4ds.had.co.nz/) is probably the most popular resource for new users to get up to speed with slicing and dicing data in R. The *R for Data Science* book, however, is taught from the perspective of the [Tidyverse](https://www.tidyverse.org/). The *Tidyverse* is an opinionated set of packages and functions that help users perform data manipulations primarily on `data.frame`s. While these packages and functions can be great for experienced users by providing ergonomic and consistent interfaces for `data.frame` manipulation, it is my personal belief that new users should first learn the base language, especially if their goal is to perform bioinformatics analysis. 
+There are tons of great resources for learning R [@rcoreteam2026]. [R for Data Science](https://r4ds.had.co.nz/) [@wickham2023r4ds] is probably the most popular resource for new users to get up to speed with slicing and dicing data in R. The *R for Data Science* book, however, is taught from the perspective of the [Tidyverse](https://www.tidyverse.org/) [@wickham2019tidyverse]. The *Tidyverse* is an opinionated set of packages and functions that help users perform data manipulations primarily on `data.frame`s. While these packages and functions can be great for experienced users by providing ergonomic and consistent interfaces for `data.frame` manipulation, it is my personal belief that new users should first learn the base language, especially if their goal is to perform bioinformatics analysis. 
 
-Bioinformatics tools rely heavily on subsetting and matrix manipulations. In my experience, users who start learning R using only functions from the *Tidyverse* have a difficult time understanding matrix manipulations and subsetting operations common in bioinformatics workflows. This becomes especially important when using [SummarizedExperiments](https://www.bioconductor.org/packages/devel/bioc/vignettes/SummarizedExperiment/inst/doc/SummarizedExperiment.html) - the backbone of many bioinformatics data structures in R. 
+Bioinformatics tools rely heavily on subsetting and matrix manipulations. In my experience, users who start learning R using only functions from the *Tidyverse* have a difficult time understanding matrix manipulations and subsetting operations common in bioinformatics workflows. This becomes especially important when using [SummarizedExperiments](https://www.bioconductor.org/packages/devel/bioc/vignettes/SummarizedExperiment/inst/doc/SummarizedExperiment.html) [@summarizedexp; @huber2015bioconductor] - the backbone of many bioinformatics data structures in R. 
 
-For this reason, we're going to focus on learning R from the ground up using functions that exist primarily in the base language. A great resource for learning base R quickly is Norm Matloff's *fasteR*, which can be found [here](https://github.com/matloff/fasteR). 
+For this reason, we're going to focus on learning R from the ground up using functions that exist primarily in the base language. A great resource for learning base R quickly is Norm Matloff's *fasteR*, which can be found [here](https://github.com/matloff/fasteR) [@matloff_faster]. 
 
 ## Vectors
 
@@ -14,7 +14,7 @@ You may have only ever encountered R from the perspective of the [tidyverse](htt
 
 Vectors are the main building blocks of most R analyses and are the R objects that you'll interact with the most. Whenever you use the `c()` function ('concatenate'), like `x <- c('a', 'b', 'c')`, you're creating a vector. Vectors hold R objects and are the building blocks of more complex structures in R.
 
-> **Note:** The following is heavily inspired by Norm Matloff's excellent [fasteR](https://github.com/matloff/fasteR) tutorial. Take a look there to get a brief and concise overview of base R. You should also check out the first few chapters of Hadley Wickham's amazing book [Advanced R](https://adv-r.hadley.nz/). The [first edition](http://adv-r.had.co.nz/) contains some more information on base R.
+> **Note:** The following is heavily inspired by Norm Matloff's excellent [fasteR](https://github.com/matloff/fasteR) tutorial. Take a look there to get a brief and concise overview of base R. You should also check out the first few chapters of Hadley Wickham's amazing book [Advanced R](https://adv-r.hadley.nz/) [@wickham2019advr]. The [first edition](http://adv-r.had.co.nz/) contains some more information on base R.
 
 ### Subsetting vectors
 
@@ -78,7 +78,7 @@ At this point, it's important to take a step back and appreciate what R is doing
 
 But these are just one-dimensional vectors. In R, we usually deal with `data.frame`s (tibbles for you tidyverse folks) and matrices. Lucky for us, the subsetting operations we learned for vectors work the same way for `data.frame`s and matrices.
 
-Let's take a look at the built-in `ToothGrowth` dataset. The data consists of the length of odontoblasts in 60 guinea pigs receiving one of three levels of vitamin C by one of two delivery methods.
+Let's take a look at the built-in `ToothGrowth` dataset [@crampton1947tooth]. The data consists of the length of odontoblasts in 60 guinea pigs receiving one of three levels of vitamin C by one of two delivery methods.
 
 ```{r}
 head(ToothGrowth)
@@ -222,7 +222,7 @@ We can use this kind of masking to filter rows of the matrix using some very hel
 m[rowSums(m > 0.5) >= 3, ]
 ```
 
-This pattern is very common when dealing with sequencing data. Base R functions like `rowSums()` and `colMeans()` are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package [matrixStats](https://github.com/HenrikBengtsson/matrixStats) also contains highly optimized functions for operating on matrices.
+This pattern is very common when dealing with sequencing data. Base R functions like `rowSums()` and `colMeans()` are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package [matrixStats](https://github.com/HenrikBengtsson/matrixStats) [@matrixstats] also contains highly optimized functions for operating on matrices.
 
 Compare the elegance of the base R matrix subsetting above to the `tidy` solution given the same matrix:
 
@@ -249,7 +249,7 @@ Now that we've got a handle on some different R data types and how to slice and 
 
 ### Data import
 
-We'll use the built-in `penguins_raw` dataset to learn some basic data cleaning. This dataset is built into R version 4.5, so you can just load it by running `penguins_raw` if you have that R version installed. However, to illustrate data import, we'll read in the data from an external source.
+We'll use the built-in `penguins_raw` dataset [@horst2022penguins; @gorman2014penguins] to learn some basic data cleaning. This dataset is built into R version 4.5, so you can just load it by running `penguins_raw` if you have that R version installed. However, to illustrate data import, we'll read in the data from an external source.
 
 The `read.csv()` function can read in comma-separated value files that are located either on your local machine or from remote sources if provided a URL.
 
@@ -286,7 +286,7 @@ If we want to get a general overview of the data types, we can use the `str()` (
 str(penguins)
 ```
 
-There are a few external packages that are also very useful for getting summaries of `data.frame`s. `Hmisc::describe()` and `skimr::skim()` are two standouts.
+There are a few external packages that are also very useful for getting summaries of `data.frame`s. `Hmisc::describe()` and `skimr::skim()` [@hmisc; @skimr] are two standouts.
 
 One of the most basic ways to get an idea of the data is to summarize each variable. There are a few functions we can use to get summaries of the data. The `table()` function will count the number of occurrences of each type in a vector.
 
@@ -357,7 +357,7 @@ lapply(by_species, nrow)
 
 ### Plotting data
 
-Data cleaning and data visualization go hand-in-hand. To effectively clean data, you should be examining the changes you're making in real-time. Base R actually has very powerful graphics capabilities for quickly visualizing data. Packages like [ggplot2](https://ggplot2.tidyverse.org/) and [lattice](https://lattice.r-forge.r-project.org/) provide powerful alternatives to base R plots, and we'll cover `ggplot2` later. For now, base R plotting can provide all we need for exploratory analyses.
+Data cleaning and data visualization go hand-in-hand. To effectively clean data, you should be examining the changes you're making in real-time. Base R actually has very powerful graphics capabilities for quickly visualizing data. Packages like [ggplot2](https://ggplot2.tidyverse.org/) [@wickham2016ggplot2] and [lattice](https://lattice.r-forge.r-project.org/) [@sarkar2008lattice] provide powerful alternatives to base R plots, and we'll cover `ggplot2` later. For now, base R plotting can provide all we need for exploratory analyses.
 
 One of the most useful plots for numeric data is a histogram. Histograms bin the data and plot how many occurrences of a particular bin are present, giving you an idea of the distribution.
 
@@ -777,7 +777,7 @@ R includes several other specialized functions for functional programming. Be su
 
 ## R packages
 
-Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the [Comprehensive R Archive Network](https://cran.r-project.org/) or CRAN. CRAN packages can be installed using `install.packages("package_name")`. In addition to CRAN the bioinformatics community is centered around the [BioConductor](https://bioconductor.org/) project. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the `BiocManager` package with `BiocManager::install("bioc_package")` 
+Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the [Comprehensive R Archive Network](https://cran.r-project.org/) or CRAN. CRAN packages can be installed using `install.packages("package_name")`. In addition to CRAN the bioinformatics community is centered around the [BioConductor](https://bioconductor.org/) project [@huber2015bioconductor]. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the `BiocManager` package with `BiocManager::install("bioc_package")` 
 
 ## Resources
 
@@ -787,4 +787,4 @@ This only scratches the surface of programming in R. Check out these resources f
 * [R for Data Science](https://r4ds.had.co.nz/)
 * [Advanced R 2nd Edition](https://adv-r.hadley.nz/)
 * [Advanced R 1st Edition](http://adv-r.had.co.nz/)
-* [The R Inferno](https://www.burns-stat.com/pages/Tutor/R_inferno.pdf)
+* [The R Inferno](https://www.burns-stat.com/pages/Tutor/R_inferno.pdf) [@burns2011inferno]

@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -295,30 +314,30 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 
 </header>
 
-<p>This vignette outlines some common steps for RNA-seq analysis highlighting functions present in the <code>coriell</code> package. To illustrate some of the analysis steps I will borrow examples and data from the <a href="https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html">rnaseqGene</a> and <a href="https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/limmaWorkflow.html">RNAseq123</a> Bioconductor workflows. Please check out the above workflows for more details regarding RNA-seq analysis.</p>
+<p>This vignette outlines some common steps for RNA-seq analysis highlighting functions present in the <code>coriell</code> package <span class="citation" data-cites="coriell">(<a href="references.html#ref-coriell" role="doc-biblioref">Calendo 2026</a>)</span>. To illustrate some of the analysis steps I will borrow examples and data from the <a href="https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html">rnaseqGene</a> and <a href="https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/limmaWorkflow.html">RNAseq123</a> Bioconductor workflows. Please check out the above workflows for more details regarding RNA-seq analysis.</p>
 <p>This vignette contains my opinionated notes on performing RNA-seq analyses. I try to closely follow best practices from package authors but if any information is out of date or incorrect, please let me know.</p>
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
 <p>Differential gene expression analysis using RNA-seq typically consists of several steps:</p>
 <ol type="1">
-<li>Quality control of the fastq files with a tool like <a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a> or <a href="https://github.com/OpenGene/fastp">fastp</a> and more recently, <a href="https://seqeralabs.github.io/RustQC/">RustQC</a></li>
-<li>Alignment of fastq files to a reference genome using a splice-aware aligner like <a href="https://github.com/alexdobin/STAR">STAR</a> <em>or</em> transcript quantification using a pseudoaligner like <a href="https://combine-lab.github.io/salmon/">Salmon</a>.</li>
-<li>If using a genome aligner, read counting with <a href="https://bioconductor.org/packages/release/bioc/html/Rsubread.html">Rsubread::featureCounts</a> or <a href="https://htseq.readthedocs.io/en/release_0.11.1/count.html">HTSeq count</a> to generate gene counts. If using a transcript aligner, importing gene-level counts using length-corrected counts (or the appropriate offsets) with <a href="https://bioconductor.org/packages/release/bioc/html/tximport.html">tximport</a> or <a href="https://bioconductor.org/packages/release/bioc/html/tximeta.html">tximeta</a></li>
+<li>Quality control of the fastq files with a tool like <a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a> <span class="citation" data-cites="fastqc">(<a href="references.html#ref-fastqc" role="doc-biblioref">Andrews n.d.</a>)</span> or <a href="https://github.com/OpenGene/fastp">fastp</a> <span class="citation" data-cites="chen2018fastp">(<a href="references.html#ref-chen2018fastp" role="doc-biblioref">S. Chen et al. 2018</a>)</span> and more recently, <a href="https://seqeralabs.github.io/RustQC/">RustQC</a> <span class="citation" data-cites="rustqc">(<a href="references.html#ref-rustqc" role="doc-biblioref">Seqera n.d.</a>)</span></li>
+<li>Alignment of fastq files to a reference genome using a splice-aware aligner like <a href="https://github.com/alexdobin/STAR">STAR</a> <span class="citation" data-cites="dobin2013star">(<a href="references.html#ref-dobin2013star" role="doc-biblioref">Dobin et al. 2012</a>)</span> <em>or</em> transcript quantification using a pseudoaligner like <a href="https://combine-lab.github.io/salmon/">Salmon</a> <span class="citation" data-cites="patro2017salmon">(<a href="references.html#ref-patro2017salmon" role="doc-biblioref">Patro et al. 2017</a>)</span>.</li>
+<li>If using a genome aligner, read counting with <a href="https://bioconductor.org/packages/release/bioc/html/Rsubread.html">Rsubread::featureCounts</a> <span class="citation" data-cites="liao2014featurecounts liao2019rsubread">(<a href="references.html#ref-liao2014featurecounts" role="doc-biblioref">Liao, Smyth, and Shi 2013</a>; <a href="references.html#ref-liao2019rsubread" role="doc-biblioref">Liao, Smyth, and Shi 2019</a>)</span> or <a href="https://htseq.readthedocs.io/en/release_0.11.1/count.html">HTSeq count</a> <span class="citation" data-cites="anders2015htseq">(<a href="references.html#ref-anders2015htseq" role="doc-biblioref">Anders, Pyl, and Huber 2014</a>)</span> to generate gene counts. If using a transcript aligner, importing gene-level counts using length-corrected counts (or the appropriate offsets) with <a href="https://bioconductor.org/packages/release/bioc/html/tximport.html">tximport</a> <span class="citation" data-cites="soneson2016tximport">(<a href="references.html#ref-soneson2016tximport" role="doc-biblioref">Soneson, Love, and Robinson 2016</a>)</span> or <a href="https://bioconductor.org/packages/release/bioc/html/tximeta.html">tximeta</a> <span class="citation" data-cites="love2020tximeta">(<a href="references.html#ref-love2020tximeta" role="doc-biblioref">Michael I. Love et al. 2020</a>)</span></li>
 <li>Quality control plots of the count level data including PCA, heatmaps, relative-log expression boxplots, density plots of count distributions, and parallel coordinate plots of libraries. Additionally, check the assumptions of global scaling normalization.</li>
-<li>Differential expression testing on the raw counts using <a href="https://bioconductor.org/packages/release/bioc/html/edgeR.html">edgeR</a>, <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeq2</a>, <a href="https://bioconductor.org/packages/release/bioc/html/baySeq.html">baySeq</a>, or <a href="https://bioconductor.org/packages/release/bioc/html/limma.html">limma::voom</a></li>
+<li>Differential expression testing on the raw counts using <a href="https://bioconductor.org/packages/release/bioc/html/edgeR.html">edgeR</a> <span class="citation" data-cites="robinson2010edger chen2025edger4">(<a href="references.html#ref-robinson2010edger" role="doc-biblioref">Mark D. Robinson, McCarthy, and Smyth 2009</a>; <a href="references.html#ref-chen2025edger4" role="doc-biblioref">Y. Chen et al. 2025</a>)</span>, <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeq2</a> <span class="citation" data-cites="love2014deseq2">(<a href="references.html#ref-love2014deseq2" role="doc-biblioref">Michael I. Love, Huber, and Anders 2014</a>)</span>, <a href="https://bioconductor.org/packages/release/bioc/html/baySeq.html">baySeq</a> <span class="citation" data-cites="hardcastle2010bayseq">(<a href="references.html#ref-hardcastle2010bayseq" role="doc-biblioref">Hardcastle and Kelly 2010</a>)</span>, or <a href="https://bioconductor.org/packages/release/bioc/html/limma.html">limma::voom</a> <span class="citation" data-cites="ritchie2015limma law2014voom">(<a href="references.html#ref-ritchie2015limma" role="doc-biblioref">Ritchie et al. 2015</a>; <a href="references.html#ref-law2014voom" role="doc-biblioref">Law et al. 2014</a>)</span></li>
 <li>Creation of results plots such as volcano or MA plots.</li>
 <li>Gene ontology analysis of interesting genes.</li>
 <li>Gene set enrichment analysis.</li>
 </ol>
 <section id="workflow-managers" class="level3">
 <h3 class="anchored" data-anchor-id="workflow-managers">Workflow managers</h3>
-<p>Most of the above processing steps can (and should) be orchestrated using a workflow manager like <a href="https://snakemake.readthedocs.io/en/stable/">Snakemake</a> or <a href="https://www.nextflow.io/">Nextflow</a>. Below, I demonstrate example processing steps using simple Bash scripts for simplicity and illustrative purposes.</p>
+<p>Most of the above processing steps can (and should) be orchestrated using a workflow manager like <a href="https://snakemake.readthedocs.io/en/stable/">Snakemake</a> <span class="citation" data-cites="molder2021snakemake">(<a href="references.html#ref-molder2021snakemake" role="doc-biblioref">Mölder et al. 2021</a>)</span> or <a href="https://www.nextflow.io/">Nextflow</a> <span class="citation" data-cites="ditommaso2017nextflow">(<a href="references.html#ref-ditommaso2017nextflow" role="doc-biblioref">Di Tommaso et al. 2017</a>)</span>. Below, I demonstrate example processing steps using simple Bash scripts for simplicity and illustrative purposes.</p>
 <p>Check out the <a href="https://github.com/coriell-research/snakemake-pipelines/tree/main/rnaseq-pe">Coriell RNA-seq Snakemake pipeline</a> for a simple example workflow.</p>
 </section>
 </section>
 <section id="quality-control" class="level2">
 <h2 class="anchored" data-anchor-id="quality-control">Quality Control</h2>
-<p><a href="https://github.com/OpenGene/fastp">fastp</a> has quickly become my favorite tool for QC’ing fastq files primarily because it is fast and produces nice looking output files that are also amenable to summarization with <a href="https://multiqc.info/">MultiQC</a>. fastp can also perform adapter trimming on paired-end reads. I tend to fall in the camp that believes read quality trimming is <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7671312/">not necessary</a> for RNA-seq alignment. However, I have never experienced <em>worse</em> results after using the adapter trimming with fastp so I leave it be and just inspect the output carefully.</p>
+<p><a href="https://github.com/OpenGene/fastp">fastp</a> has quickly become my favorite tool for QC’ing fastq files primarily because it is fast and produces nice looking output files that are also amenable to summarization with <a href="https://multiqc.info/">MultiQC</a> <span class="citation" data-cites="ewels2016multiqc">(<a href="references.html#ref-ewels2016multiqc" role="doc-biblioref">Ewels et al. 2016</a>)</span>. fastp can also perform adapter trimming on paired-end reads. I tend to fall in the camp that believes read quality trimming is <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7671312/">not necessary</a> for RNA-seq alignment. However, I have never experienced <em>worse</em> results after using the adapter trimming with fastp so I leave it be and just inspect the output carefully.</p>
 <p>A simple bash script for running fastp over a set of fastq files might look something like this:</p>
 <div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Run fastp on the raw fastq files&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;FQ=/path/to/00_fastq       # Directory containing raw fastq files&quot;,&quot;SAMPLES=sample-names.txt   # A text file listing basenames of fastq files&quot;,&quot;OUT=/path/to/put/01_fastp  # Where to save the fastp results&quot;,&quot;THREADS=8&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;for SAMPLE in $(cat $SAMPLES)&quot;,&quot;do&quot;,&quot;    fastp -i $FQ/${SAMPLE}_R1.fq.gz \&quot;,&quot;          -I $FQ/${SAMPLE}_R2.fq.gz \&quot;,&quot;          -o $OUT/${SAMPLE}.trimmed.1.fq.gz \&quot;,&quot;          -O $OUT/${SAMPLE}.trimmed.2.fq.gz \&quot;,&quot;          -h $OUT/${SAMPLE}.fastp.html \&quot;,&quot;          -j $OUT/${SAMPLE}.fastp.json \&quot;,&quot;          --detect_adapter_for_pe \&quot;,&quot;          -w $THREADS&quot;,&quot;done&quot;]">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
@@ -541,7 +560,7 @@ Treatment3</code></pre>
 </section>
 <section id="test-data" class="level2">
 <h2 class="anchored" data-anchor-id="test-data">Test data</h2>
-<p>We will use data from the <a href="https://bioconductor.org/packages/release/data/experiment/html/airway.html">airway</a> package to illustrate differential expression analysis steps. Please see <a href="https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2">Section 2</a> of the <em>rnaseqGene</em> workflow for more information.</p>
+<p>We will use data from the <a href="https://bioconductor.org/packages/release/data/experiment/html/airway.html">airway</a> package <span class="citation" data-cites="himes2014airway">(<a href="references.html#ref-himes2014airway" role="doc-biblioref">Himes et al. 2014</a>)</span> to illustrate differential expression analysis steps. Please see <a href="https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2">Section 2</a> of the <em>rnaseqGene</em> workflow for more information.</p>
 <p>Below, we load the data from the airway package and use <code>SE2DGEList</code> to convert the object to a <code>DGEList</code> for use with <code>edgeR</code>.</p>
 <div class="cell" data-original.code="[&quot;library(airway)&quot;,&quot;library(edgeR)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Load the SummarizedExperiment object&quot;,&quot;data(airway)&quot;,&quot;&quot;,&quot;# Set the group levels&quot;,&quot;airway$group <- factor(airway$dex, levels = c(&quot;untrt&quot;, &quot;trt&quot;))&quot;,&quot;&quot;,&quot;# Convert to a DGEList to be consistent with above steps&quot;,&quot;y <- SE2DGEList(airway)&quot;,&quot;&quot;,&quot;# Reorder so that replicates from the same group are next to each other&quot;,&quot;# this will make this easier to visualize downstream&quot;,&quot;y <- y[, order(y$samples$group)]&quot;]">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(airway)</span>
@@ -564,7 +583,7 @@ Treatment3</code></pre>
 </section>
 <section id="library-qc" class="level2">
 <h2 class="anchored" data-anchor-id="library-qc">Library QC</h2>
-<p>Before we perform differential expression analysis it is important to explore the samples’ library distributions to ensure good quality before downstream analysis. There are several diagnostic plots we can use for this purpose implemented in the <code>coriell</code> package. However, first we must remove any features that have counts too low for meaningful differential expression analysis. This can be achieved using <code>edgeR::filterByExpr()</code>.</p>
+<p>Before we perform differential expression analysis it is important to explore the samples’ library distributions to ensure good quality before downstream analysis. There are several diagnostic plots we can use for this purpose implemented in the <code>coriell</code> package. However, first we must remove any features that have counts too low for meaningful differential expression analysis. This can be achieved using <code>edgeR::filterByExpr()</code> <span class="citation" data-cites="chen2016reads">(<a href="references.html#ref-chen2016reads" role="doc-biblioref">Y. Chen, Lun, and Smyth 2016</a>)</span>.</p>
 <div class="cell" data-original.code="[&quot;# Determine which genes have enough counts to keep around&quot;,&quot;keep <- filterByExpr(y)&quot;,&quot;&quot;,&quot;# How many genes are kept?&quot;,&quot;table(keep)&quot;,&quot;&quot;,&quot;# Remove the unexpressed genes&quot;,&quot;y <- y[keep, , keep.lib.sizes = FALSE]&quot;]">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Determine which genes have enough counts to keep around</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>keep <span class="ot">&lt;-</span> <span class="fu">filterByExpr</span>(y)</span>
@@ -586,7 +605,7 @@ FALSE  TRUE
 </div>
 <section id="relative-log-expression-boxplots" class="level3">
 <h3 class="anchored" data-anchor-id="relative-log-expression-boxplots">Relative log-expression boxplots</h3>
-<p>The first diagnostic plot we can look at is a plot of the relative log expression values. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0191629">RLE plots</a> are good diagnostic tools for evaluating unwanted variation in libraries.</p>
+<p>The first diagnostic plot we can look at is a plot of the relative log expression values. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0191629">RLE plots</a> <span class="citation" data-cites="gandolfo2018rle">(<a href="references.html#ref-gandolfo2018rle" role="doc-biblioref">Gandolfo and Speed 2018</a>)</span> are good diagnostic tools for evaluating unwanted variation in libraries.</p>
 <div class="cell" data-original.code="[&quot;library(coriell)&quot;,&quot;&quot;,&quot;&quot;,&quot;plot_boxplot2(&quot;,&quot;  logcounts,&quot;,&quot;  y$samples,&quot;,&quot;  fill_by = &quot;group&quot;,&quot;,&quot;  rle = TRUE,&quot;,&quot;  show_outliers = FALSE,&quot;,&quot;  plot_title = &quot;Relative Log Expression&quot;,&quot;,&quot;  y_label = &quot;RLE&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(coriell)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -662,7 +681,7 @@ FALSE  TRUE
 <section id="pca" class="level3">
 <h3 class="anchored" data-anchor-id="pca">PCA</h3>
 <p>Principal components analysis is an unsupervised method for reducing the dimensionality of a dataset while maintaining its fundamental structure. PCA biplots can be used to examine sample groupings following PCA. These biplots can reveal overall patterns of expression as well as potential problematic samples prior to downstream analysis. For simple analyses we expect to see the ‘main’ effect primarily along the first component.</p>
-<p>I like to use <code>plotMDS(y)</code>, from <code>limma</code>, for quickly computing and plotting a multidimensional scaling (MDS) view of the samples, which is similar to PCA. For more complicated experiments I have also found UMAP (see <code>coriell::UMAP()</code>) to be useful for dimensionality reduction (although using UMAP is not without its <a href="https://simplystatistics.org/posts/2024-12-23-biologists-stop-including-umap-plots-in-your-papers/">problems for biologists</a>).</p>
+<p>I like to use <code>plotMDS(y)</code>, from <code>limma</code>, for quickly computing and plotting a multidimensional scaling (MDS) view of the samples, which is similar to PCA. For more complicated experiments I have also found UMAP (see <code>coriell::UMAP()</code>) to be useful for dimensionality reduction <span class="citation" data-cites="mcinnes2018umap">(<a href="references.html#ref-mcinnes2018umap" role="doc-biblioref">McInnes, Healy, and Melville 2018</a>)</span> (although using UMAP is not without its <a href="https://simplystatistics.org/posts/2024-12-23-biologists-stop-including-umap-plots-in-your-papers/">problems for biologists</a>).</p>
 <div class="cell" data-original.code="[&quot;# Set up the color palette to match the above plots&quot;,&quot;grp_pal <- hcl.colors(n = nlevels(y$samples$group), palette = &quot;Dark 3&quot;)&quot;,&quot;names(grp_pal) <- levels(y$samples$group)&quot;,&quot;&quot;,&quot;# Create the PCA plot by using 'gene.selection = &quot;common&quot;'&quot;,&quot;plotMDS(&quot;,&quot;  logcounts,&quot;,&quot;  pch = 16,&quot;,&quot;  col = grp_pal[y$samples$group],&quot;,&quot;  cex = 1.8,&quot;,&quot;  gene.selection = &quot;common&quot;&quot;,&quot;)&quot;,&quot;legend(&quot;top&quot;, legend = levels(y$samples$group), col = grp_pal, pch = 16)&quot;]">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up the color palette to match the above plots</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>grp_pal <span class="ot">&lt;-</span> <span class="fu">hcl.colors</span>(<span class="at">n =</span> <span class="fu">nlevels</span>(y<span class="sc">$</span>samples<span class="sc">$</span>group), <span class="at">palette =</span> <span class="st">"Dark 3"</span>)</span>
@@ -685,7 +704,7 @@ FALSE  TRUE
 <section id="assessing-global-scaling-normalization-assumptions" class="level3">
 <h3 class="anchored" data-anchor-id="assessing-global-scaling-normalization-assumptions">Assessing global scaling normalization assumptions</h3>
 <p>Most downstream differential expression testing methods apply a global scaling normalization factor to each library prior to DE testing. Applying these normalization factors when there are global expression differences can lead to spurious results. In typical experiments this is usually not a problem but when dealing with cancer or epigenetic drug treatment this can actually lead to many problems if not identified.</p>
-<p>To identify potential violations of global scaling normalization I use the <a href="https://www.bioconductor.org/packages/release/bioc/vignettes/quantro/inst/doc/quantro.html">quantro</a> R package. <code>quantro</code> uses two data driven approaches to assess the appropriateness of global scaling normalization. The first involves testing if the medians of the distributions differ between groups. These differences could indicate technical or real biological variation. The second test assesses the ratio of between group variability to within group variability using a permutation test similar to an ANOVA. If this value is large, it suggests global adjustment methods might not be appropriate.</p>
+<p>To identify potential violations of global scaling normalization I use the <a href="https://www.bioconductor.org/packages/release/bioc/vignettes/quantro/inst/doc/quantro.html">quantro</a> R package <span class="citation" data-cites="hicks2015quantro">(<a href="references.html#ref-hicks2015quantro" role="doc-biblioref">Stephanie C. Hicks and Irizarry 2015</a>)</span>. <code>quantro</code> uses two data driven approaches to assess the appropriateness of global scaling normalization. The first involves testing if the medians of the distributions differ between groups. These differences could indicate technical or real biological variation. The second test assesses the ratio of between group variability to within group variability using a permutation test similar to an ANOVA. If this value is large, it suggests global adjustment methods might not be appropriate.</p>
 <div class="cell" data-original.code="[&quot;library(quantro)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Initialize multiple (8) cores for permutation testing&quot;,&quot;doParallel::registerDoParallel(cores = 8)&quot;,&quot;&quot;,&quot;# Compute the qstat on the filtered, log-transformed libraries&quot;,&quot;qtest <- quantro(logcounts, groupFactor = y$samples$group, B = 500)&quot;]">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(quantro)</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -746,7 +765,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="estimating-normalization-factors" class="level3">
 <h3 class="anchored" data-anchor-id="estimating-normalization-factors">Estimating normalization factors</h3>
-<p>We use <code>edgeR</code> to calculate trimmed mean of the M-value (TMM) normalization factors for each library. Then we compute the logCPMs using the TMM scaling factors. At this point running <code>plot_density2(lcpms)</code>, etc. is recommended.</p>
+<p>We use <code>edgeR</code> to calculate trimmed mean of the M-value (TMM) normalization factors <span class="citation" data-cites="robinson2010tmm">(<a href="references.html#ref-robinson2010tmm" role="doc-biblioref">Mark D. Robinson and Oshlack 2010</a>)</span> for each library. Then we compute the logCPMs using the TMM scaling factors. At this point running <code>plot_density2(lcpms)</code>, etc. is recommended.</p>
 <div class="cell" data-original.code="[&quot;# Estimate TMM normalization factors&quot;,&quot;y <- normLibSizes(y)&quot;,&quot;&quot;,&quot;# Compute the log2 CPMs after normalization&quot;,&quot;lcpms <- cpm(y, log = TRUE)&quot;]">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimate TMM normalization factors</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">normLibSizes</span>(y)</span>
@@ -800,7 +819,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <section id="what-to-do-if-global-scaling-normalization-is-violated" class="level4">
 <h4 class="anchored" data-anchor-id="what-to-do-if-global-scaling-normalization-is-violated">What to do if global scaling normalization is violated?</h4>
 <p>Above I described testing for violations of global scaling normalization. So what should we do if these assumptions are violated and we don’t have a good set of control genes or spike-ins etc.?</p>
-<p>If we believe that the differences we are observing are due to true biological phenomena (<strong>this is a big assumption</strong>) then we can try to apply a method such as <a href="https://academic.oup.com/biostatistics/article/19/2/185/3949169">smooth quantile normalization</a> to the data using the <a href="https://www.bioconductor.org/packages/release/bioc/html/qsmooth.html">qsmooth</a> package.</p>
+<p>If we believe that the differences we are observing are due to true biological phenomena (<strong>this is a big assumption</strong>) then we can try to apply a method such as <a href="https://academic.oup.com/biostatistics/article/19/2/185/3949169">smooth quantile normalization</a> to the data using the <a href="https://www.bioconductor.org/packages/release/bioc/html/qsmooth.html">qsmooth</a> package <span class="citation" data-cites="hicks2018qsmooth">(<a href="references.html#ref-hicks2018qsmooth" role="doc-biblioref">Stephanie C. Hicks et al. 2017</a>)</span>.</p>
 <p>Below I will show how to apply <code>qsmooth</code> to our filtered counts and then calculate offsets to be used in downstream DE analysis with <code>edgeR</code>. Please note <strong>this is not a benchmarked or ‘official’ workflow</strong> just a method that I have implemented based on reading forums and github issues.</p>
 <div class="cell" data-original.code="[&quot;library(qsmooth)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Compute the smooth quantile factors&quot;,&quot;qs <- qsmooth(y$counts, group_factor = y$samples$group)&quot;,&quot;&quot;,&quot;# Extract the qsmooth transformed data&quot;,&quot;qsd <- qsmoothData(qs)&quot;,&quot;&quot;,&quot;# Calculate offsets to be used by edgeR in place of norm.factors&quot;,&quot;# Offsets are on the natural log scale.&quot;,&quot;# Add a small prior_count to avoid taking logs of zero&quot;,&quot;prior_count <- 0.1&quot;,&quot;offset <- log(y$counts + prior_count) - log(qsd + prior_count)&quot;,&quot;&quot;,&quot;# Add the offset matrix to the edgeR object&quot;,&quot;y <- scaleOffset(y, offset)&quot;,&quot;&quot;,&quot;# To create logCPM values with the offsets&quot;,&quot;lcpms <- cpm(y, offset = y$offset, log = TRUE)&quot;]">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(qsmooth)</span>
@@ -828,7 +847,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="fit-the-model" class="level3">
 <h3 class="anchored" data-anchor-id="fit-the-model">Fit the model</h3>
-<p>New in <a href="https://academic.oup.com/nar/article/53/2/gkaf018/7973897?login=false">edgeR 4.0</a> is the ability to estimate dispersions while performing the model fitting step. I typically tend to ‘robustify’ the fit to outliers. NOTE: if you are familiar with the old edgeR workflow this step directly skips <code>estimateDisp()</code></p>
+<p>New in <a href="https://academic.oup.com/nar/article/53/2/gkaf018/7973897?login=false">edgeR 4.0</a> is the ability to estimate dispersions while performing the model fitting step. I typically tend to ‘robustify’ the fit to outliers <span class="citation" data-cites="lund2012ql chen2025edger4">(<a href="references.html#ref-lund2012ql" role="doc-biblioref">Lund et al. 2012</a>; <a href="references.html#ref-chen2025edger4" role="doc-biblioref">Y. Chen et al. 2025</a>)</span>. NOTE: if you are familiar with the old edgeR workflow this step directly skips <code>estimateDisp()</code></p>
 <div class="cell" data-original.code="fit <- glmQLFit(y, design, robust = TRUE)">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glmQLFit</span>(y, design, <span class="at">robust =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -840,7 +859,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Test the treatment vs control condition</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>qlf <span class="ot">&lt;-</span> <span class="fu">glmQLFTest</span>(fit, <span class="at">coef =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Often it is more biologically relevant to give more weight to higher fold changes. This can be achieved using <code>glmTreat()</code>. <strong>NOTE</strong> do not use <code>glmQLFTest()</code> and then filter by fold-change - <a href="https://academic.oup.com/bioinformatics/article/25/6/765/251641">you destroy the FDR correction!</a></p>
+<p>Often it is more biologically relevant to give more weight to higher fold changes. This can be achieved using <code>glmTreat()</code> <span class="citation" data-cites="mccarthy2009treat">(<a href="references.html#ref-mccarthy2009treat" role="doc-biblioref">McCarthy and Smyth 2009</a>)</span>. <strong>NOTE</strong> do not use <code>glmQLFTest()</code> and then filter by fold-change - <a href="https://academic.oup.com/bioinformatics/article/25/6/765/251641">you destroy the FDR correction!</a></p>
 <p>When testing against a fold-change we can use relatively modest values since the fold-change must exceed this threshold before being considered for significance. Values such as <code>log2(1.2)</code> or <code>log2(1.5)</code> work well in practice.</p>
 <div class="cell" data-original.code="trt_vs_control_fc <- glmTreat(fit, coef = 2, lfc = log2(1.2))">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>trt_vs_control_fc <span class="ot">&lt;-</span> <span class="fu">glmTreat</span>(fit, <span class="at">coef =</span> <span class="dv">2</span>, <span class="at">lfc =</span> <span class="fu">log2</span>(<span class="fl">1.2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -853,7 +872,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="plotting-de-results" class="level2">
 <h2 class="anchored" data-anchor-id="plotting-de-results">Plotting DE results</h2>
-<p>The two most common plots for differential expression analysis results are the volcano plot and the MA plot. Volcano plots display the negative log10 of the significance value on the y-axis vs the log2 fold-change on the x-axis. MA plots show the average expression of the gene on the x-axis vs the log2 fold-change of the gene on the y-axis. The <code>coriell</code> package includes functions for producing both.</p>
+<p>The two most common plots for differential expression analysis results are the volcano plot and the MA plot. Volcano plots display the negative log10 of the significance value on the y-axis vs the log2 fold-change on the x-axis. MA plots show the average expression of the gene on the x-axis vs the log2 fold-change of the gene on the y-axis. The <code>coriell</code> package includes functions for producing both <span class="citation" data-cites="coriell">(<a href="references.html#ref-coriell" role="doc-biblioref">Calendo 2026</a>)</span>.</p>
 <div class="cell" data-original.code="[&quot;library(patchwork)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Create a volcano plot of the results&quot;,&quot;v <- plot_volcano(de_result, fdr = 0.05)&quot;,&quot;&quot;,&quot;# Create an MA plot of the results&quot;,&quot;m <- plot_md(de_result, fdr = 0.05)&quot;,&quot;&quot;,&quot;# Patch both plots together&quot;,&quot;(v | m) +&quot;,&quot;  plot_annotation(title = &quot;Treatment vs. Control&quot;) &amp;&quot;,&quot;  theme_coriell()&quot;]">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -893,8 +912,8 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="competitive-gene-set-testing-with-camera" class="level2">
 <h2 class="anchored" data-anchor-id="competitive-gene-set-testing-with-camera">Competitive gene set testing with <code>camera()</code></h2>
-<p>I’ve recently become aware of some of the <a href="https://support.bioconductor.org/p/9158100/#9158105">problems</a> with gene set enrichment analysis using the <code>fgsea</code> package. Following Gordon Smyth’s advice, I have switched all of my pipelines to using competitive gene set testing (when appropriate) in <code>limma</code> to avoid problems with correlated genes.</p>
-<p>Below we use the <code>msigdbr</code> R package to retrieve HALLMARK gene sets and then use <code>camera()</code> for gene set testing.</p>
+<p>I’ve recently become aware of some of the <a href="https://support.bioconductor.org/p/9158100/#9158105">problems</a> with gene set enrichment analysis using the <code>fgsea</code> package. Following Gordon Smyth’s advice, I have switched all of my pipelines to using competitive gene set testing (when appropriate) in <code>limma</code> to avoid problems with correlated genes <span class="citation" data-cites="wu2012camera subramanian2005gsea">(<a href="references.html#ref-wu2012camera" role="doc-biblioref">Wu and Smyth 2012</a>; <a href="references.html#ref-subramanian2005gsea" role="doc-biblioref">Subramanian et al. 2005</a>)</span>.</p>
+<p>Below we use the <code>msigdbr</code> R package <span class="citation" data-cites="msigdbr">(<a href="references.html#ref-msigdbr" role="doc-biblioref">Dolgalev 2026</a>)</span> to retrieve HALLMARK gene sets <span class="citation" data-cites="liberzon2015hallmark">(<a href="references.html#ref-liberzon2015hallmark" role="doc-biblioref">Liberzon et al. 2015</a>)</span> and then use <code>camera()</code> for gene set testing.</p>
 <div class="cell" data-original.code="[&quot;library(msigdbr)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Get the HALLMARK gene set data&quot;,&quot;msigdb_hs <- msigdbr(species = &quot;Homo sapiens&quot;, collection = &quot;H&quot;)&quot;,&quot;&quot;,&quot;# Split into list of gene names per HALLMARK pathway&quot;,&quot;msigdb_hs <- split(as.character(msigdb_hs$gene_symbol), msigdb_hs$gs_name)&quot;,&quot;&quot;,&quot;# Convert the gene sets into lists of indices for edgeR&quot;,&quot;idx <- ids2indices(gene.sets = msigdb_hs, identifiers = y$genes$gene_name)&quot;]">
 <div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(msigdbr)</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -909,7 +928,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">ids2indices</span>(<span class="at">gene.sets =</span> msigdb_hs, <span class="at">identifiers =</span> y<span class="sc">$</span>genes<span class="sc">$</span>gene_name)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Perform gene set testing. Note here we can use <code>camera()</code>, <code>mroast()</code>, or <code>romer()</code> depending on the hypothesis being tested. The above setup code provides valid input for all of the above functions.</p>
-<p>See this <a href="https://support.bioconductor.org/p/103504/#103505">comment</a> from Aaron Lun describing the difference between <code>camera()</code> and <code>roast()</code>. For GSEA like hypothesis we can use <code>romer()</code></p>
+<p>See this <a href="https://support.bioconductor.org/p/103504/#103505">comment</a> from Aaron Lun describing the difference between <code>camera()</code> and <code>roast()</code> <span class="citation" data-cites="wu2012camera wu2010roast">(<a href="references.html#ref-wu2012camera" role="doc-biblioref">Wu and Smyth 2012</a>; <a href="references.html#ref-wu2010roast" role="doc-biblioref">Wu et al. 2010</a>)</span>. For GSEA like hypothesis we can use <code>romer()</code> <span class="citation" data-cites="majewski2010romer">(<a href="references.html#ref-majewski2010romer" role="doc-biblioref">Majewski et al. 2010</a>)</span></p>
 <blockquote class="blockquote">
 <p><code>roast()</code> performs a self-contained gene set test, where it looks for any DE within the set of genes. <code>camera()</code> performs a competitive gene set test, where it compares the DE within the gene set to the DE outside of the gene set.</p>
 </blockquote>
@@ -961,7 +980,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <p><img src="differential-expression-analysis_files/figure-html/unnamed-chunk-34-2.png" class="img-fluid" width="672"></p>
 </div>
 </div>
-<p>We can also visualize the <code>camera()</code> results using an enrichment map from the <code>TMSig</code> package. To make the results conform to the expected input of the <code>TMSig::enrichmap()</code> function, we need to add a few new columns to the results data.frame.</p>
+<p>We can also visualize the <code>camera()</code> results using an enrichment map from the <code>TMSig</code> package <span class="citation" data-cites="tmsig">(<a href="references.html#ref-tmsig" role="doc-biblioref">Sagendorf, Wu, and Smyth 2024</a>)</span>. To make the results conform to the expected input of the <code>TMSig::enrichmap()</code> function, we need to add a few new columns to the results data.frame.</p>
 <div class="cell" data-original.code="[&quot;library(TMSig)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Add columns needed by TMSig::enrichmap()&quot;,&quot;camera_result$Pathway <- rownames(camera_result)&quot;,&quot;camera_result$Contrast <- &quot;Treatment vs. Control&quot;&quot;,&quot;camera_result$stat <- ifelse(camera_result$Direction == &quot;Down&quot;, -1, 1)&quot;,&quot;&quot;,&quot;# Finally, show the enrichment map for the top 15 results&quot;,&quot;enrichmap(&quot;,&quot;  x = camera_result,&quot;,&quot;  scale_by = &quot;max&quot;,&quot;,&quot;  n_top = 15,&quot;,&quot;  plot_sig_only = FALSE,&quot;,&quot;  set_column = &quot;Pathway&quot;,&quot;,&quot;  statistic_column = &quot;stat&quot;,&quot;,&quot;  contrast_column = &quot;Contrast&quot;,&quot;,&quot;  padj_column = &quot;FDR&quot;,&quot;,&quot;  padj_legend_title = &quot;BH Adjusted\nP-Value&quot;,&quot;,&quot;  padj_cutoff = 0.05&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(TMSig)</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -991,10 +1010,10 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="gene-ontology-go-over-representation-test" class="level2">
 <h2 class="anchored" data-anchor-id="gene-ontology-go-over-representation-test">Gene ontology (GO) over-representation test</h2>
-<p>Over-representation testing can be performed with edgeR’s <code>goana()</code> and <code>kegga()</code> functions. These functions also enable adjusting for <a href="https://link.springer.com/article/10.1186/1745-6150-4-14">gene length bias</a> by incorporating gene lengths as a covariate during testing. The only slightly annoying aspect to using these functions is that they use Entrez IDs as input and I typically use GENCODE / Ensembl IDs.</p>
+<p>Over-representation testing can be performed with edgeR’s <code>goana()</code> and <code>kegga()</code> functions. These functions also enable adjusting for <a href="https://link.springer.com/article/10.1186/1745-6150-4-14">gene length bias</a> <span class="citation" data-cites="oshlack2009length">(<a href="references.html#ref-oshlack2009length" role="doc-biblioref">Oshlack and Wakefield 2009</a>)</span> by incorporating gene lengths as a covariate during testing. The only slightly annoying aspect to using these functions is that they use Entrez IDs as input and I typically use GENCODE / Ensembl IDs.</p>
 <section id="computing-gene-lengths" class="level3">
 <h3 class="anchored" data-anchor-id="computing-gene-lengths">Computing gene lengths</h3>
-<p>If you do not have gene length information available, one way of deriving it is by computing the sum of the reduced exon lengths for each gene. This can be accomplished using a TxDb object or creating one directly from a GTF.</p>
+<p>If you do not have gene length information available, one way of deriving it is by computing the sum of the reduced exon lengths for each gene. This can be accomplished using a TxDb object or creating one directly from a GTF <span class="citation" data-cites="txdbmaker lawrence2013ranges">(<a href="references.html#ref-txdbmaker" role="doc-biblioref">Pagès et al. 2024</a>; <a href="references.html#ref-lawrence2013ranges" role="doc-biblioref">Lawrence et al. 2013</a>)</span>.</p>
 <p>The annotation used in the airway package is from Ensembl v75, so we can import the gtf as a txdb object in order to compute gene length information</p>
 <div class="cell" data-original.code="[&quot;library(txdbmaker)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Download and create a txdb object from the ensembl GTF&quot;,&quot;url <- &quot;https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz&quot;&quot;,&quot;txdb <- makeTxDbFromGFF(url, format = &quot;gtf&quot;)&quot;,&quot;&quot;,&quot;# Extract exon features by gene id, create reduced features, sum the widths by gene&quot;,&quot;exons_by_gene <- exonsBy(txdb, by = &quot;gene&quot;)&quot;,&quot;reduced_exon_lengths <- sum(width(reduce(exons_by_gene)))&quot;,&quot;names(reduced_exon_lengths) <- names(exons_by_gene)&quot;,&quot;&quot;,&quot;# Add the length information back to the de_results&quot;,&quot;de_result$Length <- unname(reduced_exon_lengths[de_result$gene_id])&quot;]">
 <div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(txdbmaker)</span>
@@ -1015,7 +1034,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="converting-from-ensembl-ids-to-entrez-ids" class="level3">
 <h3 class="anchored" data-anchor-id="converting-from-ensembl-ids-to-entrez-ids">Converting from ENSEMBL IDs to Entrez IDs</h3>
-<p>If you have Ensembl IDs you’ll need to find the corresponding Entrez ID before proceeding with <code>goana()</code>. We can use the <code>mapIds()</code> function from the <code>AnnotationDbi</code> package and the Ensembl Org Db object to get this mapping. NOTE: the mapping is generally not one-to-one.</p>
+<p>If you have Ensembl IDs you’ll need to find the corresponding Entrez ID before proceeding with <code>goana()</code>. We can use the <code>mapIds()</code> function from the <code>AnnotationDbi</code> package and the Ensembl Org Db object <span class="citation" data-cites="annotationdbi orghs">(<a href="references.html#ref-annotationdbi" role="doc-biblioref">Pagès et al. 2017</a>; <a href="references.html#ref-orghs" role="doc-biblioref">Carlson 2017</a>)</span> to get this mapping. NOTE: the mapping is generally not one-to-one.</p>
 <div class="cell" data-original.code="[&quot;library(org.Hs.eg.db)&quot;,&quot;library(AnnotationDbi)&quot;,&quot;&quot;,&quot;&quot;,&quot;# Convert gene IDs to Entrez IDs&quot;,&quot;de_result$entrez_id <- unname(mapIds(&quot;,&quot;  org.Hs.eg.db,&quot;,&quot;  keys = de_result$gene_id,&quot;,&quot;  keytype = &quot;ENSEMBL&quot;,&quot;,&quot;  column = &quot;ENTREZID&quot;&quot;,&quot;))&quot;]">
 <div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(org.Hs.eg.db)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AnnotationDbi)</span>
@@ -1068,7 +1087,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <p><img src="differential-expression-analysis_files/figure-html/unnamed-chunk-39-2.png" class="img-fluid" width="672"></p>
 </div>
 </div>
-<p>We can also plot these results after creating a simple function. Below I am plotting the top GO results from biological processes (BP)</p>
+<p>We can also plot these results after creating a simple function <span class="citation" data-cites="patchwork">(<a href="references.html#ref-patchwork" role="doc-biblioref">Pedersen 2025</a>)</span>. Below I am plotting the top GO results from biological processes (BP)</p>
 <div class="cell" data-original.code="[&quot;library(ggplot2)&quot;,&quot;&quot;,&quot;&quot;,&quot;plot_dotplot <- function(df, n = 15, term = &quot;Term&quot;) {&quot;,&quot;  df <- df[order(df$P.DE), ]&quot;,&quot;  df <- head(df, n = n)&quot;,&quot;  df$prop_in_set <- df$DE / df$N&quot;,&quot;&quot;,&quot;  ggplot(df, aes(x = -log10(P.DE), y = reorder(df[[term]], -P.DE))) +&quot;,&quot;    geom_point(aes(size = prop_in_set, color = -log10(P.DE))) +&quot;,&quot;    scale_color_viridis_c() +&quot;,&quot;    labs(&quot;,&quot;      x = &quot;-log10(P-value)&quot;,&quot;,&quot;      y = NULL,&quot;,&quot;      color = &quot;-log10(P-value)&quot;,&quot;,&quot;      size = &quot;Prop. Genes in Set&quot;&quot;,&quot;    ) +&quot;,&quot;    theme_classic()&quot;,&quot;}&quot;,&quot;&quot;,&quot;d1 <- plot_dotplot(subset(up_go, Ont == &quot;BP&quot;)) +&quot;,&quot;  labs(title = &quot;Up-regulated Genes&quot;)&quot;,&quot;d2 <- plot_dotplot(subset(down_go, Ont == &quot;BP&quot;)) +&quot;,&quot;  labs(title = &quot;Down-regulated Genes&quot;)&quot;,&quot;&quot;,&quot;(d1 / d2) + plot_annotation(title = &quot;Top GO Terms&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1216,6 +1235,134 @@ loaded via a namespace (and not attached):
 </div>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-anders2015htseq" class="csl-entry" role="doc-biblioentry">
+Anders, Simon, Paul Theodor Pyl, and Wolfgang Huber. 2014. <span>“<span class="nocase">HTSeq—a Python framework to work with high-throughput sequencing data</span>.”</span> <em>Bioinformatics</em> 31 (2): 166–69. <a href="https://doi.org/10.1093/bioinformatics/btu638">https://doi.org/10.1093/bioinformatics/btu638</a>.
+</div>
+<div id="ref-fastqc" class="csl-entry" role="doc-biblioentry">
+Andrews, Simon. n.d. <span>“<span class="nocase">FastQC: A Quality Control Tool for High Throughput Sequence Data</span>.”</span> Accessed December 23, 2026. <a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">https://www.bioinformatics.babraham.ac.uk/projects/fastqc/</a>.
+</div>
+<div id="ref-coriell" class="csl-entry" role="doc-biblioentry">
+Calendo, Gennaro. 2026. <em><span class="nocase">coriell: Convenience Functions for Bioinformatics</span></em>. <a href="https://github.com/coriell-research/coriell">https://github.com/coriell-research/coriell</a>.
+</div>
+<div id="ref-orghs" class="csl-entry" role="doc-biblioentry">
+Carlson, Marc. 2017. <em><span class="nocase">org.Hs.eg.db: Genome wide annotation for Human</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.org.Hs.eg.db">https://doi.org/10.18129/B9.bioc.org.Hs.eg.db</a>.
+</div>
+<div id="ref-chen2018fastp" class="csl-entry" role="doc-biblioentry">
+Chen, Shifu, Yanqing Zhou, Yaru Chen, and Jia Gu. 2018. <span>“<span class="nocase">fastp: an ultra-fast all-in-one FASTQ preprocessor</span>.”</span> <em>Bioinformatics</em> 34 (17): i884–90. <a href="https://doi.org/10.1093/bioinformatics/bty560">https://doi.org/10.1093/bioinformatics/bty560</a>.
+</div>
+<div id="ref-chen2025edger4" class="csl-entry" role="doc-biblioentry">
+Chen, Yunshun, Lizhong Chen, Aaron T L Lun, Pedro L Baldoni, and Gordon K Smyth. 2025. <span>“<span class="nocase">edgeR v4: powerful differential analysis of sequencing data with expanded functionality and improved support for small counts and larger datasets</span>.”</span> <em>Nucleic Acids Research</em> 53 (2): gkaf018. <a href="https://doi.org/10.1093/nar/gkaf018">https://doi.org/10.1093/nar/gkaf018</a>.
+</div>
+<div id="ref-chen2016reads" class="csl-entry" role="doc-biblioentry">
+Chen, Yunshun, Aaron T. L. Lun, and Gordon K. Smyth. 2016. <span>“<span class="nocase">From reads to genes to pathways: differential expression analysis of RNA-Seq experiments using Rsubread and the edgeR quasi-likelihood pipeline</span>.”</span> <em>F1000Research</em> 5: 1438. <a href="https://doi.org/10.12688/f1000research.8987.2">https://doi.org/10.12688/f1000research.8987.2</a>.
+</div>
+<div id="ref-ditommaso2017nextflow" class="csl-entry" role="doc-biblioentry">
+Di Tommaso, Paolo, Maria Chatzou, Evan W Floden, Pablo Prieto Barja, Emilio Palumbo, and Cedric Notredame. 2017. <span>“<span class="nocase">Nextflow enables reproducible computational workflows</span>.”</span> <em>Nature Biotechnology</em> 35 (4): 316–19. <a href="https://doi.org/10.1038/nbt.3820">https://doi.org/10.1038/nbt.3820</a>.
+</div>
+<div id="ref-dobin2013star" class="csl-entry" role="doc-biblioentry">
+Dobin, Alexander, Carrie A. Davis, Felix Schlesinger, Jorg Drenkow, Chris Zaleski, Sonali Jha, Philippe Batut, Mark Chaisson, and Thomas R. Gingeras. 2012. <span>“<span class="nocase">STAR: ultrafast universal RNA-seq aligner</span>.”</span> <em>Bioinformatics</em> 29 (1): 15–21. <a href="https://doi.org/10.1093/bioinformatics/bts635">https://doi.org/10.1093/bioinformatics/bts635</a>.
+</div>
+<div id="ref-msigdbr" class="csl-entry" role="doc-biblioentry">
+Dolgalev, Igor. 2026. <em><span class="nocase">msigdbr: MSigDB Gene Sets for Multiple Organisms in a Tidy Data Format</span></em>. <a href="https://doi.org/10.32614/CRAN.package.msigdbr">https://doi.org/10.32614/CRAN.package.msigdbr</a>.
+</div>
+<div id="ref-ewels2016multiqc" class="csl-entry" role="doc-biblioentry">
+Ewels, Philip, Måns Magnusson, Sverker Lundin, and Max Käller. 2016. <span>“<span class="nocase">MultiQC: summarize analysis results for multiple tools and samples in a single report</span>.”</span> <em>Bioinformatics</em> 32 (19): 3047–48. <a href="https://doi.org/10.1093/bioinformatics/btw354">https://doi.org/10.1093/bioinformatics/btw354</a>.
+</div>
+<div id="ref-gandolfo2018rle" class="csl-entry" role="doc-biblioentry">
+Gandolfo, Luke C., and Terence P. Speed. 2018. <span>“<span class="nocase">RLE plots: Visualizing unwanted variation in high dimensional data</span>.”</span> <em>PLOS ONE</em> 13 (2): e0191629. <a href="https://doi.org/10.1371/journal.pone.0191629">https://doi.org/10.1371/journal.pone.0191629</a>.
+</div>
+<div id="ref-hardcastle2010bayseq" class="csl-entry" role="doc-biblioentry">
+Hardcastle, Thomas J, and Krystyna A Kelly. 2010. <span>“<span class="nocase">baySeq: Empirical Bayesian methods for identifying differential expression in sequence count data</span>.”</span> <em>BMC Bioinformatics</em> 11 (1): 422. <a href="https://doi.org/10.1186/1471-2105-11-422">https://doi.org/10.1186/1471-2105-11-422</a>.
+</div>
+<div id="ref-hicks2015quantro" class="csl-entry" role="doc-biblioentry">
+Hicks, Stephanie C., and Rafael A. Irizarry. 2015. <span>“<span class="nocase">quantro: a data-driven approach to guide the choice of an appropriate normalization method</span>.”</span> <em>Genome Biology</em> 16 (1): 117. <a href="https://doi.org/10.1186/s13059-015-0679-0">https://doi.org/10.1186/s13059-015-0679-0</a>.
+</div>
+<div id="ref-hicks2018qsmooth" class="csl-entry" role="doc-biblioentry">
+Hicks, Stephanie C, Kwame Okrah, Joseph N Paulson, John Quackenbush, Rafael A Irizarry, and Héctor Corrada Bravo. 2017. <span>“<span class="nocase">Smooth quantile normalization</span>.”</span> <em>Biostatistics</em> 19 (2): 185–98. <a href="https://doi.org/10.1093/biostatistics/kxx028">https://doi.org/10.1093/biostatistics/kxx028</a>.
+</div>
+<div id="ref-himes2014airway" class="csl-entry" role="doc-biblioentry">
+Himes, Blanca E., Xiaofeng Jiang, Peter Wagner, Ruoxi Hu, Qiyu Wang, Barbara Klanderman, Reid M. Whitaker, et al. 2014. <span>“<span class="nocase">RNA-Seq Transcriptome Profiling Identifies CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates Cytokine Function in Airway Smooth Muscle Cells</span>.”</span> <em>PLoS ONE</em> 9 (6): e99625. <a href="https://doi.org/10.1371/journal.pone.0099625">https://doi.org/10.1371/journal.pone.0099625</a>.
+</div>
+<div id="ref-law2014voom" class="csl-entry" role="doc-biblioentry">
+Law, Charity W, Yunshun Chen, Wei Shi, and Gordon K Smyth. 2014. <span>“<span class="nocase">voom: precision weights unlock linear model analysis tools for RNA-seq read counts</span>.”</span> <em>Genome Biology</em> 15 (2): R29. <a href="https://doi.org/10.1186/gb-2014-15-2-r29">https://doi.org/10.1186/gb-2014-15-2-r29</a>.
+</div>
+<div id="ref-lawrence2013ranges" class="csl-entry" role="doc-biblioentry">
+Lawrence, Michael, Wolfgang Huber, Hervé Pagès, Patrick Aboyoun, Marc Carlson, Robert Gentleman, Martin T. Morgan, and Vincent J. Carey. 2013. <span>“<span class="nocase">Software for Computing and Annotating Genomic Ranges</span>.”</span> <em>PLoS Computational Biology</em> 9 (8): e1003118. <a href="https://doi.org/10.1371/journal.pcbi.1003118">https://doi.org/10.1371/journal.pcbi.1003118</a>.
+</div>
+<div id="ref-liao2014featurecounts" class="csl-entry" role="doc-biblioentry">
+Liao, Yang, Gordon K. Smyth, and Wei Shi. 2013. <span>“<span class="nocase">featureCounts: an efficient general purpose program for assigning sequence reads to genomic features</span>.”</span> <em>Bioinformatics</em> 30 (7): 923–30. <a href="https://doi.org/10.1093/bioinformatics/btt656">https://doi.org/10.1093/bioinformatics/btt656</a>.
+</div>
+<div id="ref-liao2019rsubread" class="csl-entry" role="doc-biblioentry">
+Liao, Yang, Gordon K Smyth, and Wei Shi. 2019. <span>“<span class="nocase">The R package Rsubread is easier, faster, cheaper and better for alignment and quantification of RNA sequencing reads</span>.”</span> <em>Nucleic Acids Research</em> 47 (8): e47–47. <a href="https://doi.org/10.1093/nar/gkz114">https://doi.org/10.1093/nar/gkz114</a>.
+</div>
+<div id="ref-liberzon2015hallmark" class="csl-entry" role="doc-biblioentry">
+Liberzon, Arthur, Chet Birger, Helga Thorvaldsdóttir, Mahmoud Ghandi, Jill P. Mesirov, and Pablo Tamayo. 2015. <span>“<span>The Molecular Signatures Database Hallmark Gene Set Collection</span>.”</span> <em>Cell Systems</em> 1 (6): 417–25. <a href="https://doi.org/10.1016/j.cels.2015.12.004">https://doi.org/10.1016/j.cels.2015.12.004</a>.
+</div>
+<div id="ref-love2014deseq2" class="csl-entry" role="doc-biblioentry">
+Love, Michael I, Wolfgang Huber, and Simon Anders. 2014. <span>“<span class="nocase">Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2</span>.”</span> <em>Genome Biology</em> 15 (12): 550. <a href="https://doi.org/10.1186/s13059-014-0550-8">https://doi.org/10.1186/s13059-014-0550-8</a>.
+</div>
+<div id="ref-love2020tximeta" class="csl-entry" role="doc-biblioentry">
+Love, Michael I., Charlotte Soneson, Peter F. Hickey, Lisa K. Johnson, N. Tessa Pierce, Lori Shepherd, Martin Morgan, and Rob Patro. 2020. <span>“<span class="nocase">Tximeta: Reference sequence checksums for provenance identification in RNA-seq</span>.”</span> <em>PLOS Computational Biology</em> 16 (2): e1007664. <a href="https://doi.org/10.1371/journal.pcbi.1007664">https://doi.org/10.1371/journal.pcbi.1007664</a>.
+</div>
+<div id="ref-lund2012ql" class="csl-entry" role="doc-biblioentry">
+Lund, Steven P., Dan Nettleton, Davis J. McCarthy, and Gordon K. Smyth. 2012. <span>“<span class="nocase">Detecting Differential Expression in RNA-sequence Data Using Quasi-likelihood with Shrunken Dispersion Estimates</span>.”</span> <em>Statistical Applications in Genetics and Molecular Biology</em> 11 (5). <a href="https://doi.org/10.1515/1544-6115.1826">https://doi.org/10.1515/1544-6115.1826</a>.
+</div>
+<div id="ref-majewski2010romer" class="csl-entry" role="doc-biblioentry">
+Majewski, Ian J., Matthew E. Ritchie, Belinda Phipson, Jason Corbin, Miha Pakusch, Anja Ebert, Meinrad Busslinger, et al. 2010. <span>“<span class="nocase">Opposing roles of polycomb repressive complexes in hematopoietic stem and progenitor cells</span>.”</span> <em>Blood</em> 116 (5): 731–39. <a href="https://doi.org/10.1182/blood-2009-12-260760">https://doi.org/10.1182/blood-2009-12-260760</a>.
+</div>
+<div id="ref-mccarthy2009treat" class="csl-entry" role="doc-biblioentry">
+McCarthy, Davis J., and Gordon K. Smyth. 2009. <span>“<span class="nocase">Testing significance relative to a fold-change threshold is a TREAT</span>.”</span> <em>Bioinformatics</em> 25 (6): 765–71. <a href="https://doi.org/10.1093/bioinformatics/btp053">https://doi.org/10.1093/bioinformatics/btp053</a>.
+</div>
+<div id="ref-mcinnes2018umap" class="csl-entry" role="doc-biblioentry">
+McInnes, Leland, John Healy, and James Melville. 2018. <span>“<span class="nocase">UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction</span>.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.1802.03426">https://doi.org/10.48550/arXiv.1802.03426</a>.
+</div>
+<div id="ref-molder2021snakemake" class="csl-entry" role="doc-biblioentry">
+Mölder, Felix, Kim Philipp Jablonski, Brice Letcher, Michael B. Hall, Christopher H. Tomkins-Tinch, Vanessa Sochat, Jan Forster, et al. 2021. <span>“<span class="nocase">Sustainable data analysis with Snakemake</span>.”</span> <em>F1000Research</em> 10: 33. <a href="https://doi.org/10.12688/f1000research.29032.2">https://doi.org/10.12688/f1000research.29032.2</a>.
+</div>
+<div id="ref-oshlack2009length" class="csl-entry" role="doc-biblioentry">
+Oshlack, Alicia, and Matthew J Wakefield. 2009. <span>“<span class="nocase">Transcript length bias in RNA-seq data confounds systems biology</span>.”</span> <em>Biology Direct</em> 4 (1): 14. <a href="https://doi.org/10.1186/1745-6150-4-14">https://doi.org/10.1186/1745-6150-4-14</a>.
+</div>
+<div id="ref-txdbmaker" class="csl-entry" role="doc-biblioentry">
+Pagès, Hervé, Marc Carlson, Patrick Aboyoun, Seth Falcon, Martin Morgan, et al. 2024. <em><span class="nocase">txdbmaker: Tools for making TxDb objects from genomic annotations</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.txdbmaker">https://doi.org/10.18129/B9.bioc.txdbmaker</a>.
+</div>
+<div id="ref-annotationdbi" class="csl-entry" role="doc-biblioentry">
+Pagès, Hervé, Marc Carlson, Seth Falcon, and Nianhua Li. 2017. <em><span class="nocase">AnnotationDbi: Manipulation of SQLite-based annotations in Bioconductor</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.AnnotationDbi">https://doi.org/10.18129/B9.bioc.AnnotationDbi</a>.
+</div>
+<div id="ref-patro2017salmon" class="csl-entry" role="doc-biblioentry">
+Patro, Rob, Geet Duggal, Michael I Love, Rafael A Irizarry, and Carl Kingsford. 2017. <span>“<span class="nocase">Salmon provides fast and bias-aware quantification of transcript expression</span>.”</span> <em>Nature Methods</em> 14 (4): 417–19. <a href="https://doi.org/10.1038/nmeth.4197">https://doi.org/10.1038/nmeth.4197</a>.
+</div>
+<div id="ref-patchwork" class="csl-entry" role="doc-biblioentry">
+Pedersen, Thomas Lin. 2025. <em><span class="nocase">patchwork: The Composer of Plots</span></em>. <a href="https://doi.org/10.32614/CRAN.package.patchwork">https://doi.org/10.32614/CRAN.package.patchwork</a>.
+</div>
+<div id="ref-ritchie2015limma" class="csl-entry" role="doc-biblioentry">
+Ritchie, Matthew E., Belinda Phipson, Di Wu, Yifang Hu, Charity W. Law, Wei Shi, and Gordon K. Smyth. 2015. <span>“<span class="nocase">limma powers differential expression analyses for RNA-sequencing and microarray studies</span>.”</span> <em>Nucleic Acids Research</em> 43 (7): e47–47. <a href="https://doi.org/10.1093/nar/gkv007">https://doi.org/10.1093/nar/gkv007</a>.
+</div>
+<div id="ref-robinson2010edger" class="csl-entry" role="doc-biblioentry">
+Robinson, Mark D., Davis J. McCarthy, and Gordon K. Smyth. 2009. <span>“<span class="nocase">edgeR : a Bioconductor package for differential expression analysis of digital gene expression data</span>.”</span> <em>Bioinformatics</em> 26 (1): 139–40. <a href="https://doi.org/10.1093/bioinformatics/btp616">https://doi.org/10.1093/bioinformatics/btp616</a>.
+</div>
+<div id="ref-robinson2010tmm" class="csl-entry" role="doc-biblioentry">
+Robinson, Mark D, and Alicia Oshlack. 2010. <span>“<span class="nocase">A scaling normalization method for differential expression analysis of RNA-seq data</span>.”</span> <em>Genome Biology</em> 11 (3): R25. <a href="https://doi.org/10.1186/gb-2010-11-3-r25">https://doi.org/10.1186/gb-2010-11-3-r25</a>.
+</div>
+<div id="ref-tmsig" class="csl-entry" role="doc-biblioentry">
+Sagendorf, Tyler, Di Wu, and Gordon Smyth. 2024. <em><span class="nocase">TMSig: Tools for Molecular Signatures</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.TMSig">https://doi.org/10.18129/B9.bioc.TMSig</a>.
+</div>
+<div id="ref-rustqc" class="csl-entry" role="doc-biblioentry">
+Seqera. n.d. <span>“<span>RustQC</span>.”</span> Accessed December 23, 2026. <a href="https://seqeralabs.github.io/RustQC/">https://seqeralabs.github.io/RustQC/</a>.
+</div>
+<div id="ref-soneson2016tximport" class="csl-entry" role="doc-biblioentry">
+Soneson, Charlotte, Michael I. Love, and Mark D. Robinson. 2016. <span>“<span class="nocase">Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences</span>.”</span> <em>F1000Research</em> 4: 1521. <a href="https://doi.org/10.12688/f1000research.7563.2">https://doi.org/10.12688/f1000research.7563.2</a>.
+</div>
+<div id="ref-subramanian2005gsea" class="csl-entry" role="doc-biblioentry">
+Subramanian, Aravind, Pablo Tamayo, Vamsi K. Mootha, Sayan Mukherjee, Benjamin L. Ebert, Michael A. Gillette, Amanda Paulovich, et al. 2005. <span>“<span class="nocase">Gene set enrichment analysis: A knowledge-based approach for interpreting genome-wide expression profiles</span>.”</span> <em>Proceedings of the National Academy of Sciences</em> 102 (43): 15545–50. <a href="https://doi.org/10.1073/pnas.0506580102">https://doi.org/10.1073/pnas.0506580102</a>.
+</div>
+<div id="ref-wu2010roast" class="csl-entry" role="doc-biblioentry">
+Wu, Di, Elgene Lim, François Vaillant, Marie-Liesse Asselin-Labat, Jane E. Visvader, and Gordon K. Smyth. 2010. <span>“<span class="nocase">ROAST: rotation gene set tests for complex microarray experiments</span>.”</span> <em>Bioinformatics</em> 26 (17): 2176–82. <a href="https://doi.org/10.1093/bioinformatics/btq401">https://doi.org/10.1093/bioinformatics/btq401</a>.
+</div>
+<div id="ref-wu2012camera" class="csl-entry" role="doc-biblioentry">
+Wu, Di, and Gordon K. Smyth. 2012. <span>“<span class="nocase">Camera: a competitive gene set test accounting for inter-gene correlation</span>.”</span> <em>Nucleic Acids Research</em> 40 (17): e133–33. <a href="https://doi.org/10.1093/nar/gks461">https://doi.org/10.1093/nar/gks461</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

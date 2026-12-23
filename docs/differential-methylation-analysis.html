@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -264,7 +283,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p>Welcome! In this tutorial, we’ll walk through the common steps of differential methylation analysis.</p>
 <section id="download-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="download-the-data">Download the data</h2>
-<p>First we will download the data from <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86297">“GSE86297”</a>.</p>
+<p>First we will download the data from <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86297">“GSE86297”</a> <span class="citation" data-cites="gahurova2017oocytes">(<a href="references.html#ref-gahurova2017oocytes" role="doc-biblioref">Gahurova et al. 2017</a>)</span>.</p>
 <p>This study investigates the onset and progression of de novo methylation. Growing oocytes from pre-pubertal mouse ovaries (post-natal days 7-18) were isolated and sorted into the following, non-overlapping size categories: 40-45, 50-55 and 60-65μm with two biological replicates in each.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode Bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
@@ -294,7 +313,7 @@ GSM2299715 60-65um-B 60um GSM2299715_RRBS_60-65oocyte_LibB.cov.txt.gz</code></pr
 </section>
 <section id="the-bismark-cov.txt.gz-output-format" class="level2">
 <h2 class="anchored" data-anchor-id="the-bismark-cov.txt.gz-output-format">The Bismark cov.txt.gz output format</h2>
-<p>The Bismark coverage files include the data for each sample representing methylation in the CpG context. These files will contain 6 columns describing the: chromosome, start position, end position, methylation proportion in percentage, number of methylated C’s, and the number of unmethylated C’s.</p>
+<p>The Bismark coverage files <span class="citation" data-cites="krueger2011bismark">(<a href="references.html#ref-krueger2011bismark" role="doc-biblioref">Krueger and Andrews 2011</a>)</span> include the data for each sample representing methylation in the CpG context. These files will contain 6 columns describing the: chromosome, start position, end position, methylation proportion in percentage, number of methylated C’s, and the number of unmethylated C’s.</p>
 <div class="cell" data-original.code="[&quot;s1 <- read.delim(&quot;,&quot;  file=&quot;GSM2299710_RRBS_40-45oocyte_LibA.cov.txt.gz&quot;, &quot;,&quot;  header=FALSE, &quot;,&quot;  nrows=6&quot;,&quot;)&quot;,&quot;&quot;,&quot;s1&quot;]">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>s1 <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">file=</span><span class="st">"GSM2299710_RRBS_40-45oocyte_LibA.cov.txt.gz"</span>, </span>
@@ -315,7 +334,7 @@ V1 V2 V3 V4 V5 V6
 </section>
 <section id="reading-in-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="reading-in-the-data">Reading in the data</h2>
-<p>To read in the data, we can use edgeR’s helper function <code>readBismark2DGE</code></p>
+<p>To read in the data, we can use edgeR’s helper function <code>readBismark2DGE</code> <span class="citation" data-cites="chen2018methylation chen2025edger4">(<a href="references.html#ref-chen2018methylation" role="doc-biblioref">Chen et al. 2018</a>, <a href="references.html#ref-chen2025edger4" role="doc-biblioref">2025</a>)</span></p>
 <div class="cell" data-original.code="[&quot;md <- read.table(&quot;/path/to/metadata/MethylationMetadata.csv&quot;, sep = &quot;,&quot;, header = TRUE)&quot;,&quot;rownames(md) <- md$Source&quot;,&quot;md$Filepath <- vapply(&quot;,&quot;  md$File,&quot;,&quot;  function(x) list.files(&quot;,&quot;    path = &quot;/path/to/geo/data&quot;,&quot;,&quot;    pattern = x,&quot;,&quot;    recursive = TRUE,&quot;,&quot;    full.names = TRUE&quot;,&quot;  ),&quot;,&quot;  character(1)&quot;,&quot;)&quot;,&quot;yall <- edgeR::readBismark2DGE(md$Filepath, sample.names = md$Source)&quot;]">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> <span class="fu">read.table</span>(<span class="st">"/path/to/metadata/MethylationMetadata.csv"</span>, <span class="at">sep =</span> <span class="st">","</span>, <span class="at">header =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(md) <span class="ot">&lt;-</span> md<span class="sc">$</span>Source</span>
@@ -424,7 +443,7 @@ V1 V2 V3 V4 V5 V6
 <p></p><figcaption class="figure-caption">Histogram of Coverage</figcaption><p></p>
 </figure>
 </div>
-<p>To observe sample concordance you can use the <code>plot_cor_pairs</code> function in the <code>coriell</code> package.</p>
+<p>To observe sample concordance you can use the <code>plot_cor_pairs</code> function in the <code>coriell</code> package <span class="citation" data-cites="coriell">(<a href="references.html#ref-coriell" role="doc-biblioref">Calendo 2026</a>)</span>.</p>
 <div class="cell" data-original.code="coriell::plot_cor_pairs(Me/Coverage, cex_labels = 1)">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>coriell<span class="sc">::</span><span class="fu">plot_cor_pairs</span>(Me<span class="sc">/</span>Coverage, <span class="at">cex_labels =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -432,14 +451,14 @@ V1 V2 V3 V4 V5 V6
 </section>
 <section id="data-exploration" class="level2">
 <h2 class="anchored" data-anchor-id="data-exploration">Data Exploration</h2>
-<p>The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found <a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587">“here”</a>. An M-value is calculated by taking the log of the ratio of methylated and unmethylated C’s. This is equivalent to the difference between the methylated and unmethylated C’s on the log-scale. A prior count of 2 is added to avoid taking the log of zero.</p>
+<p>The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found <a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587">“here”</a> <span class="citation" data-cites="du2010mvalue">(<a href="references.html#ref-du2010mvalue" role="doc-biblioref">Du et al. 2010</a>)</span>. An M-value is calculated by taking the log of the ratio of methylated and unmethylated C’s. This is equivalent to the difference between the methylated and unmethylated C’s on the log-scale. A prior count of 2 is added to avoid taking the log of zero.</p>
 <div class="cell" data-original.code="[&quot;Me <- y$counts[, y$samples$methylation == &quot;Me&quot;]&quot;,&quot;Un <- y$counts[, y$samples$methylation == &quot;Un&quot;]&quot;,&quot;M <- log2(Me + 2) - log2(Un + 2)&quot;,&quot;colnames(M) <- md$Source&quot;]">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>Me <span class="ot">&lt;-</span> y<span class="sc">$</span>counts[, y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Me"</span>]</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>Un <span class="ot">&lt;-</span> y<span class="sc">$</span>counts[, y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Un"</span>]</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">log2</span>(Me <span class="sc">+</span> <span class="dv">2</span>) <span class="sc">-</span> <span class="fu">log2</span>(Un <span class="sc">+</span> <span class="dv">2</span>)</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(M) <span class="ot">&lt;-</span> md<span class="sc">$</span>Source</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>We can now use these M-values to generate a PCA biplot using the <code>PCAtools</code> package.</p>
+<p>We can now use these M-values to generate a PCA biplot using the <code>PCAtools</code> package <span class="citation" data-cites="pcatools">(<a href="references.html#ref-pcatools" role="doc-biblioref">Blighe and Lun 2019</a>)</span>.</p>
 <div class="cell" data-original.code="[&quot;pca <- PCAtools::pca(&quot;,&quot;  M,&quot;,&quot;  metadata = md&quot;,&quot;)&quot;,&quot;&quot;,&quot;PCAtools::biplot(&quot;,&quot;  pca,&quot;,&quot;  colby = &quot;Group&quot;,&quot;,&quot;  title = &quot;Principal Component Analysis of the M-values&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> PCAtools<span class="sc">::</span><span class="fu">pca</span>(</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  M,</span>
@@ -518,7 +537,7 @@ Levels      Group60vs40 Group50vs40
   Group40um          -1          -1
   Group50um           0           1
   Group60um           1           0</code></pre>
-<p>The top set of most significant DM CpG loci can be examined with topTags. Here, positive log-fold changes represent CpG sites that have higher methylation level in the 60-65μm group com- pared to the 40-45μm group. Multiplicity correction is performed by applying the Benjamini- Hochberg method on the p-values, to control the false discovery rate (FDR).</p>
+<p>The top set of most significant DM CpG loci can be examined with topTags. Here, positive log-fold changes represent CpG sites that have higher methylation level in the 60-65μm group com- pared to the 40-45μm group. Multiplicity correction is performed by applying the Benjamini- Hochberg method on the p-values <span class="citation" data-cites="benjamini1995fdr">(<a href="references.html#ref-benjamini1995fdr" role="doc-biblioref">Benjamini and Hochberg 1995</a>)</span>, to control the false discovery rate (FDR).</p>
 <div class="cell" data-original.code="topTags(qlf)">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">topTags</span>(qlf)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -579,6 +598,32 @@ Up                          983</code></pre>
 <p><img src="images/volcano-meth.png" class="img-fluid"></p>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-benjamini1995fdr" class="csl-entry" role="doc-biblioentry">
+Benjamini, Yoav, and Yosef Hochberg. 1995. <span>“<span class="nocase">Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing</span>.”</span> <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em> 57 (1): 289–300. <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">https://doi.org/10.1111/j.2517-6161.1995.tb02031.x</a>.
+</div>
+<div id="ref-pcatools" class="csl-entry" role="doc-biblioentry">
+Blighe, Kevin, and Aaron Lun. 2019. <em><span>PCAtools: Everything Principal Components Analysis</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.PCAtools">https://doi.org/10.18129/B9.bioc.PCAtools</a>.
+</div>
+<div id="ref-coriell" class="csl-entry" role="doc-biblioentry">
+Calendo, Gennaro. 2026. <em><span class="nocase">coriell: Convenience Functions for Bioinformatics</span></em>. <a href="https://github.com/coriell-research/coriell">https://github.com/coriell-research/coriell</a>.
+</div>
+<div id="ref-chen2025edger4" class="csl-entry" role="doc-biblioentry">
+Chen, Yunshun, Lizhong Chen, Aaron T L Lun, Pedro L Baldoni, and Gordon K Smyth. 2025. <span>“<span class="nocase">edgeR v4: powerful differential analysis of sequencing data with expanded functionality and improved support for small counts and larger datasets</span>.”</span> <em>Nucleic Acids Research</em> 53 (2): gkaf018. <a href="https://doi.org/10.1093/nar/gkaf018">https://doi.org/10.1093/nar/gkaf018</a>.
+</div>
+<div id="ref-chen2018methylation" class="csl-entry" role="doc-biblioentry">
+Chen, Yunshun, Bhupinder Pal, Jane E. Visvader, and Gordon K. Smyth. 2018. <span>“<span class="nocase">Differential methylation analysis of reduced representation bisulfite sequencing experiments using edgeR</span>.”</span> <em>F1000Research</em> 6: 2055. <a href="https://doi.org/10.12688/f1000research.13196.2">https://doi.org/10.12688/f1000research.13196.2</a>.
+</div>
+<div id="ref-du2010mvalue" class="csl-entry" role="doc-biblioentry">
+Du, Pan, Xiao Zhang, Chiang-Ching Huang, Nadereh Jafari, Warren A Kibbe, Lifang Hou, and Simon M Lin. 2010. <span>“<span class="nocase">Comparison of Beta-value and M-value methods for quantifying methylation levels by microarray analysis</span>.”</span> <em>BMC Bioinformatics</em> 11 (1): 587. <a href="https://doi.org/10.1186/1471-2105-11-587">https://doi.org/10.1186/1471-2105-11-587</a>.
+</div>
+<div id="ref-gahurova2017oocytes" class="csl-entry" role="doc-biblioentry">
+Gahurova, Lenka, Shin-ichi Tomizawa, Sébastien A. Smallwood, Kathleen R. Stewart-Morgan, Heba Saadeh, Jeesun Kim, Simon R. Andrews, Taiping Chen, and Gavin Kelsey. 2017. <span>“<span class="nocase">Transcription and chromatin determinants of de novo DNA methylation timing in oocytes</span>.”</span> <em>Epigenetics &amp; Chromatin</em> 10 (1): 25. <a href="https://doi.org/10.1186/s13072-017-0133-5">https://doi.org/10.1186/s13072-017-0133-5</a>.
+</div>
+<div id="ref-krueger2011bismark" class="csl-entry" role="doc-biblioentry">
+Krueger, Felix, and Simon R. Andrews. 2011. <span>“<span class="nocase">Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications</span>.”</span> <em>Bioinformatics</em> 27 (11): 1571–72. <a href="https://doi.org/10.1093/bioinformatics/btr167">https://doi.org/10.1093/bioinformatics/btr167</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

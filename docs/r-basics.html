@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -281,16 +300,16 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 
 <section id="introduction-to-programming-in-r" class="level2">
 <h2 class="anchored" data-anchor-id="introduction-to-programming-in-r">Introduction to programming in R</h2>
-<p>There are tons of great resources for learning R. <a href="https://r4ds.had.co.nz/">R for Data Science</a> is probably the most popular resource for new users to get up to speed with slicing and dicing data in R. The <em>R for Data Science</em> book, however, is taught from the perspective of the <a href="https://www.tidyverse.org/">Tidyverse</a>. The <em>Tidyverse</em> is an opinionated set of packages and functions that help users perform data manipulations primarily on <code>data.frame</code>s. While these packages and functions can be great for experienced users by providing ergonomic and consistent interfaces for <code>data.frame</code> manipulation, it is my personal belief that new users should first learn the base language, especially if their goal is to perform bioinformatics analysis.</p>
-<p>Bioinformatics tools rely heavily on subsetting and matrix manipulations. In my experience, users who start learning R using only functions from the <em>Tidyverse</em> have a difficult time understanding matrix manipulations and subsetting operations common in bioinformatics workflows. This becomes especially important when using <a href="https://www.bioconductor.org/packages/devel/bioc/vignettes/SummarizedExperiment/inst/doc/SummarizedExperiment.html">SummarizedExperiments</a> - the backbone of many bioinformatics data structures in R.</p>
-<p>For this reason, we’re going to focus on learning R from the ground up using functions that exist primarily in the base language. A great resource for learning base R quickly is Norm Matloff’s <em>fasteR</em>, which can be found <a href="https://github.com/matloff/fasteR">here</a>.</p>
+<p>There are tons of great resources for learning R <span class="citation" data-cites="rcoreteam2026">(<a href="references.html#ref-rcoreteam2026" role="doc-biblioref">R Core Team 2026</a>)</span>. <a href="https://r4ds.had.co.nz/">R for Data Science</a> <span class="citation" data-cites="wickham2023r4ds">(<a href="references.html#ref-wickham2023r4ds" role="doc-biblioref">Wickham, Çetinkaya-Rundel, and Grolemund 2023</a>)</span> is probably the most popular resource for new users to get up to speed with slicing and dicing data in R. The <em>R for Data Science</em> book, however, is taught from the perspective of the <a href="https://www.tidyverse.org/">Tidyverse</a> <span class="citation" data-cites="wickham2019tidyverse">(<a href="references.html#ref-wickham2019tidyverse" role="doc-biblioref">Wickham et al. 2019</a>)</span>. The <em>Tidyverse</em> is an opinionated set of packages and functions that help users perform data manipulations primarily on <code>data.frame</code>s. While these packages and functions can be great for experienced users by providing ergonomic and consistent interfaces for <code>data.frame</code> manipulation, it is my personal belief that new users should first learn the base language, especially if their goal is to perform bioinformatics analysis.</p>
+<p>Bioinformatics tools rely heavily on subsetting and matrix manipulations. In my experience, users who start learning R using only functions from the <em>Tidyverse</em> have a difficult time understanding matrix manipulations and subsetting operations common in bioinformatics workflows. This becomes especially important when using <a href="https://www.bioconductor.org/packages/devel/bioc/vignettes/SummarizedExperiment/inst/doc/SummarizedExperiment.html">SummarizedExperiments</a> <span class="citation" data-cites="summarizedexp huber2015bioconductor">(<a href="references.html#ref-summarizedexp" role="doc-biblioref">Morgan et al. 2017</a>; <a href="references.html#ref-huber2015bioconductor" role="doc-biblioref">Huber et al. 2015</a>)</span> - the backbone of many bioinformatics data structures in R.</p>
+<p>For this reason, we’re going to focus on learning R from the ground up using functions that exist primarily in the base language. A great resource for learning base R quickly is Norm Matloff’s <em>fasteR</em>, which can be found <a href="https://github.com/matloff/fasteR">here</a> <span class="citation" data-cites="matloff_faster">(<a href="references.html#ref-matloff_faster" role="doc-biblioref">Matloff n.d.</a>)</span>.</p>
 </section>
 <section id="vectors" class="level2">
 <h2 class="anchored" data-anchor-id="vectors">Vectors</h2>
 <p>You may have only ever encountered R from the perspective of the <a href="https://www.tidyverse.org/">tidyverse</a>. <code>tidyverse</code> functions provide useful abstractions for munging <a href="https://vita.had.co.nz/papers/tidy-data.html">tidy data</a>; however, most genomics data is often best represented and operated on as matrices. Keeping your data in matrix format can provide many benefits as far as speed and code clarity, which in turn helps to ensure correctness. You can think of matrices as just fancy 2D versions of vectors. So what are vectors?</p>
 <p>Vectors are the main building blocks of most R analyses and are the R objects that you’ll interact with the most. Whenever you use the <code>c()</code> function (‘concatenate’), like <code>x &lt;- c('a', 'b', 'c')</code>, you’re creating a vector. Vectors hold R objects and are the building blocks of more complex structures in R.</p>
 <blockquote class="blockquote">
-<p><strong>Note:</strong> The following is heavily inspired by Norm Matloff’s excellent <a href="https://github.com/matloff/fasteR">fasteR</a> tutorial. Take a look there to get a brief and concise overview of base R. You should also check out the first few chapters of Hadley Wickham’s amazing book <a href="https://adv-r.hadley.nz/">Advanced R</a>. The <a href="http://adv-r.had.co.nz/">first edition</a> contains some more information on base R.</p>
+<p><strong>Note:</strong> The following is heavily inspired by Norm Matloff’s excellent <a href="https://github.com/matloff/fasteR">fasteR</a> tutorial. Take a look there to get a brief and concise overview of base R. You should also check out the first few chapters of Hadley Wickham’s amazing book <a href="https://adv-r.hadley.nz/">Advanced R</a> <span class="citation" data-cites="wickham2019advr">(<a href="references.html#ref-wickham2019advr" role="doc-biblioref">Wickham 2019</a>)</span>. The <a href="http://adv-r.had.co.nz/">first edition</a> contains some more information on base R.</p>
 </blockquote>
 <section id="subsetting-vectors" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-vectors">Subsetting vectors</h3>
@@ -368,7 +387,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="subsetting-data.frames" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-data.frames">Subsetting data.frames</h3>
 <p>But these are just one-dimensional vectors. In R, we usually deal with <code>data.frame</code>s (tibbles for you tidyverse folks) and matrices. Lucky for us, the subsetting operations we learned for vectors work the same way for <code>data.frame</code>s and matrices.</p>
-<p>Let’s take a look at the built-in <code>ToothGrowth</code> dataset. The data consists of the length of odontoblasts in 60 guinea pigs receiving one of three levels of vitamin C by one of two delivery methods.</p>
+<p>Let’s take a look at the built-in <code>ToothGrowth</code> dataset <span class="citation" data-cites="crampton1947tooth">(<a href="references.html#ref-crampton1947tooth" role="doc-biblioref">Crampton 1947</a>)</span>. The data consists of the length of odontoblasts in 60 guinea pigs receiving one of three levels of vitamin C by one of two delivery methods.</p>
 <div class="cell" data-original.code="head(ToothGrowth)">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ToothGrowth)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -614,7 +633,7 @@ CpG.7 0.5281055 0.24608773 0.5440660 0.75845954 0.2330341 0.12753165
 CpG.8 0.8924190 0.04205953 0.5941420 0.21640794 0.4659625 0.75330786</code></pre>
 </div>
 </div>
-<p>This pattern is very common when dealing with sequencing data. Base R functions like <code>rowSums()</code> and <code>colMeans()</code> are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package <a href="https://github.com/HenrikBengtsson/matrixStats">matrixStats</a> also contains highly optimized functions for operating on matrices.</p>
+<p>This pattern is very common when dealing with sequencing data. Base R functions like <code>rowSums()</code> and <code>colMeans()</code> are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package <a href="https://github.com/HenrikBengtsson/matrixStats">matrixStats</a> <span class="citation" data-cites="matrixstats">(<a href="references.html#ref-matrixstats" role="doc-biblioref">Bengtsson 2026</a>)</span> also contains highly optimized functions for operating on matrices.</p>
 <p>Compare the elegance of the base R matrix subsetting above to the <code>tidy</code> solution given the same matrix:</p>
 <div class="cell" data-original.code="[&quot;tidyr::as_tibble(m, rownames = &quot;CpG&quot;) |>&quot;,&quot;  tidyr::pivot_longer(!CpG, names_to = &quot;SampleName&quot;, values_to = &quot;beta&quot;) |>&quot;,&quot;  dplyr::group_by(CpG) |>&quot;,&quot;  dplyr::mutate(n = sum(beta > 0.5)) |>&quot;,&quot;  dplyr::filter(n >= 3) |>&quot;,&quot;  tidyr::pivot_wider(&quot;,&quot;    id_cols = CpG,&quot;,&quot;    names_from = &quot;SampleName&quot;,&quot;,&quot;    values_from = &quot;beta&quot;&quot;,&quot;  ) |>&quot;,&quot;  tibble::column_to_rownames(var = &quot;CpG&quot;) |>&quot;,&quot;  data.matrix()&quot;]">
 <div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>tidyr<span class="sc">::</span><span class="fu">as_tibble</span>(m, <span class="at">rownames =</span> <span class="st">"CpG"</span>) <span class="sc">|&gt;</span></span>
@@ -648,7 +667,7 @@ CpG.8 0.8924190 0.04205953 0.5941420 0.21640794 0.4659625 0.75330786</code></pre
 <p>Now that we’ve got a handle on some different R data types and how to slice and dice them, we can start learning basic data cleaning and exploratory data analysis. We’ll focus on using <code>data.frame</code>s since they’re the primary workhorse of data analysis in R. But remember, <code>data.frame</code>s are just lists of vectors with some special rules, so many concepts you learn will apply to <code>data.frame</code>s but also apply to vectors and lists.</p>
 <section id="data-import" class="level3">
 <h3 class="anchored" data-anchor-id="data-import">Data import</h3>
-<p>We’ll use the built-in <code>penguins_raw</code> dataset to learn some basic data cleaning. This dataset is built into R version 4.5, so you can just load it by running <code>penguins_raw</code> if you have that R version installed. However, to illustrate data import, we’ll read in the data from an external source.</p>
+<p>We’ll use the built-in <code>penguins_raw</code> dataset <span class="citation" data-cites="horst2022penguins gorman2014penguins">(<a href="references.html#ref-horst2022penguins" role="doc-biblioref">M. Horst, Presmanes Hill, and B. Gorman 2022</a>; <a href="references.html#ref-gorman2014penguins" role="doc-biblioref">Gorman, Williams, and Fraser 2014</a>)</span> to learn some basic data cleaning. This dataset is built into R version 4.5, so you can just load it by running <code>penguins_raw</code> if you have that R version installed. However, to illustrate data import, we’ll read in the data from an external source.</p>
 <p>The <code>read.csv()</code> function can read in comma-separated value files that are located either on your local machine or from remote sources if provided a URL.</p>
 <div class="cell" data-original.code="[&quot;url <-&quot;,&quot;  &quot;https://raw.githubusercontent.com/allisonhorst/palmerpenguins/refs/heads/main/inst/extdata/penguins_raw.csv&quot;&quot;,&quot;&quot;,&quot;penguins <- read.csv(url)&quot;]">
 <div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span></span>
@@ -726,7 +745,7 @@ CpG.8 0.8924190 0.04205953 0.5941420 0.21640794 0.4659625 0.75330786</code></pre
  $ Comments           : chr  "Not enough blood for isotopes." NA NA "Adult not sampled." ...</code></pre>
 </div>
 </div>
-<p>There are a few external packages that are also very useful for getting summaries of <code>data.frame</code>s. <code>Hmisc::describe()</code> and <code>skimr::skim()</code> are two standouts.</p>
+<p>There are a few external packages that are also very useful for getting summaries of <code>data.frame</code>s. <code>Hmisc::describe()</code> and <code>skimr::skim()</code> <span class="citation" data-cites="hmisc skimr">(<a href="references.html#ref-hmisc" role="doc-biblioref">Harrell Jr 2026</a>; <a href="references.html#ref-skimr" role="doc-biblioref">Waring et al. 2017</a>)</span> are two standouts.</p>
 <p>One of the most basic ways to get an idea of the data is to summarize each variable. There are a few functions we can use to get summaries of the data. The <code>table()</code> function will count the number of occurrences of each type in a vector.</p>
 <p>For example, how many observations of each species of penguin are in the dataset?</p>
 <div class="cell" data-original.code="table(penguins$Species)">
@@ -811,7 +830,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </section>
 <section id="plotting-data" class="level3">
 <h3 class="anchored" data-anchor-id="plotting-data">Plotting data</h3>
-<p>Data cleaning and data visualization go hand-in-hand. To effectively clean data, you should be examining the changes you’re making in real-time. Base R actually has very powerful graphics capabilities for quickly visualizing data. Packages like <a href="https://ggplot2.tidyverse.org/">ggplot2</a> and <a href="https://lattice.r-forge.r-project.org/">lattice</a> provide powerful alternatives to base R plots, and we’ll cover <code>ggplot2</code> later. For now, base R plotting can provide all we need for exploratory analyses.</p>
+<p>Data cleaning and data visualization go hand-in-hand. To effectively clean data, you should be examining the changes you’re making in real-time. Base R actually has very powerful graphics capabilities for quickly visualizing data. Packages like <a href="https://ggplot2.tidyverse.org/">ggplot2</a> <span class="citation" data-cites="wickham2016ggplot2">(<a href="references.html#ref-wickham2016ggplot2" role="doc-biblioref">Wickham 2016</a>)</span> and <a href="https://lattice.r-forge.r-project.org/">lattice</a> <span class="citation" data-cites="sarkar2008lattice">(<a href="references.html#ref-sarkar2008lattice" role="doc-biblioref">Sarkar 2008</a>)</span> provide powerful alternatives to base R plots, and we’ll cover <code>ggplot2</code> later. For now, base R plotting can provide all we need for exploratory analyses.</p>
 <p>One of the most useful plots for numeric data is a histogram. Histograms bin the data and plot how many occurrences of a particular bin are present, giving you an idea of the distribution.</p>
 <div class="cell" data-original.code="hist(penguins$Flipper.Length..mm.)">
 <div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(penguins<span class="sc">$</span>Flipper.Length..mm.)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1416,7 +1435,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </section>
 <section id="r-packages" class="level2">
 <h2 class="anchored" data-anchor-id="r-packages">R packages</h2>
-<p>Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the <a href="https://cran.r-project.org/">Comprehensive R Archive Network</a> or CRAN. CRAN packages can be installed using <code>install.packages("package_name")</code>. In addition to CRAN the bioinformatics community is centered around the <a href="https://bioconductor.org/">BioConductor</a> project. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the <code>BiocManager</code> package with <code>BiocManager::install("bioc_package")</code></p>
+<p>Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the <a href="https://cran.r-project.org/">Comprehensive R Archive Network</a> or CRAN. CRAN packages can be installed using <code>install.packages("package_name")</code>. In addition to CRAN the bioinformatics community is centered around the <a href="https://bioconductor.org/">BioConductor</a> project <span class="citation" data-cites="huber2015bioconductor">(<a href="references.html#ref-huber2015bioconductor" role="doc-biblioref">Huber et al. 2015</a>)</span>. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the <code>BiocManager</code> package with <code>BiocManager::install("bioc_package")</code></p>
 </section>
 <section id="resources" class="level2">
 <h2 class="anchored" data-anchor-id="resources">Resources</h2>
@@ -1426,10 +1445,60 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <li><a href="https://r4ds.had.co.nz/">R for Data Science</a></li>
 <li><a href="https://adv-r.hadley.nz/">Advanced R 2nd Edition</a></li>
 <li><a href="http://adv-r.had.co.nz/">Advanced R 1st Edition</a></li>
-<li><a href="https://www.burns-stat.com/pages/Tutor/R_inferno.pdf">The R Inferno</a></li>
+<li><a href="https://www.burns-stat.com/pages/Tutor/R_inferno.pdf">The R Inferno</a> <span class="citation" data-cites="burns2011inferno">(<a href="references.html#ref-burns2011inferno" role="doc-biblioref">Burns 2011</a>)</span></li>
 </ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-matrixstats" class="csl-entry" role="doc-biblioentry">
+Bengtsson, Henrik. 2026. <em><span class="nocase">matrixStats: Functions that Apply to Rows and Columns of Matrices (and to Vectors)</span></em>. <a href="https://doi.org/10.32614/CRAN.package.matrixStats">https://doi.org/10.32614/CRAN.package.matrixStats</a>.
+</div>
+<div id="ref-burns2011inferno" class="csl-entry" role="doc-biblioentry">
+Burns, Patrick. 2011. <em><span>The R Inferno</span></em>. Burns Statistics. <a href="https://www.burns-stat.com/documents/books/the-r-inferno/">https://www.burns-stat.com/documents/books/the-r-inferno/</a>.
+</div>
+<div id="ref-crampton1947tooth" class="csl-entry" role="doc-biblioentry">
+Crampton, E. W. 1947. <span>“<span class="nocase">The Growth of the Odontoblasts of the Incisor Tooth as a Criterion of the Vitamin C Intake of the Guinea Pig</span>.”</span> <em>The Journal of Nutrition</em> 33 (5): 491–504. <a href="https://doi.org/10.1093/jn/33.5.491">https://doi.org/10.1093/jn/33.5.491</a>.
+</div>
+<div id="ref-gorman2014penguins" class="csl-entry" role="doc-biblioentry">
+Gorman, Kristen B., Tony D. Williams, and William R. Fraser. 2014. <span>“<span class="nocase">Ecological Sexual Dimorphism and Environmental Variability within a Community of Antarctic Penguins (Genus Pygoscelis)</span>.”</span> <em>PLoS ONE</em> 9 (3): e90081. <a href="https://doi.org/10.1371/journal.pone.0090081">https://doi.org/10.1371/journal.pone.0090081</a>.
+</div>
+<div id="ref-hmisc" class="csl-entry" role="doc-biblioentry">
+Harrell Jr, Frank E. 2026. <em><span>Hmisc: Harrell Miscellaneous</span></em>. <a href="https://doi.org/10.32614/CRAN.package.Hmisc">https://doi.org/10.32614/CRAN.package.Hmisc</a>.
+</div>
+<div id="ref-huber2015bioconductor" class="csl-entry" role="doc-biblioentry">
+Huber, Wolfgang, Vincent J Carey, Robert Gentleman, Simon Anders, Marc Carlson, Benilton S Carvalho, Hector Corrada Bravo, et al. 2015. <span>“<span class="nocase">Orchestrating high-throughput genomic analysis with Bioconductor</span>.”</span> <em>Nature Methods</em> 12 (2): 115–21. <a href="https://doi.org/10.1038/nmeth.3252">https://doi.org/10.1038/nmeth.3252</a>.
+</div>
+<div id="ref-horst2022penguins" class="csl-entry" role="doc-biblioentry">
+M. Horst, Allison, Alison Presmanes Hill, and Kristen B. Gorman. 2022. <span>“<span class="nocase">Palmer Archipelago Penguins Data in the palmerpenguins R Package - An Alternative to Anderson’s Irises</span>.”</span> <em>The R Journal</em> 14 (1): 244–54. <a href="https://doi.org/10.32614/RJ-2022-020">https://doi.org/10.32614/RJ-2022-020</a>.
+</div>
+<div id="ref-matloff_faster" class="csl-entry" role="doc-biblioentry">
+Matloff, Norm. n.d. <span>“<span class="nocase">fasteR: Fast Lane to Learning R</span>.”</span> Accessed December 23, 2026. <a href="https://github.com/matloff/fasteR">https://github.com/matloff/fasteR</a>.
+</div>
+<div id="ref-summarizedexp" class="csl-entry" role="doc-biblioentry">
+Morgan, Martin, Valerie Obenchain, Jim Hester, and Hervé Pagès. 2017. <em><span class="nocase">SummarizedExperiment: A container (S4 class) for matrix-like assays</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.SummarizedExperiment">https://doi.org/10.18129/B9.bioc.SummarizedExperiment</a>.
+</div>
+<div id="ref-rcoreteam2026" class="csl-entry" role="doc-biblioentry">
+R Core Team. 2026. <em><span class="nocase">R: A Language and Environment for Statistical Computing</span></em>. R Foundation for Statistical Computing. <a href="https://doi.org/10.32614/R.manuals">https://doi.org/10.32614/R.manuals</a>.
+</div>
+<div id="ref-sarkar2008lattice" class="csl-entry" role="doc-biblioentry">
+Sarkar, Deepayan. 2008. <em><span class="nocase">Lattice: Multivariate Data Visualization with R</span></em>. Springer New York. <a href="https://doi.org/10.1007/978-0-387-75969-2">https://doi.org/10.1007/978-0-387-75969-2</a>.
+</div>
+<div id="ref-skimr" class="csl-entry" role="doc-biblioentry">
+Waring, Elin, Michael Quinn, Amelia McNamara, Eduardo Arino de la Rubia, Hao Zhu, and Shannon Ellis. 2017. <em><span class="nocase">skimr: Compact and Flexible Summaries of Data</span></em>. <a href="https://doi.org/10.32614/CRAN.package.skimr">https://doi.org/10.32614/CRAN.package.skimr</a>.
+</div>
+<div id="ref-wickham2016ggplot2" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley. 2016. <em><span class="nocase">ggplot2</span></em>. Springer International Publishing. <a href="https://doi.org/10.1007/978-3-319-24277-4">https://doi.org/10.1007/978-3-319-24277-4</a>.
+</div>
+<div id="ref-wickham2019advr" class="csl-entry" role="doc-biblioentry">
+———. 2019. <em><span>Advanced R</span></em>. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9781351201315">https://doi.org/10.1201/9781351201315</a>.
+</div>
+<div id="ref-wickham2019tidyverse" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley, Mara Averick, Jennifer Bryan, Winston Chang, Lucy McGowan, Romain François, Garrett Grolemund, et al. 2019. <span>“<span class="nocase">Welcome to the Tidyverse</span>.”</span> <em>Journal of Open Source Software</em> 4 (43): 1686. <a href="https://doi.org/10.21105/joss.01686">https://doi.org/10.21105/joss.01686</a>.
+</div>
+<div id="ref-wickham2023r4ds" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley, Mine Çetinkaya-Rundel, and Garrett Grolemund. 2023. <em><span class="nocase">R for Data Science</span></em>. 2nd ed. O’Reilly Media. <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

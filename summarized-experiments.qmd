@@ -3,7 +3,7 @@
 ## What are `SummarizedExperiments`
 
 `SummarizedExperiments` are R objects meant for organizing and manipulating
-rectangular matrices that are typically produced by arrays or high-throughput 
+rectangular matrices [@summarizedexp; @huber2015bioconductor] that are typically produced by arrays or high-throughput 
 sequencing. If you are doing any kind of analysis that requires associating 
 feature-level data (RNA-seq gene counts, methylation array loci, ATAC-seq 
 regions, etc.) with the genomic coordinates of those features and the 
@@ -50,7 +50,7 @@ To be most useful, a `SummarizedExperiment` should have at least:
 properties
 
 Another really useful object to add to `SummarizedExperiments` is a GRanges 
-object describing the genomic locations of each feature in the matrix. Adding 
+object [@lawrence2013ranges] describing the genomic locations of each feature in the matrix. Adding 
 this to the `SummarizedExperiment` creates what is called a 
 `RangedSummarizedExperiment` that acts just like a regular `SummarizedExperiment`
 with some extra features.
@@ -391,15 +391,15 @@ you can do so with:
 If you're working with any [Bioconductor](https://bioconductor.org/) packages
 it's likely that the object you're working with either is a 
 `SummarizedExperiment` or is inherited from one. For example, the `DESeqDataSet` 
-from the [DESeq2 package](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)
-and `BSseq` objects from the [bsseq package](https://bioconductor.org/packages/release/bioc/html/bsseq.html) both
+from the [DESeq2 package](https://bioconductor.org/packages/release/bioc/html/DESeq2.html) [@love2014deseq2]
+and `BSseq` objects from the [bsseq package](https://bioconductor.org/packages/release/bioc/html/bsseq.html) [@hansen2012bsmooth] both
 inherit from a `SummarizedExperiment` and thus retain all of the same 
 functionality as above. If you go to the [SummarizedExperiment](https://bioconductor.org/packages/release/bioc/html/SummarizedExperiment.html) landing page and click "See More" under details you can see all of the 
 packages that depend on `SummarizedExperiment`.
 
 Also, many common methods are also implemented for `SummarizedExperiment` 
 objects. For example, to simplify calculating counts-per-million above I could 
-have simply used the `edgeR::cpm()` directly on the `SummarizedExperiment` 
+have simply used the `edgeR::cpm()` [@robinson2010edger; @chen2025edger4] directly on the `SummarizedExperiment` 
 object. Many functions in bioconductor packages know how to deal directly with 
 `SummarizedExperiments` so you don't ever have to take the trouble extracting 
 components and performing tedious calculations yourself.
@@ -431,8 +431,8 @@ metadata(se)$additional_info
 
 Hopefully this was enough information to get you started using 
 `SummarizedExperiments`. There's many things I left out such as different 
-[backings](https://bioconductor.org/packages/release/bioc/html/HDF5Array.html) 
-for storing out of memory data, a tidyverse [interface](https://stemangiola.github.io/tidySummarizedExperiment/) to `SummarizedExperiment` objects, [TreeSummarizedExperiments](https://bioconductor.org/packages/release/bioc/vignettes/mia/inst/doc/mia.html) for microbiome data, [MultiAssayExperiments](https://bioconductor.org/packages/release/bioc/vignettes/MultiAssayExperiment/inst/doc/MultiAssayExperiment.html) for dealing with experiments 
+[backings](https://bioconductor.org/packages/release/bioc/html/HDF5Array.html) [@hdf5array] 
+for storing out of memory data, a tidyverse [interface](https://stemangiola.github.io/tidySummarizedExperiment/) [@hutchison2024tidyomics] to `SummarizedExperiment` objects, [TreeSummarizedExperiments](https://bioconductor.org/packages/release/bioc/vignettes/mia/inst/doc/mia.html) [@huang2021treese; @mia] for microbiome data, [MultiAssayExperiments](https://bioconductor.org/packages/release/bioc/vignettes/MultiAssayExperiment/inst/doc/MultiAssayExperiment.html) [@ramos2017mae] for dealing with experiments 
 containing multiomics data, and much more.
 
 Please let me know your thoughts and if anything needs more clarification.

@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -297,7 +316,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 
 </header>
 
-<p>This chapter walks through paired-end ATAC-seq processing one step at a time using simple Bash and R scripts. The steps mirror the coriell <a href="https://github.com/coriell-research/snakemake-pipelines/tree/main/atacseq-pe">Snakemake ATAC-seq workflow</a>, which is the more complete (and automated) version of what is shown here.</p>
+<p>This chapter walks through paired-end ATAC-seq <span class="citation" data-cites="buenrostro2013atac">(<a href="references.html#ref-buenrostro2013atac" role="doc-biblioref">Buenrostro et al. 2013</a>)</span> processing one step at a time using simple Bash and R scripts. The steps mirror the coriell <a href="https://github.com/coriell-research/snakemake-pipelines/tree/main/atacseq-pe">Snakemake ATAC-seq workflow</a> <span class="citation" data-cites="molder2021snakemake">(<a href="references.html#ref-molder2021snakemake" role="doc-biblioref">Mölder et al. 2021</a>)</span>, which is the more complete (and automated) version of what is shown here.</p>
 <p>The processing steps are:</p>
 <table class="table">
 <colgroup>
@@ -368,7 +387,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 `-- 08_qc/</code></pre>
 <section id="filter-raw-fastq-files" class="level2">
 <h2 class="anchored" data-anchor-id="filter-raw-fastq-files">Filter raw fastq files</h2>
-<p>Use <a href="https://github.com/OpenGene/fastp">fastp</a> to perform quality trimming on raw fastq files. Turn on adapter detection for paired end reads.</p>
+<p>Use <a href="https://github.com/OpenGene/fastp">fastp</a> <span class="citation" data-cites="chen2018fastp">(<a href="references.html#ref-chen2018fastp" role="doc-biblioref">S. Chen et al. 2018</a>)</span> to perform quality trimming on raw fastq files. Turn on adapter detection for paired end reads.</p>
 <div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Run fastp on the raw fastq files&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;FQ=/path/to/00_fastq&quot;,&quot;SAMPLES=/path/to/sample-names.txt&quot;,&quot;OUT=/path/to/01_fastp&quot;,&quot;THREADS=12&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;for SAMPLE in $(cat $SAMPLES)&quot;,&quot;do&quot;,&quot;    fastp -i $FQ/${SAMPLE}_R1.fastq.gz \&quot;,&quot;          -I $FQ/${SAMPLE}_R2.fastq.gz \&quot;,&quot;          -o $OUT/${SAMPLE}.trimmed.1.fq.gz \&quot;,&quot;          -O $OUT/${SAMPLE}.trimmed.2.fq.gz \&quot;,&quot;          -h $OUT/${SAMPLE}.fastp.html \&quot;,&quot;          -j $OUT/${SAMPLE}.fastp.json \&quot;,&quot;          --detect_adapter_for_pe \&quot;,&quot;          -w $THREADS&quot;,&quot;done&quot;]">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
@@ -406,8 +425,8 @@ sample3</code></pre>
 <h2 class="anchored" data-anchor-id="perform-alignment-with-bowtie2">Perform alignment with Bowtie2</h2>
 <p>This step does a lot of work in a single pipe:</p>
 <ol type="1">
-<li>Align the trimmed reads with <code>Bowtie2</code> in <code>--very-sensitive</code> mode, disallowing mixed and discordant alignments and limiting the maximum fragment size (<code>--maxins</code>)</li>
-<li>The output is piped through <code>samtools view</code> to remove any reads from mitochondrial sequences (<code>chrM</code> or <code>MT</code>). The removed reads are saved to a separate BAM (<code>-U</code>) so we can calculate the mitochondrial fraction later</li>
+<li>Align the trimmed reads with <code>Bowtie2</code> <span class="citation" data-cites="langmead2012bowtie2">(<a href="references.html#ref-langmead2012bowtie2" role="doc-biblioref">Langmead and Salzberg 2012</a>)</span> in <code>--very-sensitive</code> mode, disallowing mixed and discordant alignments and limiting the maximum fragment size (<code>--maxins</code>)</li>
+<li>The output is piped through <code>samtools view</code> <span class="citation" data-cites="danecek2021samtools">(<a href="references.html#ref-danecek2021samtools" role="doc-biblioref">Danecek et al. 2021</a>)</span> to remove any reads from mitochondrial sequences (<code>chrM</code> or <code>MT</code>). The removed reads are saved to a separate BAM (<code>-U</code>) so we can calculate the mitochondrial fraction later</li>
 <li><code>samtools collate</code> is then used to quickly name sort the alignments</li>
 <li>Name sorted alignments are piped to <code>samtools fixmate</code> to fill in mate coordinates and insert size fields</li>
 <li>The alignments then need to be position sorted with <code>samtools sort</code> before</li>
@@ -537,7 +556,7 @@ sample3</code></pre>
 </section>
 <section id="call-peaks-with-genrich" class="level2">
 <h2 class="anchored" data-anchor-id="call-peaks-with-genrich">Call peaks with <code>Genrich</code></h2>
-<p><a href="https://github.com/jsh58/Genrich">Genrich</a> is a fast peak caller designed to work with single samples or replicates. It has a dedicated option for peak calling ATAC-seq samples. Here, each sample is called individually.</p>
+<p><a href="https://github.com/jsh58/Genrich">Genrich</a> <span class="citation" data-cites="genrich">(<a href="references.html#ref-genrich" role="doc-biblioref">Gaspar n.d.</a>)</span> is a fast peak caller designed to work with single samples or replicates. It has a dedicated option for peak calling ATAC-seq samples. Here, each sample is called individually.</p>
 <p>The options used below:</p>
 <ul>
 <li>Output pileups over called regions in a pseudo bedfile (-k)</li>
@@ -576,7 +595,7 @@ sample3</code></pre>
 </div>
 <section id="exclusion-lists" class="level3">
 <h3 class="anchored" data-anchor-id="exclusion-lists">Exclusion lists</h3>
-<p>The “excluderanges.bed” file used above contains blacklisted regions, such as those with anomalously high signal or low mappability, that can be excluded from peak calling. This BED file can be created using the <a href="https://www.bioconductor.org/packages/release/data/annotation/vignettes/excluderanges/inst/doc/excluderanges.html">excluderanges</a> R package. For example, to generate the excluded regions for mm39:</p>
+<p>The “excluderanges.bed” file used above contains blacklisted regions, such as those with anomalously high signal or low mappability, that can be excluded from peak calling. This BED file can be created using the <a href="https://www.bioconductor.org/packages/release/data/annotation/vignettes/excluderanges/inst/doc/excluderanges.html">excluderanges</a> R package <span class="citation" data-cites="ogata2023excluderanges amemiya2019blacklist annotationhub">(<a href="references.html#ref-ogata2023excluderanges" role="doc-biblioref">Ogata et al. 2023</a>; <a href="references.html#ref-amemiya2019blacklist" role="doc-biblioref">Amemiya, Kundaje, and Boyle 2019</a>; <a href="references.html#ref-annotationhub" role="doc-biblioref">Morgan and Shepherd 2017</a>)</span>. For example, to generate the excluded regions for mm39:</p>
 <div class="cell" data-original.code="[&quot;suppressMessages(library(GenomicRanges))&quot;,&quot;suppressMessages(library(AnnotationHub))&quot;,&quot;&quot;,&quot;ah <- AnnotationHub()&quot;,&quot;query_data <- subset(ah, preparerclass == &quot;excluderanges&quot;)&quot;,&quot;mm39_exclude_gr <- query_data[[&quot;AH107321&quot;]]&quot;,&quot;rtracklayer::export.bed(mm39_exclude_gr, &quot;mm39-excluderanges.bed&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(GenomicRanges))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(AnnotationHub))</span>
@@ -590,8 +609,8 @@ sample3</code></pre>
 </section>
 <section id="create-raw-signal-tracks" class="level2">
 <h2 class="anchored" data-anchor-id="create-raw-signal-tracks">Create raw signal tracks</h2>
-<p><code>Genrich</code> outputs a bedgraph-ish file using the <code>-k</code> flag that can be used to quickly create a bigwig file of the raw signal which can be viewed in IGV. I find it useful to look at the raw signal tracks after peak calling so I can assess the absolute magnitude of the pileup that went into calling a peak. Then, if the peaks look too permissive or too stringent, adjust the peak calls.</p>
-<p>Creating bigwigs from the bedgraph-ish files can be accomplished using <code>awk</code> and <a href="https://www.encodeproject.org/software/bedgraphtobigwig/">bedGraphToBigWig</a> from UCSC.</p>
+<p><code>Genrich</code> outputs a bedgraph-ish file using the <code>-k</code> flag that can be used to quickly create a bigwig file of the raw signal which can be viewed in IGV <span class="citation" data-cites="robinson2011igv">(<a href="references.html#ref-robinson2011igv" role="doc-biblioref">J. T. Robinson et al. 2011</a>)</span>. I find it useful to look at the raw signal tracks after peak calling so I can assess the absolute magnitude of the pileup that went into calling a peak. Then, if the peaks look too permissive or too stringent, adjust the peak calls.</p>
+<p>Creating bigwigs from the bedgraph-ish files can be accomplished using <code>awk</code> and <a href="https://www.encodeproject.org/software/bedgraphtobigwig/">bedGraphToBigWig</a> from UCSC <span class="citation" data-cites="kent2010bigwig">(<a href="references.html#ref-kent2010bigwig" role="doc-biblioref">Kent et al. 2010</a>)</span>.</p>
 <div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Convert the pileups computed by Genrich from bedGraph-ish files to bigwigs&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;SAMPLES=/path/to/sample-names.txt&quot;,&quot;PEAKS=/path/to/04_callpeak&quot;,&quot;OUT=/path/to/05_bg2bw&quot;,&quot;CHROM_SIZES=/path/to/chrom.sizes&quot;,&quot;JOBS=6&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;echo &quot;Extracting bedGraphs from experimental signal...&quot;&quot;,&quot;parallel --jobs $JOBS \&quot;,&quot;  &quot;awk 'NR > 2 { print \$1, \$2, \$3, \$4 }' $PEAKS/{}.pileup.txt | \&quot;,&quot;  LC_ALL=C sort -k1,1 -k2,2n > $OUT/{}.sorted.bedGraph&quot; :::: $SAMPLES&quot;,&quot;&quot;,&quot;echo &quot;Creating bigwigs from pileups...&quot;&quot;,&quot;parallel --jobs $JOBS &quot;bedGraphToBigWig $OUT/{}.sorted.bedGraph $CHROM_SIZES $OUT/{}.bw&quot; :::: $SAMPLES&quot;,&quot;&quot;,&quot;echo &quot;Cleaning up intermediate bedGraphs...&quot;&quot;,&quot;find $OUT -type f -name &quot;*.bedGraph&quot; -delete&quot;]">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
@@ -629,7 +648,7 @@ sample3</code></pre>
 </section>
 <section id="check-signal-around-transcription-start-sites-tss" class="level2">
 <h2 class="anchored" data-anchor-id="check-signal-around-transcription-start-sites-tss">Check signal around transcription start sites (TSS)</h2>
-<p>We expect ATAC-seq reads to pile up at the TSS of active genes. We can generate plots from the raw signal files around the TSS using <code>deeptools</code>. The first step is to compute a matrix of pileups around the TSSs (here, +/- 3 kb) which <code>deeptools</code> can reuse for downstream plotting functions. The matrix files are also used for the TSS enrichment QC plots below.</p>
+<p>We expect ATAC-seq reads to pile up at the TSS of active genes. We can generate plots from the raw signal files around the TSS using <code>deeptools</code> <span class="citation" data-cites="ramirez2016deeptools">(<a href="references.html#ref-ramirez2016deeptools" role="doc-biblioref">Ramírez et al. 2016</a>)</span>. The first step is to compute a matrix of pileups around the TSSs (here, +/- 3 kb) which <code>deeptools</code> can reuse for downstream plotting functions. The matrix files are also used for the TSS enrichment QC plots below.</p>
 <p>Here, it is assumed that you have a <a href="https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz">GTF file</a> with the gene annotations for your species of interest.</p>
 <div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Generate TSS profile plots&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;SAMPLES=/path/to/sample-names.txt&quot;,&quot;BW=/path/to/05_bg2bw&quot;,&quot;OUT=/path/to/06_deeptools&quot;,&quot;EXCLUDE=/path/to/excluderanges.bed&quot;,&quot;GTF=/path/to/annotation.gtf&quot;,&quot;JOBS=6&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;# Compute the pileup matrices of the raw signal around the TSS for genes&quot;,&quot;parallel --jobs $JOBS &quot;computeMatrix reference-point \&quot;,&quot;            --regionsFileName $GTF \&quot;,&quot;            --scoreFileName $BW/{}.bw \&quot;,&quot;            --outFileName $OUT/{}.tss.mat.gz \&quot;,&quot;            --referencePoint TSS \&quot;,&quot;            --beforeRegionStartLength 3000 \&quot;,&quot;            --afterRegionStartLength 3000 \&quot;,&quot;            --blackListFileName $EXCLUDE \&quot;,&quot;            --averageTypeBins 'median' \&quot;,&quot;            --sortUsing 'median' \&quot;,&quot;            --skipZeros \&quot;,&quot;            --missingDataAsZero \&quot;,&quot;            --numberOfProcessors 6&quot; :::: $SAMPLES&quot;,&quot;&quot;,&quot;# Generate profile plots of the signals for each sample&quot;,&quot;parallel --jobs $JOBS &quot;plotProfile --matrixFile $OUT/{}.tss.mat.gz \&quot;,&quot;            --outFileName $OUT/{}.profile.pdf \&quot;,&quot;            --plotTitle 'TSS enrichment' \&quot;,&quot;            --plotFileFormat 'pdf'&quot; :::: $SAMPLES&quot;]">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
@@ -705,7 +724,7 @@ sample3</code></pre>
 <p>For ATAC-seq, we are sometimes interested in the counts of reads only in the promoter regions. This can simplify downstream analysis, especially when RNA-seq is available, by allowing direct comparisons between promoter accessibility and gene expression. To count reads in promoters we’ll need a file of the promoter regions.</p>
 <section id="generating-promoter-regions-from-a-gtf" class="level3">
 <h3 class="anchored" data-anchor-id="generating-promoter-regions-from-a-gtf">Generating promoter regions from a GTF</h3>
-<p>We can use <code>rtracklayer</code> and <code>GenomicRanges::promoters()</code> to compute promoter windows for all genes in a GTF file. Here, each promoter is the region from 2 kb upstream to 2 kb downstream of the gene’s TSS (the window sizes are set with <code>upstream</code> and <code>downstream</code>). <code>promoters()</code> takes the strand of each gene into account. The windows are written as a new GTF file where each feature has the type “promoter_window” and the same <code>gene_id</code> as the original gene so that <code>featureCounts</code> can summarize on it.</p>
+<p>We can use <code>rtracklayer</code> and <code>GenomicRanges::promoters()</code> <span class="citation" data-cites="lawrence2009rtracklayer lawrence2013ranges">(<a href="references.html#ref-lawrence2009rtracklayer" role="doc-biblioref">Lawrence, Gentleman, and Carey 2009</a>; <a href="references.html#ref-lawrence2013ranges" role="doc-biblioref">Lawrence et al. 2013</a>)</span> to compute promoter windows for all genes in a GTF file. Here, each promoter is the region from 2 kb upstream to 2 kb downstream of the gene’s TSS (the window sizes are set with <code>upstream</code> and <code>downstream</code>). <code>promoters()</code> takes the strand of each gene into account. The windows are written as a new GTF file where each feature has the type “promoter_window” and the same <code>gene_id</code> as the original gene so that <code>featureCounts</code> can summarize on it.</p>
 <div class="cell" data-original.code="[&quot;suppressPackageStartupMessages(library(GenomicRanges))&quot;,&quot;suppressPackageStartupMessages(library(rtracklayer))&quot;,&quot;&quot;,&quot;# Read in the annotation and keep only the gene records&quot;,&quot;gtf <- import(&quot;/path/to/annotation.gtf.gz&quot;)&quot;,&quot;genes <- gtf[gtf$type == &quot;gene&quot;]&quot;,&quot;&quot;,&quot;# Promoter windows around the TSS -- strand aware&quot;,&quot;promoter_windows <- promoters(genes, upstream = 2000, downstream = 2000)&quot;,&quot;&quot;,&quot;# Prevent negative coordinates for genes near the start of a chromosome&quot;,&quot;start(promoter_windows) <- pmax(start(promoter_windows), 1L)&quot;,&quot;&quot;,&quot;# featureCounts uses the feature type (-t), gene_id (-g) and Name (--extraAttributes)&quot;,&quot;promoter_windows$type <- &quot;promoter_window&quot;&quot;,&quot;promoter_windows$Name <- promoter_windows$gene_name&quot;,&quot;promoter_windows <- promoter_windows[, c(&quot;type&quot;, &quot;gene_id&quot;, &quot;Name&quot;)]&quot;,&quot;&quot;,&quot;export(promoter_windows, &quot;/path/to/promoters.gtf&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(GenomicRanges))</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(rtracklayer))</span>
@@ -730,7 +749,7 @@ sample3</code></pre>
 </section>
 <section id="count-reads-in-promoters-with-featurecounts" class="level3">
 <h3 class="anchored" data-anchor-id="count-reads-in-promoters-with-featurecounts">Count reads in promoters with <code>featureCounts</code></h3>
-<p>We can now use <code>featureCounts</code> to count reads in the promoter regions created above. The most important parameter here is counting reads at the 5’ position (<code>--read2pos 5</code>) to account for the Tn5 transposase’s position.</p>
+<p>We can now use <code>featureCounts</code> <span class="citation" data-cites="liao2014featurecounts">(<a href="references.html#ref-liao2014featurecounts" role="doc-biblioref">Liao, Smyth, and Shi 2013</a>)</span> to count reads in the promoter regions created above. The most important parameter here is counting reads at the 5’ position (<code>--read2pos 5</code>) to account for the Tn5 transposase’s position.</p>
 <div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Count reads in promoter regions&quot;,&quot;#&quot;,&quot;# ----------------------------------------------------------------------------&quot;,&quot;set -Eeou pipefail&quot;,&quot;&quot;,&quot;SAMPLES=/path/to/sample-names.txt&quot;,&quot;BAM=/path/to/03_filter&quot;,&quot;OUT=/path/to/07_featurecounts&quot;,&quot;PROMOTERS=/path/to/promoters.gtf&quot;,&quot;JOBS=6&quot;,&quot;&quot;,&quot;mkdir -p $OUT&quot;,&quot;&quot;,&quot;parallel --jobs $JOBS &quot;featureCounts \&quot;,&quot;            -a $PROMOTERS \&quot;,&quot;            -o $OUT/{}.featurecounts.txt \&quot;,&quot;            -F 'GTF' \&quot;,&quot;            -t 'promoter_window' \&quot;,&quot;            -g 'gene_id' \&quot;,&quot;            --extraAttributes 'Name' \&quot;,&quot;            -p \&quot;,&quot;            --read2pos 5 \&quot;,&quot;            -O \&quot;,&quot;            --fraction \&quot;,&quot;            --ignoreDup \&quot;,&quot;            -T 8 \&quot;,&quot;            $BAM/{}.filtered.bam&quot; :::: $SAMPLES&quot;]">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
@@ -888,8 +907,8 @@ sample3</code></pre>
 </section>
 <section id="quality-control-plots" class="level2">
 <h2 class="anchored" data-anchor-id="quality-control-plots">Quality control plots</h2>
-<p>All of the outputs above can be summarized with a handful of simple R plots. Each plot below is meant to answer a specific question about the library quality. The thresholds mentioned are the ENCODE standards where noted. The others are rules of thumb used in the Snakemake workflow and can be adjusted for your data.</p>
-<p>First, load the packages and define a few helper functions that are shared by the plots. Sample names are the base names listed in <code>sample-names.txt</code>.</p>
+<p>All of the outputs above can be summarized with a handful of simple R plots. Each plot below is meant to answer a specific question about the library quality. The thresholds mentioned are the ENCODE standards where noted <span class="citation" data-cites="encode_atac encode2012">(<a href="references.html#ref-encode_atac" role="doc-biblioref">ENCODE Project n.d.</a>; <a href="references.html#ref-encode2012" role="doc-biblioref">The ENCODE Project Consortium 2012</a>)</span>. The others are rules of thumb used in the Snakemake workflow and can be adjusted for your data.</p>
+<p>First, load the packages and define a few helper functions that are shared by the plots <span class="citation" data-cites="datatable tinyplot">(<a href="references.html#ref-datatable" role="doc-biblioref">Barrett et al. 2026</a>; <a href="references.html#ref-tinyplot" role="doc-biblioref">McDermott, Arel-Bundock, and Zeileis 2026</a>)</span>. Sample names are the base names listed in <code>sample-names.txt</code>.</p>
 <div class="cell" data-original.code="[&quot;library(data.table)&quot;,&quot;library(tinyplot)&quot;,&quot;&quot;,&quot;align_dir <- &quot;02_align&quot;&quot;,&quot;deeptools_dir <- &quot;06_deeptools&quot;&quot;,&quot;fc_dir <- &quot;07_featurecounts&quot;&quot;,&quot;peak_dir <- &quot;04_callpeak&quot;&quot;,&quot;qc_dir <- &quot;08_qc&quot;&quot;,&quot;samples <- readLines(&quot;sample-names.txt&quot;)&quot;,&quot;&quot;,&quot;# Sample IDs from file paths -- strip the known suffix from the basename&quot;,&quot;name_by_sample <- function(paths, suffix) {&quot;,&quot;  setNames(&quot;,&quot;    paths,&quot;,&quot;    substr(basename(paths), 1, nchar(basename(paths)) - nchar(suffix))&quot;,&quot;  )&quot;,&quot;}&quot;,&quot;&quot;,&quot;# Standard barplot with one bar per sample&quot;,&quot;sample_barplot <- function(formula, data, main, ylab, file, ...) {&quot;,&quot;  plt(&quot;,&quot;    formula,&quot;,&quot;    data = data,&quot;,&quot;    type = &quot;bar&quot;,&quot;,&quot;    xaxr = 45,&quot;,&quot;    main = main,&quot;,&quot;    xlab = &quot;Sample&quot;,&quot;,&quot;    ylab = ylab,&quot;,&quot;    theme = &quot;broadsheet&quot;,&quot;,&quot;    file = file,&quot;,&quot;    width = 8,&quot;,&quot;    height = 6,&quot;,&quot;    ...&quot;,&quot;  )&quot;,&quot;}&quot;,&quot;&quot;,&quot;# Read featureCounts .summary files. Duplicates are ignored by featureCounts&quot;,&quot;# (--ignoreDup) so drop them from the denominator&quot;,&quot;read_fc_summary <- function(files, suffix) {&quot;,&quot;  files <- name_by_sample(files, suffix)&quot;,&quot;  fc <- rbindlist(&quot;,&quot;    lapply(files, function(x) setnames(fread(x), c(&quot;Status&quot;, &quot;Count&quot;))),&quot;,&quot;    idcol = &quot;Sample&quot;&quot;,&quot;  )&quot;,&quot;  fc[&quot;,&quot;    Status != &quot;Unassigned_Duplicate&quot;,&quot;,&quot;    .(Assigned_reads = Count[Status == &quot;Assigned&quot;], Total_reads = sum(Count)),&quot;,&quot;    by = Sample&quot;,&quot;  ]&quot;,&quot;}&quot;]">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tinyplot)</span>
@@ -1155,7 +1174,7 @@ sample3</code></pre>
 <ul>
 <li><em>Peak counts</em>: Very few peaks (tens of thousands or fewer) suggests low complexity or low signal. As a rough guide, &gt; 150,000 peaks is good and &lt; 50,000 is a warning for human samples. Large differences in the number of peaks between replicates usually mean differences in sequencing depth or library quality</li>
 <li><em>Peak widths</em>: should be centered around a few hundred bp. Many extremely wide peaks can indicate overly permissive peak calling</li>
-<li><em>Overlaps</em>: an UpSet plot of the consensus regions shows how many regions are called in all samples versus only one sample. Replicates should share most of their peaks</li>
+<li><em>Overlaps</em>: an UpSet plot of the consensus regions shows how many regions are called in all samples versus only one sample <span class="citation" data-cites="lex2014upset gu2016complexheatmap">(<a href="references.html#ref-lex2014upset" role="doc-biblioref">Lex et al. 2014</a>; <a href="references.html#ref-gu2016complexheatmap" role="doc-biblioref">Gu, Eils, and Schlesner 2016</a>)</span>. Replicates should share most of their peaks</li>
 </ul>
 <div class="cell" data-original.code="[&quot;library(ChIPseeker)&quot;,&quot;library(GenomicRanges)&quot;,&quot;library(ComplexHeatmap)&quot;,&quot;&quot;,&quot;peak_files <- name_by_sample(&quot;,&quot;  file.path(peak_dir, paste0(samples, &quot;.narrowPeak&quot;)),&quot;,&quot;  &quot;.narrowPeak&quot;&quot;,&quot;)&quot;,&quot;peaks <- lapply(peak_files, readPeakFile)&quot;,&quot;&quot;,&quot;# Peak counts and size summaries&quot;,&quot;peak_stats <- rbindlist(&quot;,&quot;  lapply(peaks, function(x) {&quot;,&quot;    w <- width(x)&quot;,&quot;    data.table(&quot;,&quot;      N_peaks = length(x),&quot;,&quot;      Total_bp = sum(w),&quot;,&quot;      Median_width = median(w),&quot;,&quot;      Mean_width = mean(w),&quot;,&quot;      Min_width = min(w),&quot;,&quot;      Max_width = max(w)&quot;,&quot;    )&quot;,&quot;  }),&quot;,&quot;  idcol = &quot;Sample&quot;&quot;,&quot;)&quot;,&quot;fwrite(peak_stats, file.path(qc_dir, &quot;peak-counts.tsv&quot;), sep = &quot;\t&quot;)&quot;,&quot;&quot;,&quot;sample_barplot(&quot;,&quot;  N_peaks ~ Sample,&quot;,&quot;  data = peak_stats,&quot;,&quot;  main = &quot;Number of Peaks&quot;,&quot;,&quot;  ylab = &quot;Peaks&quot;,&quot;,&quot;  file = file.path(qc_dir, &quot;peak-counts.pdf&quot;)&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Peak widths&quot;,&quot;peak_widths <- rbindlist(&quot;,&quot;  lapply(peaks, function(x) data.table(Width = width(x))),&quot;,&quot;  idcol = &quot;Sample&quot;&quot;,&quot;)&quot;,&quot;peak_widths[, Sample := factor(Sample)]&quot;,&quot;&quot;,&quot;plt(&quot;,&quot;  Sample ~ log10(Width),&quot;,&quot;  data = peak_widths,&quot;,&quot;  type = &quot;ridge&quot;,&quot;,&quot;  main = &quot;Peak Width Distributions&quot;,&quot;,&quot;  xaxb = 2:4,&quot;,&quot;  xaxl = function(x) format(10^x, big.mark = &quot;,&quot;, scientific = FALSE),&quot;,&quot;  xlab = &quot;Peak width (bp)&quot;,&quot;,&quot;  ylab = &quot;Sample&quot;,&quot;,&quot;  theme = &quot;broadsheet&quot;,&quot;,&quot;  file = file.path(qc_dir, &quot;peak-widths.pdf&quot;),&quot;,&quot;  width = 8,&quot;,&quot;  height = 6&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Overlaps: merge all peaks into consensus regions and check which samples&quot;,&quot;# have a peak overlapping each region&quot;,&quot;consensus <- reduce(unlist(GRangesList(lapply(unname(peaks), granges))))&quot;,&quot;peak_sets <- lapply(peaks, function(x) which(overlapsAny(consensus, x)))&quot;,&quot;comb_mat <- make_comb_mat(peak_sets)&quot;,&quot;&quot;,&quot;# Only show the 20 largest combinations&quot;,&quot;top <- head(order(comb_size(comb_mat), decreasing = TRUE), 20)&quot;,&quot;comb_mat <- comb_mat[top]&quot;,&quot;&quot;,&quot;pdf(file.path(qc_dir, &quot;peak-overlaps-upset.pdf&quot;), width = 9, height = 6)&quot;,&quot;draw(&quot;,&quot;  UpSet(&quot;,&quot;    comb_mat,&quot;,&quot;    comb_order = order(comb_size(comb_mat), decreasing = TRUE),&quot;,&quot;    top_annotation = upset_top_annotation(comb_mat, add_numbers = TRUE),&quot;,&quot;    right_annotation = upset_right_annotation(comb_mat, add_numbers = TRUE)&quot;,&quot;  )&quot;,&quot;)&quot;,&quot;invisible(dev.off())&quot;]">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ChIPseeker)</span>
@@ -1240,7 +1259,7 @@ sample3</code></pre>
 <section id="peak-annotation" class="level3">
 <h3 class="anchored" data-anchor-id="peak-annotation">Peak annotation</h3>
 <p><strong>What it QCs:</strong> where the peaks fall relative to genes. ATAC-seq peaks are expected to be a mix of promoter, intronic, and distal intergenic regions. Peaks that are almost all in a single class, or a very different distribution in one sample compared to its replicates, can point to technical problems.</p>
-<p>First, build a <code>TxDb</code> object from the GTF file once and save it so it can be reused. Then annotate each sample’s peaks with <a href="https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html">ChIPseeker</a>, defining the TSS region as +/- 3 kb to match the TSS profiles above.</p>
+<p>First, build a <code>TxDb</code> object from the GTF file once and save it so it can be reused. Then annotate each sample’s peaks with <a href="https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html">ChIPseeker</a> <span class="citation" data-cites="yu2015chipseeker">(<a href="references.html#ref-yu2015chipseeker" role="doc-biblioref">Yu, Wang, and He 2015</a>)</span>, defining the TSS region as +/- 3 kb to match the TSS profiles above.</p>
 <div class="cell" data-original.code="[&quot;library(txdbmaker)&quot;,&quot;library(AnnotationDbi)&quot;,&quot;&quot;,&quot;# Build the TxDb once and cache it&quot;,&quot;txdb <- makeTxDbFromGFF(&quot;/path/to/annotation.gtf&quot;, format = &quot;gtf&quot;)&quot;,&quot;saveDb(txdb, file.path(qc_dir, &quot;annotation.txdb.sqlite&quot;))&quot;]">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(txdbmaker)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(AnnotationDbi)</span>
@@ -1477,16 +1496,16 @@ sample3</code></pre>
 <h2 class="anchored" data-anchor-id="differential-abundance">Differential abundance</h2>
 <p>Differential accessibility can be tested using the read counts over the promoter windows (from the <code>featureCounts</code> step above) or over the consensus peaks. In both cases the counts are modeled with the same negative binomial framework used for RNA-seq.</p>
 <ul>
-<li>The <a href="https://bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf">edgeR User’s Guide</a> describes how to import counts, normalize (TMM), build the design matrix, and test for differences</li>
-<li>The <a href="https://bioconductor.org/books/release/csawBook/">csaw book</a> describes differential abundance analysis for ChIP-seq/ATAC-seq data using sliding windows <em>or</em> counts over pre-defined regions such as the consensus peaks defined above</li>
-<li>This <a href="https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/s13072-020-00342-y">paper</a> contains some code for performing and assessing ATAC-seq DA analysis using both methods</li>
+<li>The <a href="https://bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf">edgeR User’s Guide</a> <span class="citation" data-cites="robinson2010edger chen2025edger4">(<a href="references.html#ref-robinson2010edger" role="doc-biblioref">Mark D. Robinson, McCarthy, and Smyth 2009</a>; <a href="references.html#ref-chen2025edger4" role="doc-biblioref">Y. Chen et al. 2025</a>)</span> describes how to import counts, normalize (TMM), build the design matrix, and test for differences</li>
+<li>The <a href="https://bioconductor.org/books/release/csawBook/">csaw book</a> <span class="citation" data-cites="lun2016csaw lun_csawbook">(<a href="references.html#ref-lun2016csaw" role="doc-biblioref">A. T. L. Lun and Smyth 2015</a>; <a href="references.html#ref-lun_csawbook" role="doc-biblioref">A. Lun n.d.</a>)</span> describes differential abundance analysis for ChIP-seq/ATAC-seq data using sliding windows <em>or</em> counts over pre-defined regions such as the consensus peaks defined above</li>
+<li>This <a href="https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/s13072-020-00342-y">paper</a> <span class="citation" data-cites="reske2020atac">(<a href="references.html#ref-reske2020atac" role="doc-biblioref">Reske, Wilson, and Chandler 2020</a>)</span> contains some code for performing and assessing ATAC-seq DA analysis using both methods</li>
 </ul>
-<p>To count reads over the consensus peaks, I use <code>featureCounts</code> from the <a href="https://bioconductor.org/packages/devel/bioc/vignettes/Rsubread/inst/doc/SubreadUsersGuide.pdf">Rsubread</a> package. An SAF formatted file can be generated easily from the “consensus.bed” file. To get the read counts to align with the Genrich called peaks, count alignments over the 5’ end of reads (<code>--read2pos 5</code> on the command line, or <code>read2pos = 5</code> in <code>Rsubread::featureCounts()</code>).</p>
+<p>To count reads over the consensus peaks, I use <code>featureCounts</code> from the <a href="https://bioconductor.org/packages/devel/bioc/vignettes/Rsubread/inst/doc/SubreadUsersGuide.pdf">Rsubread</a> package <span class="citation" data-cites="liao2019rsubread">(<a href="references.html#ref-liao2019rsubread" role="doc-biblioref">Liao, Smyth, and Shi 2019</a>)</span>. An SAF formatted file can be generated easily from the “consensus.bed” file. To get the read counts to align with the Genrich called peaks, count alignments over the 5’ end of reads (<code>--read2pos 5</code> on the command line, or <code>read2pos = 5</code> in <code>Rsubread::featureCounts()</code>).</p>
 </section>
 <section id="create-normalized-tss-and-region-plots-with-deeptools" class="level2">
 <h2 class="anchored" data-anchor-id="create-normalized-tss-and-region-plots-with-deeptools">Create normalized TSS and region plots with <code>deeptools</code></h2>
 <p><a href="https://deeptools.readthedocs.io/en/latest/">deeptools</a> can be used to compute normalized coverage files in bigwig format for visualization in IGV. Normalization in <code>deeptools</code> can be really context dependent and what normalization strategy to use can often be unclear.</p>
-<p>If you’ve performed differential abundance analysis and have global scaling normalization factors, they can be used at this step to generate <a href="https://www.biostars.org/p/413626/#414440">TMM normalized</a> bigwigs. Below, scale each bigwig file using TMM scaling factors computed by <code>edgeR::normLibSizes()</code></p>
+<p>If you’ve performed differential abundance analysis and have global scaling normalization factors, they can be used at this step to generate <a href="https://www.biostars.org/p/413626/#414440">TMM normalized</a> bigwigs. Below, scale each bigwig file using TMM scaling factors computed by <code>edgeR::normLibSizes()</code> <span class="citation" data-cites="robinson2010tmm">(<a href="references.html#ref-robinson2010tmm" role="doc-biblioref">Mark D. Robinson and Oshlack 2010</a>)</span></p>
 <p>First, compute the reciprocal of the TMM scaling factors in R:</p>
 <div class="cell" data-original.code="[&quot;library(data.table)&quot;,&quot;library(edgeR)&quot;,&quot;&quot;,&quot;# This assumes you have used featureCounts and imported into edgeR DGEList object 'y'&quot;,&quot;y <- normLibSizes(y)&quot;,&quot;&quot;,&quot;# Compute the scale factors for each library&quot;,&quot;sf <- y$samples$norm.factors * y$samples$lib.size / 1e6&quot;,&quot;&quot;,&quot;# Take the inverse of the scale factors for use in deeptools&quot;,&quot;inv_sf <- 1 / sf&quot;,&quot;&quot;,&quot;# Write out to a csv file -- assuming the colnames match the file basenames&quot;,&quot;fwrite(&quot;,&quot;  data.frame(sample_name = colnames(y), scale_factor = inv_sf),&quot;,&quot;  &quot;scale-factors.csv&quot;,&quot;,&quot;  col.names = FALSE&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
@@ -1591,7 +1610,7 @@ sample3</code></pre>
 </div>
 <section id="getting-tss-coding-region-ranges" class="level3">
 <h3 class="anchored" data-anchor-id="getting-tss-coding-region-ranges">Getting TSS coding region ranges</h3>
-<p>For ATAC-seq, I plot the enrichment over the TSS region for each sample as well as the coverage centered over the consensus peaks. To generate a BED file for protein coding gene regions (“coding.bed” above) in R:</p>
+<p>For ATAC-seq, I plot the enrichment over the TSS region <span class="citation" data-cites="mudge2025gencode">(<a href="references.html#ref-mudge2025gencode" role="doc-biblioref">Mudge et al. 2024</a>)</span> for each sample as well as the coverage centered over the consensus peaks. To generate a BED file for protein coding gene regions (“coding.bed” above) in R:</p>
 <div class="cell" data-original.code="[&quot;library(here)&quot;,&quot;&quot;,&quot;# Get mouse annotation GTF, for example&quot;,&quot;url <- &quot;https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M37/gencode.vM37.annotation.gtf.gz&quot;&quot;,&quot;gtf <- rtracklayer::import(url)&quot;,&quot;&quot;,&quot;# Extract the protein coding gene ranges only&quot;,&quot;coding <- gtf[gtf$gene_type == &quot;protein_coding&quot; &amp; gtf$type == &quot;gene&quot;, ]&quot;,&quot;&quot;,&quot;# rtracklayer complains if score is NA or non-numeric&quot;,&quot;coding$score <- 1L&quot;,&quot;&quot;,&quot;# Export to a BED file for use in deeptools&quot;,&quot;rtracklayer::export.bed(coding, here(&quot;doc&quot;, &quot;gencode.vM37.coding.bed&quot;))&quot;]">
 <div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1612,7 +1631,7 @@ sample3</code></pre>
 </section>
 <section id="motif-analysis-with-meme" class="level2">
 <h2 class="anchored" data-anchor-id="motif-analysis-with-meme">Motif analysis with <code>MEME</code></h2>
-<p>The <a href="https://meme-suite.org/meme/">MEME suite</a> can be used to perform motif analysis on peaks that have been determined to have differential abundance. You can use R to generate fasta files for these regions based on GRanges extracted from DA analysis. These fasta files can then be used as input to <code>XSTREME</code>, which performs de novo motif discovery, enrichment analysis, and comparisons with known motif databases.</p>
+<p>The <a href="https://meme-suite.org/meme/">MEME suite</a> can be used <span class="citation" data-cites="bailey2015meme">(<a href="references.html#ref-bailey2015meme" role="doc-biblioref">Bailey et al. 2015</a>)</span> to perform motif analysis on peaks that have been determined to have differential abundance. You can use R to generate fasta files for these regions based on GRanges extracted from DA analysis. These fasta files can then be used as input to <code>XSTREME</code> <span class="citation" data-cites="grant2021xstreme">(<a href="references.html#ref-grant2021xstreme" role="doc-biblioref">Grant and Bailey 2021</a>)</span>, which performs de novo motif discovery, enrichment analysis, and comparisons with known motif databases.</p>
 <p>For example, you can extract fasta regions like so (this uses hg38 as an example):</p>
 <div class="cell" data-original.code="[&quot;suppressPackageStartupMessages(library(data.table))&quot;,&quot;suppressPackageStartupMessages(library(Biostrings))&quot;,&quot;suppressPackageStartupMessages(library(BSgenome.Hsapiens.UCSC.hg38))&quot;,&quot;suppressPackageStartupMessages(library(GenomicRanges))&quot;,&quot;&quot;,&quot;&quot;,&quot;# Assuming you have a file from DA analysis that contains genomic coordinates&quot;,&quot;# of peaks and annotations - for example from ChIPseeker::annotatePeak()&quot;,&quot;peaks <- fread(&quot;annotated-peaks.tsv&quot;)&quot;,&quot;peaks <- makeGRangesFromDataFrame(peaks, keep.extra.columns = TRUE)&quot;,&quot;&quot;,&quot;# Extract promoter peaks -- this can be any filtering you're interested in&quot;,&quot;promoter_peaks <- peaks[peaks$annotation %like% &quot;Promoter&quot;]&quot;,&quot;&quot;,&quot;# Extract and write out the hg38 sequences as fasta records&quot;,&quot;pmtr_seqs <- getSeq(BSgenome.Hsapiens.UCSC.hg38, promoter_peaks)&quot;,&quot;writeXStringSet(pmtr_seqs, filepath = &quot;promoter-peaks.fasta&quot;, format = &quot;fasta&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(data.table))</span>
@@ -1633,7 +1652,7 @@ sample3</code></pre>
 <span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>pmtr_seqs <span class="ot">&lt;-</span> <span class="fu">getSeq</span>(BSgenome.Hsapiens.UCSC.hg38, promoter_peaks)</span>
 <span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a><span class="fu">writeXStringSet</span>(pmtr_seqs, <span class="at">filepath =</span> <span class="st">"promoter-peaks.fasta"</span>, <span class="at">format =</span> <span class="st">"fasta"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>These fasta records can then be used in <code>XSTREME</code> analysis from the MEME suite. The meme formatted databases of known motifs can be downloaded from MEME’s <a href="https://meme-suite.org/meme/db/motifs">website</a></p>
+<p>These fasta records can then be used in <code>XSTREME</code> analysis from the MEME suite. The meme formatted databases of known motifs can be downloaded from MEME’s <a href="https://meme-suite.org/meme/db/motifs">website</a> <span class="citation" data-cites="kulakovskiy2018hocomoco">(<a href="references.html#ref-kulakovskiy2018hocomoco" role="doc-biblioref">Kulakovskiy et al. 2017</a>)</span></p>
 <div class="cell" data-original.code="[&quot;#!/usr/bin/env bash&quot;,&quot;#&quot;,&quot;# Run XSTREME motif analysis on promoter peak sequences&quot;,&quot;#&quot;,&quot;# -------------------------------------------------------------------------------------------------&quot;,&quot;FA=/path/to/promoter-peaks.fasta&quot;,&quot;DB=/path/to/HUMAN/HOCOMOCOv11_core_HUMAN_mono_meme_format.meme&quot;,&quot;OUT=/path/to/xstreme&quot;,&quot;&quot;,&quot;xstreme --oc $OUT --p $FA --seed 123 --m $DB --no-pgc --dna&quot;]">
 <div class="sourceCode cell-code" id="cb35"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
@@ -1648,6 +1667,107 @@ sample3</code></pre>
 </div>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-amemiya2019blacklist" class="csl-entry" role="doc-biblioentry">
+Amemiya, Haley M., Anshul Kundaje, and Alan P. Boyle. 2019. <span>“<span class="nocase">The ENCODE Blacklist: Identification of Problematic Regions of the Genome</span>.”</span> <em>Scientific Reports</em> 9 (1): 9354. <a href="https://doi.org/10.1038/s41598-019-45839-z">https://doi.org/10.1038/s41598-019-45839-z</a>.
+</div>
+<div id="ref-bailey2015meme" class="csl-entry" role="doc-biblioentry">
+Bailey, Timothy L., James Johnson, Charles E. Grant, and William S. Noble. 2015. <span>“<span>The MEME Suite</span>.”</span> <em>Nucleic Acids Research</em> 43 (W1): W39–49. <a href="https://doi.org/10.1093/nar/gkv416">https://doi.org/10.1093/nar/gkv416</a>.
+</div>
+<div id="ref-datatable" class="csl-entry" role="doc-biblioentry">
+Barrett, Tyson, Matt Dowle, Arun Srinivasan, Jan Gorecki, Michael Chirico, Toby Hocking, Benjamin Schwendinger, and Ivan Krylov. 2026. <em><span class="nocase">data.table: Extension of ‘data.frame‘</span></em>. <a href="https://doi.org/10.32614/CRAN.package.data.table">https://doi.org/10.32614/CRAN.package.data.table</a>.
+</div>
+<div id="ref-buenrostro2013atac" class="csl-entry" role="doc-biblioentry">
+Buenrostro, Jason D, Paul G Giresi, Lisa C Zaba, Howard Y Chang, and William J Greenleaf. 2013. <span>“<span class="nocase">Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position</span>.”</span> <em>Nature Methods</em> 10 (12): 1213–18. <a href="https://doi.org/10.1038/nmeth.2688">https://doi.org/10.1038/nmeth.2688</a>.
+</div>
+<div id="ref-chen2018fastp" class="csl-entry" role="doc-biblioentry">
+Chen, Shifu, Yanqing Zhou, Yaru Chen, and Jia Gu. 2018. <span>“<span class="nocase">fastp: an ultra-fast all-in-one FASTQ preprocessor</span>.”</span> <em>Bioinformatics</em> 34 (17): i884–90. <a href="https://doi.org/10.1093/bioinformatics/bty560">https://doi.org/10.1093/bioinformatics/bty560</a>.
+</div>
+<div id="ref-chen2025edger4" class="csl-entry" role="doc-biblioentry">
+Chen, Yunshun, Lizhong Chen, Aaron T L Lun, Pedro L Baldoni, and Gordon K Smyth. 2025. <span>“<span class="nocase">edgeR v4: powerful differential analysis of sequencing data with expanded functionality and improved support for small counts and larger datasets</span>.”</span> <em>Nucleic Acids Research</em> 53 (2): gkaf018. <a href="https://doi.org/10.1093/nar/gkaf018">https://doi.org/10.1093/nar/gkaf018</a>.
+</div>
+<div id="ref-danecek2021samtools" class="csl-entry" role="doc-biblioentry">
+Danecek, Petr, James K Bonfield, Jennifer Liddle, John Marshall, Valeriu Ohan, Martin O Pollard, Andrew Whitwham, et al. 2021. <span>“<span class="nocase">Twelve years of SAMtools and BCFtools</span>.”</span> <em>GigaScience</em> 10 (2): giab008. <a href="https://doi.org/10.1093/gigascience/giab008">https://doi.org/10.1093/gigascience/giab008</a>.
+</div>
+<div id="ref-encode_atac" class="csl-entry" role="doc-biblioentry">
+ENCODE Project. n.d. <span>“<span class="nocase">ATAC-seq Data Standards and Processing Pipeline</span>.”</span> Accessed December 23, 2026. <a href="https://www.encodeproject.org/atac-seq/">https://www.encodeproject.org/atac-seq/</a>.
+</div>
+<div id="ref-genrich" class="csl-entry" role="doc-biblioentry">
+Gaspar, John M. n.d. <span>“<span class="nocase">Genrich: Detecting sites of genomic enrichment</span>.”</span> Accessed December 23, 2026. <a href="https://github.com/jsh58/Genrich">https://github.com/jsh58/Genrich</a>.
+</div>
+<div id="ref-grant2021xstreme" class="csl-entry" role="doc-biblioentry">
+Grant, Charles E., and Timothy L. Bailey. 2021. <span>“<span class="nocase">XSTREME: Comprehensive motif analysis of biological sequence datasets</span>.”</span> openRxiv. <a href="https://doi.org/10.1101/2021.09.02.458722">https://doi.org/10.1101/2021.09.02.458722</a>.
+</div>
+<div id="ref-gu2016complexheatmap" class="csl-entry" role="doc-biblioentry">
+Gu, Zuguang, Roland Eils, and Matthias Schlesner. 2016. <span>“<span class="nocase">Complex heatmaps reveal patterns and correlations in multidimensional genomic data</span>.”</span> <em>Bioinformatics</em> 32 (18): 2847–49. <a href="https://doi.org/10.1093/bioinformatics/btw313">https://doi.org/10.1093/bioinformatics/btw313</a>.
+</div>
+<div id="ref-kent2010bigwig" class="csl-entry" role="doc-biblioentry">
+Kent, W. J., A. S. Zweig, G. Barber, A. S. Hinrichs, and D. Karolchik. 2010. <span>“<span class="nocase">BigWig and BigBed: enabling browsing of large distributed datasets</span>.”</span> <em>Bioinformatics</em> 26 (17): 2204–7. <a href="https://doi.org/10.1093/bioinformatics/btq351">https://doi.org/10.1093/bioinformatics/btq351</a>.
+</div>
+<div id="ref-kulakovskiy2018hocomoco" class="csl-entry" role="doc-biblioentry">
+Kulakovskiy, Ivan V, Ilya E Vorontsov, Ivan S Yevshin, Ruslan N Sharipov, Alla D Fedorova, Eugene I Rumynskiy, Yulia A Medvedeva, et al. 2017. <span>“<span class="nocase">HOCOMOCO: towards a complete collection of transcription factor binding models for human and mouse via large-scale ChIP-Seq analysis</span>.”</span> <em>Nucleic Acids Research</em> 46 (D1): D252–59. <a href="https://doi.org/10.1093/nar/gkx1106">https://doi.org/10.1093/nar/gkx1106</a>.
+</div>
+<div id="ref-langmead2012bowtie2" class="csl-entry" role="doc-biblioentry">
+Langmead, Ben, and Steven L Salzberg. 2012. <span>“<span class="nocase">Fast gapped-read alignment with Bowtie 2</span>.”</span> <em>Nature Methods</em> 9 (4): 357–59. <a href="https://doi.org/10.1038/nmeth.1923">https://doi.org/10.1038/nmeth.1923</a>.
+</div>
+<div id="ref-lawrence2009rtracklayer" class="csl-entry" role="doc-biblioentry">
+Lawrence, Michael, Robert Gentleman, and Vincent Carey. 2009. <span>“<span class="nocase">rtracklayer: an R package for interfacing with genome browsers</span>.”</span> <em>Bioinformatics</em> 25 (14): 1841–42. <a href="https://doi.org/10.1093/bioinformatics/btp328">https://doi.org/10.1093/bioinformatics/btp328</a>.
+</div>
+<div id="ref-lawrence2013ranges" class="csl-entry" role="doc-biblioentry">
+Lawrence, Michael, Wolfgang Huber, Hervé Pagès, Patrick Aboyoun, Marc Carlson, Robert Gentleman, Martin T. Morgan, and Vincent J. Carey. 2013. <span>“<span class="nocase">Software for Computing and Annotating Genomic Ranges</span>.”</span> <em>PLoS Computational Biology</em> 9 (8): e1003118. <a href="https://doi.org/10.1371/journal.pcbi.1003118">https://doi.org/10.1371/journal.pcbi.1003118</a>.
+</div>
+<div id="ref-lex2014upset" class="csl-entry" role="doc-biblioentry">
+Lex, Alexander, Nils Gehlenborg, Hendrik Strobelt, Romain Vuillemot, and Hanspeter Pfister. 2014. <span>“<span class="nocase">UpSet: Visualization of Intersecting Sets</span>.”</span> <em>IEEE Transactions on Visualization and Computer Graphics</em> 20 (12): 1983–92. <a href="https://doi.org/10.1109/TVCG.2014.2346248">https://doi.org/10.1109/TVCG.2014.2346248</a>.
+</div>
+<div id="ref-liao2014featurecounts" class="csl-entry" role="doc-biblioentry">
+Liao, Yang, Gordon K. Smyth, and Wei Shi. 2013. <span>“<span class="nocase">featureCounts: an efficient general purpose program for assigning sequence reads to genomic features</span>.”</span> <em>Bioinformatics</em> 30 (7): 923–30. <a href="https://doi.org/10.1093/bioinformatics/btt656">https://doi.org/10.1093/bioinformatics/btt656</a>.
+</div>
+<div id="ref-liao2019rsubread" class="csl-entry" role="doc-biblioentry">
+Liao, Yang, Gordon K Smyth, and Wei Shi. 2019. <span>“<span class="nocase">The R package Rsubread is easier, faster, cheaper and better for alignment and quantification of RNA sequencing reads</span>.”</span> <em>Nucleic Acids Research</em> 47 (8): e47–47. <a href="https://doi.org/10.1093/nar/gkz114">https://doi.org/10.1093/nar/gkz114</a>.
+</div>
+<div id="ref-lun_csawbook" class="csl-entry" role="doc-biblioentry">
+Lun, Aaron. n.d. <span>“<span class="nocase">The csaw Book</span>.”</span> Accessed December 23, 2026. <a href="https://bioconductor.org/books/release/csawBook/">https://bioconductor.org/books/release/csawBook/</a>.
+</div>
+<div id="ref-lun2016csaw" class="csl-entry" role="doc-biblioentry">
+Lun, Aaron T. L., and Gordon K. Smyth. 2015. <span>“<span class="nocase">csaw: a Bioconductor package for differential binding analysis of ChIP-seq data using sliding windows</span>.”</span> <em>Nucleic Acids Research</em> 44 (5): e45–45. <a href="https://doi.org/10.1093/nar/gkv1191">https://doi.org/10.1093/nar/gkv1191</a>.
+</div>
+<div id="ref-tinyplot" class="csl-entry" role="doc-biblioentry">
+McDermott, Grant, Vincent Arel-Bundock, and Achim Zeileis. 2026. <em><span class="nocase">tinyplot: Lightweight Extension of the Base R Graphics System</span></em>. <a href="https://doi.org/10.32614/CRAN.package.tinyplot">https://doi.org/10.32614/CRAN.package.tinyplot</a>.
+</div>
+<div id="ref-molder2021snakemake" class="csl-entry" role="doc-biblioentry">
+Mölder, Felix, Kim Philipp Jablonski, Brice Letcher, Michael B. Hall, Christopher H. Tomkins-Tinch, Vanessa Sochat, Jan Forster, et al. 2021. <span>“<span class="nocase">Sustainable data analysis with Snakemake</span>.”</span> <em>F1000Research</em> 10: 33. <a href="https://doi.org/10.12688/f1000research.29032.2">https://doi.org/10.12688/f1000research.29032.2</a>.
+</div>
+<div id="ref-annotationhub" class="csl-entry" role="doc-biblioentry">
+Morgan, Martin, and Lori Shepherd. 2017. <em><span class="nocase">AnnotationHub: Client to access AnnotationHub resources</span></em>. Bioconductor. <a href="https://doi.org/10.18129/B9.bioc.AnnotationHub">https://doi.org/10.18129/B9.bioc.AnnotationHub</a>.
+</div>
+<div id="ref-mudge2025gencode" class="csl-entry" role="doc-biblioentry">
+Mudge, Jonathan M, Sílvia Carbonell-Sala, Mark Diekhans, Jose Gonzalez Martinez, Toby Hunt, Irwin Jungreis, Jane E Loveland, et al. 2024. <span>“<span class="nocase">GENCODE 2025: reference gene annotation for human and mouse</span>.”</span> <em>Nucleic Acids Research</em> 53 (D1): D966–75. <a href="https://doi.org/10.1093/nar/gkae1078">https://doi.org/10.1093/nar/gkae1078</a>.
+</div>
+<div id="ref-ogata2023excluderanges" class="csl-entry" role="doc-biblioentry">
+Ogata, Jonathan D, Wancen Mu, Eric S Davis, Bingjie Xue, J Chuck Harrell, Nathan C Sheffield, Douglas H Phanstiel, Michael I Love, and Mikhail G Dozmorov. 2023. <span>“<span class="nocase">excluderanges: exclusion sets for T2T-CHM13, GRCm39, and other genome assemblies</span>.”</span> <em>Bioinformatics</em> 39 (4): btad198. <a href="https://doi.org/10.1093/bioinformatics/btad198">https://doi.org/10.1093/bioinformatics/btad198</a>.
+</div>
+<div id="ref-ramirez2016deeptools" class="csl-entry" role="doc-biblioentry">
+Ramírez, Fidel, Devon P Ryan, Björn Grüning, Vivek Bhardwaj, Fabian Kilpert, Andreas S Richter, Steffen Heyne, Friederike Dündar, and Thomas Manke. 2016. <span>“<span class="nocase">deepTools2: a next generation web server for deep-sequencing data analysis</span>.”</span> <em>Nucleic Acids Research</em> 44 (W1): W160–65. <a href="https://doi.org/10.1093/nar/gkw257">https://doi.org/10.1093/nar/gkw257</a>.
+</div>
+<div id="ref-reske2020atac" class="csl-entry" role="doc-biblioentry">
+Reske, Jake J., Mike R. Wilson, and Ronald L. Chandler. 2020. <span>“<span class="nocase">ATAC-seq normalization method can significantly affect differential accessibility analysis and interpretation</span>.”</span> <em>Epigenetics &amp; Chromatin</em> 13 (1): 22. <a href="https://doi.org/10.1186/s13072-020-00342-y">https://doi.org/10.1186/s13072-020-00342-y</a>.
+</div>
+<div id="ref-robinson2011igv" class="csl-entry" role="doc-biblioentry">
+Robinson, James T, Helga Thorvaldsdóttir, Wendy Winckler, Mitchell Guttman, Eric S Lander, Gad Getz, and Jill P Mesirov. 2011. <span>“<span class="nocase">Integrative genomics viewer</span>.”</span> <em>Nature Biotechnology</em> 29 (1): 24–26. <a href="https://doi.org/10.1038/nbt.1754">https://doi.org/10.1038/nbt.1754</a>.
+</div>
+<div id="ref-robinson2010edger" class="csl-entry" role="doc-biblioentry">
+Robinson, Mark D., Davis J. McCarthy, and Gordon K. Smyth. 2009. <span>“<span class="nocase">edgeR : a Bioconductor package for differential expression analysis of digital gene expression data</span>.”</span> <em>Bioinformatics</em> 26 (1): 139–40. <a href="https://doi.org/10.1093/bioinformatics/btp616">https://doi.org/10.1093/bioinformatics/btp616</a>.
+</div>
+<div id="ref-robinson2010tmm" class="csl-entry" role="doc-biblioentry">
+Robinson, Mark D, and Alicia Oshlack. 2010. <span>“<span class="nocase">A scaling normalization method for differential expression analysis of RNA-seq data</span>.”</span> <em>Genome Biology</em> 11 (3): R25. <a href="https://doi.org/10.1186/gb-2010-11-3-r25">https://doi.org/10.1186/gb-2010-11-3-r25</a>.
+</div>
+<div id="ref-encode2012" class="csl-entry" role="doc-biblioentry">
+The ENCODE Project Consortium. 2012. <span>“<span class="nocase">An integrated encyclopedia of DNA elements in the human genome</span>.”</span> <em>Nature</em> 489 (7414): 57–74. <a href="https://doi.org/10.1038/nature11247">https://doi.org/10.1038/nature11247</a>.
+</div>
+<div id="ref-yu2015chipseeker" class="csl-entry" role="doc-biblioentry">
+Yu, Guangchuang, Li-Gen Wang, and Qing-Yu He. 2015. <span>“<span class="nocase">ChIPseeker: an R/Bioconductor package for ChIP peak annotation, comparison and visualization</span>.”</span> <em>Bioinformatics</em> 31 (14): 2382–83. <a href="https://doi.org/10.1093/bioinformatics/btv145">https://doi.org/10.1093/bioinformatics/btv145</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

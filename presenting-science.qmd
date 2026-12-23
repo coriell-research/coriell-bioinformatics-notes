@@ -10,7 +10,7 @@ and your delivery of that information, are all aspects that you need to
 consider if you want to create informative and interesting presentations. Like 
 everything else in life, this takes time and practice. Below are a few tips 
 that I have learned. For a good book on this topic check out 
-[Designing Science Presentations](https://shop.elsevier.com/books/designing-science-presentations/carter/978-0-12-815377-2) by Matt Carter. 
+[Designing Science Presentations](https://shop.elsevier.com/books/designing-science-presentations/carter/978-0-12-815377-2) by Matt Carter [@carter2021presentations]. 
 
 ## General tips
 

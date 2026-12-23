@@ -5,20 +5,14 @@ generalizable but also to make your life easier. One overlooked aspect of
 learning data science is creating consistent and clear organization of your
 projects and learning how to keep your data safe and easily searchable. 
 
-## Quick note (TODO)
-
-**Citations incoming**. Please note that much of this document does not contain 
-original material. References are listed at the end of the chapter (I still 
-need to get my .bib files in order to give proper attribution). 
-
 ## Why care about data management?
 
 Computing is now an essential part of research. This is outlined beautifully
-in the paper, ["All biology is computational biology"](https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.2002050) by Florian Markowetz. Data is getting bigger and bigger and we need to be equipped
+in the paper, ["All biology is computational biology"](https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.2002050) by Florian Markowetz [@markowetz2017biology]. Data is getting bigger and bigger and we need to be equipped
 with the tools for storing, manipulating, and communicating insights derived 
 from it. However, most researchers are never taught good computational practices. 
 Computational best practices are imperative. Implementing best (or good enough)
-practices can improve reproducibility, ensure correctness, and increase 
+practices [@wilson2017practices] can improve reproducibility, ensure correctness, and increase 
 efficiency.
 
 # File Management
@@ -42,8 +36,8 @@ files for storing data. Prefer TXT, CSV, TSV, JSON, YAML, and HDF5.
 
 If you have very large text files then you can use compression utilities to 
 save space. Most bioinformatics software is designed to work well with gzip
-compressed data. `gzip` is a relatively old compression format. You could also
-consider using `xz` as a means to compress your data - just know that `xz` 
+compressed data. `gzip` [@gzip] is a relatively old compression format. You could also
+consider using `xz` [@xz] as a means to compress your data - just know that `xz` 
 compression is less supported across tools.
 
 ## File naming
@@ -174,7 +168,7 @@ Metadata is then used to link the participant ID with participant information (t
 
 ## Create analysis friendly data - tidy data
 
-The term [tidy data](https://vita.had.co.nz/papers/tidy-data.html) was defined
+The term [tidy data](https://vita.had.co.nz/papers/tidy-data.html) [@wickham2014tidy] was defined
 by Hadley Wickham to describe data which is amenable to downstream analysis. 
 Most people are familiar with performing a quick and dirty data analysis in a 
 program like Excel. You may have also used some of Excel's fancy features for
@@ -207,7 +201,7 @@ head(iris)
 **Pro-tip**
 
 `data.frame` like objects can be stored and retrieved efficiently using the 
-Apache Arrow format instead of CSV files. The .parquet format is a cross-platform data.frame 
+Apache Arrow format [@arrow] instead of CSV files. The .parquet format is a cross-platform data.frame 
 oriented format that can make it easier and quicker to move data between programming languages.  
 
 ```{.r}
@@ -217,8 +211,8 @@ arrow::write_parquet(df, "path/to/different_file.parquet")
 
 see [R arrow](https://arrow.apache.org/docs/r/index.html) for more details. 
 There's also the [nanoparquet](https://nanoparquet.r-lib.org/)
-package which provides a light weight reader/writer for parquet files. The 
-[fst](https://www.fstpackage.org/) R package is another interesting option for serializing 
+package [@nanoparquet] which provides a light weight reader/writer for parquet files. The 
+[fst](https://www.fstpackage.org/) R package [@fst] is another interesting option for serializing 
 data.frames in R.
 
 ## Untidy(?) data
@@ -228,11 +222,11 @@ not best represented as long tables. For example, large/sparse matrices,
 geo-spatial data, R objects, etc. The lesson here is to store data in the format 
 that is most appropriate for the data. For example, don't convert a matrix to a 
 long format and save as a tsv file! Save it as an `.rds` file instead. Large 
-matrices can also be efficiently stored as [HDF5 files](https://cran.r-project.org/web/packages/hdf5r/vignettes/hdf5r.html). 
+matrices can also be efficiently stored as [HDF5 files](https://cran.r-project.org/web/packages/hdf5r/vignettes/hdf5r.html) [@hdf5; @hdf5r]. 
 Sparse matrices can be saved and accessed efficiently using the [Matrix](https://matrix.r-forge.r-project.org/) 
-package in R. And if you are accessing the same data often, consider storing as a 
-[SQLite](https://www.sqlite.org/index.html) or [duckdb](https://duckdb.org/) database and accessing 
-with [dbplyr](https://dbplyr.tidyverse.org/) or [sqlalchemy](https://www.sqlalchemy.org/) in Python. 
+package [@matrix] in R. And if you are accessing the same data often, consider storing as a 
+[SQLite](https://www.sqlite.org/index.html) [@sqlite] or [duckdb](https://duckdb.org/) [@raasveldt2019duckdb] database and accessing 
+with [dbplyr](https://dbplyr.tidyverse.org/) [@dbplyr] or [sqlalchemy](https://www.sqlalchemy.org/) [@sqlalchemy] in Python. 
 The main point is don't force data into a format that you're familiar with only because you're 
 familiar with that format. This will often lead to large file sizes and inefficient performance.
 
@@ -275,7 +269,7 @@ find /path/to/fq/files -name "*.fq.gz" -exec ln -s {} . \;
 ```
 
 If using R, you can also sometimes specify a URL in place of a file path for 
-certain functions.
+certain functions [@lawrence2009rtracklayer].
 
 ```{.r}
 # Avoid downloading a large GTF file - reads GTF directly into memory
@@ -301,7 +295,7 @@ just avoid the problem entirely by keeping good backups.
 
 ### Use the 3-2-1 rule:
 
-- Keep 3 copies of any important file: 1 primary and 2 backups.
+- Keep 3 copies of any important file: 1 primary and 2 backups [@ruggiero2012backup].
 - Keep the files on 2 different media types to protect against different types 
 of hazards.
 - Store 1 copy offsite (e.g., outside your home or business facility).
@@ -319,8 +313,8 @@ A backup is only a backup if you can restore the files!
 One of the most useful changes that you can make to your workflow is to create
 a consistent folder structure for all of your analyses and stick with it. Coming 
 up with a consistent and generalizable structure can be challenging at first 
-but some general guidelines are presented [here](https://web.stanford.edu/~gentzkow/research/CodeAndData.pdf) and
-[here](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424)
+but some general guidelines are presented [here](https://web.stanford.edu/~gentzkow/research/CodeAndData.pdf) [@gentzkow2014code] and
+[here](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424) [@noble2009projects]
 
 First of all, when beginning a new project, you should have some way of naming
 your projects. One good way of naming projects is to give each project a descriptive 
@@ -360,7 +354,7 @@ Synchronize the script names with the results they produce.
 **Pro-tip**
 
 If using R/Positron/RStudio, include an `.Rproj` file at the top level of your directory. 
-Doing this enables you to use the [here](https://here.r-lib.org/) package to 
+Doing this enables you to use the [here](https://here.r-lib.org/) package [@here] to 
 reference data within your project in a relative fashion. For example, you can
 more easily save data with:
 
@@ -376,11 +370,11 @@ ggsave(here("results", "figures", "04", "volcano-plots.png"))
 Always document all steps you used to generate the data that's present in your 
 projects. This can be as simple as a README with some comments and a `wget` 
 command or as complex as a [snakemake](https://snakemake.readthedocs.io/en/stable/index.html)
-workflow. The point is, be sure you can track down the exact source of every file
+workflow [@molder2021snakemake]. The point is, be sure you can track down the exact source of every file
 that you created or downloaded. 
 
 For example, a README documenting the creation of the files needed to generate 
-a reference index might look like:
+a reference index might look like [@mudge2025gencode; @patro2017salmon]:
 
 ```{.bash}
 Transcripts:
@@ -413,9 +407,9 @@ executed.
 ```
 
 You can also include a runner script that will execute all of the above. Or, 
-for more consistent workflows, use a workflow manager like [Nextflow](https://training.nextflow.io/), 
+for more consistent workflows, use a workflow manager like [Nextflow](https://training.nextflow.io/) [@ditommaso2017nextflow], 
 [Snakemake](https://snakemake.readthedocs.io/en/stable/), 
-[WDL](https://openwdl.org/), or good ole' [GNU Make](https://swcarpentry.github.io/make-novice/)
+[WDL](https://openwdl.org/) [@openwdl], or good ole' [GNU Make](https://swcarpentry.github.io/make-novice/) [@gnumake]
 
 ## Manual version control
 
@@ -453,7 +447,7 @@ tar -cJvf old.20231109_myproject.tar.xz myproject/
 
 ![](images/git.png){fig-height="25%"}
 
-[git](https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control) is 
+[git](https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control) is [@chacon2014progit] 
 probably the *de facto* version control system in use today for tracking changes
 across software projects. You should strive to learn and use `git` to track 
 your projects. Version control systems allow you to track all changes, 
@@ -468,7 +462,7 @@ It's not necessary to version control raw data (back it up!) since it shouldn't
 change. Likewise, backup intermediate data and version control the scripts that 
 made it. 
 
-For a quick primer on Git and GitHub check out the book [Happy Git with R](https://happygitwithr.com/) or [The Official GitHub Training Manual](https://githubtraining.github.io/training-manual/#/)
+For a quick primer on Git and GitHub check out the book [Happy Git with R](https://happygitwithr.com/) [@bryan2018git] or [The Official GitHub Training Manual](https://githubtraining.github.io/training-manual/#/)
 Anyone in the lab can join the [coriell-research](https://github.com/coriell-research) organization on GitHub and start tracking their code
 
 **Be careful committing sensitive information to GitHub**
@@ -605,10 +599,10 @@ df <- read.delim(filename)
 
 ### Use a consistent style
 
-Pick a [style guide](https://style.tidyverse.org/) and stick with it. If using 
-R, the [air](https://tidyverse.org/blog/2025/02/air/) formatter can quickly clean up poorly 
-formatted code. If using Python, [black](https://black.readthedocs.io/en/stable/index.html) is a 
-highly opinionated formatter that is pretty popular. Although, [ruff](https://docs.astral.sh/ruff/) 
+Pick a [style guide](https://style.tidyverse.org/) [@tidyverse_style] and stick with it. If using 
+R, the [air](https://tidyverse.org/blog/2025/02/air/) formatter [@air] can quickly clean up poorly 
+formatted code. If using Python, [black](https://black.readthedocs.io/en/stable/index.html) [@black] is a 
+highly opinionated formatter that is pretty popular. Although, [ruff](https://docs.astral.sh/ruff/) [@ruff] 
 is currently all the rage with the Pythonistas these days. 
 
 Bad:
@@ -731,31 +725,31 @@ fwrite(dt, here(datafiles, "dataframe.csv"))
 
 ## Best practices
 
-- Good Enough Practices in Scientific Computing: [https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004)
-- Backups: [https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf](https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf)
+- Good Enough Practices in Scientific Computing: [https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004) [@wilson2017practices]
+- Backups: [https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf](https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf) [@ruggiero2012backup]
 - File naming: [https://library.si.edu/sites/default/files/filenamingorganizing_20210609.pdf](https://library.si.edu/sites/default/files/filenamingorganizing_20210609.pdf)
-- Tidy data: [https://www.jstatsoft.org/article/view/v059i10](https://www.jstatsoft.org/article/view/v059i10)
-- Frank Harrell's R Workflow for Reproducible Analysis: [https://hbiostat.org/rflow/](https://hbiostat.org/rflow/)
+- Tidy data: [https://www.jstatsoft.org/article/view/v059i10](https://www.jstatsoft.org/article/view/v059i10) [@wickham2014tidy]
+- Frank Harrell's R Workflow for Reproducible Analysis: [https://hbiostat.org/rflow/](https://hbiostat.org/rflow/) [@harrell_rflow]
   - FH blog is also really good for statistical concepts: [https://www.fharrell.com/](https://www.fharrell.com/)
 
 ## Bioinformatics
 
-- Bioinformatics Data Skills: [https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/](https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/)
+- Bioinformatics Data Skills: [https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/](https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/) [@buffalo2015skills]
 - BioStars for bioinfo questions: [https://www.biostars.org/](https://www.biostars.org/)
 - Bioconductor common workflows: [https://bioconductor.org/packages/release/BiocViews.html#___Workflow](https://bioconductor.org/packages/release/BiocViews.html#___Workflow)
 
 ## Proficiency with computational tools
 
-- MIT Missing Semester: [https://missing.csail.mit.edu/](https://missing.csail.mit.edu/)
+- MIT Missing Semester: [https://missing.csail.mit.edu/](https://missing.csail.mit.edu/) [@missingsemester]
   - Really, check this one out
 
 ## R
 
-- R for Data Science: [https://r4ds.hadley.nz/](https://r4ds.hadley.nz/)
-- Advanced R: [https://adv-r.hadley.nz/](https://adv-r.hadley.nz/)
-- fasteR (base): [https://github.com/matloff/fasteR](https://github.com/matloff/fasteR)
-- Efficient R Programming: [https://bookdown.org/csgillespie/efficientR/](https://bookdown.org/csgillespie/efficientR/)
-- R performance tips: [https://peerj.com/preprints/26605.pdf](https://peerj.com/preprints/26605.pdf)
-- R Inferno: [https://www.burns-stat.com/documents/books/the-r-inferno/](https://www.burns-stat.com/documents/books/the-r-inferno/)
-- Introduction to data science: [https://rafalab.github.io/dsbook-part-1/](https://rafalab.github.io/dsbook-part-1/)
-- Advanced data science: [https://rafalab.github.io/dsbook-part-2/](https://rafalab.github.io/dsbook-part-2/)
+- R for Data Science: [https://r4ds.hadley.nz/](https://r4ds.hadley.nz/) [@wickham2023r4ds]
+- Advanced R: [https://adv-r.hadley.nz/](https://adv-r.hadley.nz/) [@wickham2019advr]
+- fasteR (base): [https://github.com/matloff/fasteR](https://github.com/matloff/fasteR) [@matloff_faster]
+- Efficient R Programming: [https://bookdown.org/csgillespie/efficientR/](https://bookdown.org/csgillespie/efficientR/) [@gillespie2016efficient]
+- R performance tips: [https://peerj.com/preprints/26605.pdf](https://peerj.com/preprints/26605.pdf) [@tsagris2018rperf]
+- R Inferno: [https://www.burns-stat.com/documents/books/the-r-inferno/](https://www.burns-stat.com/documents/books/the-r-inferno/) [@burns2011inferno]
+- Introduction to data science: [https://rafalab.github.io/dsbook-part-1/](https://rafalab.github.io/dsbook-part-1/) [@irizarry2019dsbook]
+- Advanced data science: [https://rafalab.github.io/dsbook-part-2/](https://rafalab.github.io/dsbook-part-2/) [@irizarry_part2]

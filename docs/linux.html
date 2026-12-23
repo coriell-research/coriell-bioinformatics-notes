@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -289,7 +308,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </header>
 
 <p>Basic proficiency with the <a href="https://en.wikipedia.org/wiki/Unix-like">Unix</a> shell is essential for anyone who wants to start doing computational work outside of their laptop and Excel. Unix shells provide an interface for interacting with Unix-like (Mac OS, Linux, etc.) operating systems and a scripting language for controlling the system. The <a href="https://en.wikipedia.org/wiki/Unix_philosophy">Unix philosophy</a> is a set of software engineering norms and concepts that guide how the tools of the Unix shell interact with one another. Learning a few of these command line tools, and how they can be strung together into what are called “pipes”, is a powerful skill for developing quick and composable bioinformatics programs. Here, we’ll describe some essential commands to get you started using the command line.</p>
-<p>This tutorial is very brief. If you want a more in-depth tutorial be sure to check out the <a href="https://swcarpentry.github.io/shell-novice/">Software Carpentry course on Unix</a>.</p>
+<p>This tutorial is very brief. If you want a more in-depth tutorial be sure to check out the <a href="https://swcarpentry.github.io/shell-novice/">Software Carpentry course on Unix</a> <span class="citation" data-cites="swc_shell">(<a href="references.html#ref-swc_shell" role="doc-biblioref">Software Carpentry n.d.</a>)</span>.</p>
 <section id="accessing-the-terminal" class="level2">
 <h2 class="anchored" data-anchor-id="accessing-the-terminal">Accessing the terminal</h2>
 <p>First, you’ll have to open the Terminal application. If you’re on Mac OS, the quickest way to access your terminal is: “command + space”, typing “terminal” and pressing Enter. On Windows, you’ll have to install <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem for Linux</a> which will allow you to interact with a (default) Ubuntu OS. These default terminals are not the only options for interacting with your computer on the command line. For Mac <a href="https://iterm2.com/">iTerm2</a> is a popular terminal emulator. <a href="https://alacritty.org/">Alacritty</a> is a cross-platform terminal.</p>
@@ -436,7 +455,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p><code>grep</code> is one of those commands that you’ll use a ton and has a bunch of options for returning the resulting lines. <a href="https://www.digitalocean.com/community/tutorials/grep-command-in-linux-unix">Mastering <code>grep</code></a> will make your life easier.</p>
 <section id="awk" class="level3">
 <h3 class="anchored" data-anchor-id="awk"><code>awk</code></h3>
-<p><a href="https://www.baeldung.com/linux/awk-guide">AWK</a> is another command line tool that is also a programming language and is used quite extensively in bioinformatics for matching patterns, filtering text, and extracting lines from delimited files. Because <code>awk</code> is a programming language learning <code>awk</code> is outside the scope of this tutorial. Tools like <a href="https://github.com/lh3/bioawk">bioawk</a> have even been developed specifically with bioinformatics file formats in mind.</p>
+<p><a href="https://www.baeldung.com/linux/awk-guide">AWK</a> <span class="citation" data-cites="aho2023awk">(<a href="references.html#ref-aho2023awk" role="doc-biblioref">Aho, Kernighan, and Weinberger 2023</a>)</span> is another command line tool that is also a programming language and is used quite extensively in bioinformatics for matching patterns, filtering text, and extracting lines from delimited files. Because <code>awk</code> is a programming language learning <code>awk</code> is outside the scope of this tutorial. Tools like <a href="https://github.com/lh3/bioawk">bioawk</a> <span class="citation" data-cites="bioawk">(<a href="references.html#ref-bioawk" role="doc-biblioref">Li n.d.</a>)</span> have even been developed specifically with bioinformatics file formats in mind.</p>
 </section>
 </section>
 <section id="replacing-file-contents" class="level2">
@@ -478,7 +497,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <div class="sourceCode" id="cb33"><pre class="sourceCode Bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">zgrep</span> <span class="at">-c</span> <span class="st">"the"</span> pg100.txt.gz</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>To decompress a file you use the ‘un’ version of the compression command, <code>gunzip</code>.</p>
 <div class="sourceCode" id="cb34"><pre class="sourceCode Bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> somefile.txt.gz</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>There are other compression formats to be aware of in bioinformatics. The most important is “blocked gzip” or <code>bgzip</code>. <code>bgzip</code> is a format that is compatible with <code>gzip</code> but utilizes ‘blocks’ of data. These files are important for building indices of large files. Indexes let you hop to individual lines in massive files without having to search through the entire file from the top down.</p>
+<p>There are other compression formats to be aware of in bioinformatics. The most important is “blocked gzip” or <code>bgzip</code>. <code>bgzip</code> is a format that is compatible with <code>gzip</code> but utilizes ‘blocks’ of data <span class="citation" data-cites="bonfield2021htslib">(<a href="references.html#ref-bonfield2021htslib" role="doc-biblioref">Bonfield et al. 2021</a>)</span>. These files are important for building indices of large files. Indexes let you hop to individual lines in massive files without having to search through the entire file from the top down.</p>
 </section>
 <section id="for-loops" class="level2">
 <h2 class="anchored" data-anchor-id="for-loops">For-loops</h2>
@@ -494,13 +513,13 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="gnu-parallel" class="level2">
 <h2 class="anchored" data-anchor-id="gnu-parallel">GNU parallel</h2>
-<p><a href="https://www.gnu.org/software/parallel/">GNU parallel</a> is a command line tool that takes away the need to use for-loops entirely. <code>parallel</code> is extremely powerful and feature filled. Importantly, it lets you run commands across multiple jobs. For example, instead of writing a for loop we can process the text files above using 8 jobs at once with <code>parallel</code></p>
+<p><a href="https://www.gnu.org/software/parallel/">GNU parallel</a> <span class="citation" data-cites="tange2018parallel">(<a href="references.html#ref-tange2018parallel" role="doc-biblioref">Tange 2018</a>)</span> is a command line tool that takes away the need to use for-loops entirely. <code>parallel</code> is extremely powerful and feature filled. Importantly, it lets you run commands across multiple jobs. For example, instead of writing a for loop we can process the text files above using 8 jobs at once with <code>parallel</code></p>
 <div class="sourceCode" id="cb36"><pre class="sourceCode Bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="ex">parallel</span> <span class="st">"sort {} | uniq -c | sort -nr -k1 | head -n1 &gt;&gt; top-words.txt"</span> ::: <span class="pp">*</span>.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The <a href="https://www.gnu.org/software/parallel/parallel_cheat.pdf">GNU parallel cheatsheet</a> gives good overview of the capabilities of <code>parallel</code> and how you can use it practically.</p>
 </section>
 <section id="editors" class="level2">
 <h2 class="anchored" data-anchor-id="editors">Editors</h2>
-<p>You’ll eventually need to edit some code or files from the terminal. Two options for code editing from the command line are <code>vim</code> and <code>nano</code>. <code>vim</code> can be more difficult to use for a beginner but is very powerful.</p>
+<p>You’ll eventually need to edit some code or files from the terminal. Two options for code editing from the command line are <code>vim</code> and <code>nano</code> <span class="citation" data-cites="vim nano">(<a href="references.html#ref-vim" role="doc-biblioref">Moolenaar et al. n.d.</a>; <a href="references.html#ref-nano" role="doc-biblioref">GNU Project n.d.</a>)</span>. <code>vim</code> can be more difficult to use for a beginner but is very powerful.</p>
 <div class="sourceCode" id="cb37"><pre class="sourceCode Bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Once you’re in <code>vim</code> you can use the <code>i</code> key to enter “input” mode. “input” mode lets you type in new characters. Once you’ve typed away, save your work and exit by pressing the <code>Esc</code> key to return to normal mode, then type <code>:wq</code>, and finally press <code>Enter</code>. This series of keystrokes can be difficult to get used to which leads to the <a href="https://stackoverflow.blog/2017/05/23/stack-overflow-helping-one-million-developers-exit-vim/">most famous of StackOverflow questions</a>.</p>
 <p><code>nano</code>, however, provides a more user friendly interface.</p>
@@ -508,7 +527,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="connecting-to-a-remote-server" class="level2">
 <h2 class="anchored" data-anchor-id="connecting-to-a-remote-server">Connecting to a remote server</h2>
-<p>Most data processing tasks in bioinformatics require running commands on high-performance compute clusters with lots of cores and RAM. You’ll typically access these servers using <code>ssh</code> or <em>secure shell</em>. We use <code>ssh</code> because it’s encrypted and present on every Unix system.</p>
+<p>Most data processing tasks in bioinformatics require running commands on high-performance compute clusters with lots of cores and RAM. You’ll typically access these servers using <code>ssh</code> or <em>secure shell</em> <span class="citation" data-cites="openssh">(<a href="references.html#ref-openssh" role="doc-biblioref">OpenBSD Project n.d.</a>)</span>. We use <code>ssh</code> because it’s encrypted and present on every Unix system.</p>
 <p>To initialize an ssh connection we use the syntax</p>
 <div class="sourceCode" id="cb39"><pre class="sourceCode Bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> username@my.remote.server.org</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>If you’re accessing the same remote resource often then it’s advisable to do two things: (1) add the host to your ssh config file and (2) create an ssh-key. The ssh config file describes default settings for connecting to a remote resource. Use one of the text editors above to create or edit the file located at <code>~/.ssh/config</code>. The ssh config file specifies the host name, IP address and the user that is accessing the server.</p>
@@ -524,7 +543,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="long-running-jobs" class="level2">
 <h2 class="anchored" data-anchor-id="long-running-jobs">Long running jobs</h2>
-<p>If you do log onto a remote server chances are you’ll have to run a job that takes a long time - a longer time than you’re willing to sit on your computer for. To make sure that your long running command <em>stays</em> running when you log out of the remote server the easiest way is to use a terminal multiplexer like <a href="https://www.redhat.com/en/blog/introduction-tmux-linux">tmux</a>.</p>
+<p>If you do log onto a remote server chances are you’ll have to run a job that takes a long time - a longer time than you’re willing to sit on your computer for. To make sure that your long running command <em>stays</em> running when you log out of the remote server the easiest way is to use a terminal multiplexer like <a href="https://www.redhat.com/en/blog/introduction-tmux-linux">tmux</a> <span class="citation" data-cites="tmux">(<a href="references.html#ref-tmux" role="doc-biblioref">Marriott n.d.</a>)</span>.</p>
 <p>Running <code>tmux new -s long-session</code> will create a new window where you can initialize a long running command. Once this command is running you can ‘detach’ from the session safely without worrying about the process quitting when you log off of the remote server. To detach from a session use <code>Ctrl + b, d</code> while in the active session. When you log back onto the remote server you can access the running session with <code>tmux a</code></p>
 </section>
 <section id="resources" class="level2">
@@ -537,6 +556,35 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-aho2023awk" class="csl-entry" role="doc-biblioentry">
+Aho, Alfred V., Brian W. Kernighan, and Peter J. Weinberger. 2023. <em><span>The AWK Programming Language</span></em>. 2nd ed. Addison-Wesley. <a href="https://awk.dev/">https://awk.dev/</a>.
+</div>
+<div id="ref-bonfield2021htslib" class="csl-entry" role="doc-biblioentry">
+Bonfield, James K, John Marshall, Petr Danecek, Heng Li, Valeriu Ohan, Andrew Whitwham, Thomas Keane, and Robert M Davies. 2021. <span>“<span class="nocase">HTSlib: C library for reading/writing high-throughput sequencing data</span>.”</span> <em>GigaScience</em> 10 (2): giab007. <a href="https://doi.org/10.1093/gigascience/giab007">https://doi.org/10.1093/gigascience/giab007</a>.
+</div>
+<div id="ref-nano" class="csl-entry" role="doc-biblioentry">
+GNU Project. n.d. <span>“<span class="nocase">GNU nano</span>.”</span> Accessed December 23, 2026. <a href="https://www.nano-editor.org/">https://www.nano-editor.org/</a>.
+</div>
+<div id="ref-bioawk" class="csl-entry" role="doc-biblioentry">
+Li, Heng. n.d. <span>“<span class="nocase">bioawk: BWK awk modified for biological data</span>.”</span> Accessed December 23, 2026. <a href="https://github.com/lh3/bioawk">https://github.com/lh3/bioawk</a>.
+</div>
+<div id="ref-tmux" class="csl-entry" role="doc-biblioentry">
+Marriott, Nicholas. n.d. <span>“<span class="nocase">tmux</span>.”</span> Accessed December 23, 2026. <a href="https://github.com/tmux/tmux/wiki">https://github.com/tmux/tmux/wiki</a>.
+</div>
+<div id="ref-vim" class="csl-entry" role="doc-biblioentry">
+Moolenaar, Bram et al. n.d. <span>“<span>Vim</span>.”</span> Accessed December 23, 2026. <a href="https://www.vim.org/">https://www.vim.org/</a>.
+</div>
+<div id="ref-openssh" class="csl-entry" role="doc-biblioentry">
+OpenBSD Project. n.d. <span>“<span>OpenSSH</span>.”</span> Accessed December 23, 2026. <a href="https://www.openssh.com/">https://www.openssh.com/</a>.
+</div>
+<div id="ref-swc_shell" class="csl-entry" role="doc-biblioentry">
+Software Carpentry. n.d. <span>“<span>The Unix Shell</span>.”</span> Accessed December 23, 2026. <a href="https://swcarpentry.github.io/shell-novice/">https://swcarpentry.github.io/shell-novice/</a>.
+</div>
+<div id="ref-tange2018parallel" class="csl-entry" role="doc-biblioentry">
+Tange, Ole. 2018. <em><span>Gnu Parallel 2018</span></em>. Zenodo. <a href="https://doi.org/10.5281/zenodo.1146014">https://doi.org/10.5281/zenodo.1146014</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

@@ -2,7 +2,7 @@
 
 Basic proficiency with the [Unix](https://en.wikipedia.org/wiki/Unix-like) shell is essential for anyone who wants to start doing computational work outside of their laptop and Excel. Unix shells provide an interface for interacting with Unix-like (Mac OS, Linux, etc.) operating systems and a scripting language for controlling the system. The [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) is a set of software engineering norms and concepts that guide how the tools of the Unix shell interact with one another. Learning a few of these command line tools, and how they can be strung together into what are called "pipes", is a powerful skill for developing quick and composable bioinformatics programs. Here, we'll describe some essential commands to get you started using the command line. 
 
-This tutorial is very brief. If you want a more in-depth tutorial be sure to check out the [Software Carpentry course on Unix](https://swcarpentry.github.io/shell-novice/). 
+This tutorial is very brief. If you want a more in-depth tutorial be sure to check out the [Software Carpentry course on Unix](https://swcarpentry.github.io/shell-novice/) [@swc_shell]. 
 
 ## Accessing the terminal
 
@@ -264,7 +264,7 @@ grep -c "the" pg100.txt
 
 ### `awk`
 
-[AWK](https://www.baeldung.com/linux/awk-guide) is another command line tool that is also a programming language and is used quite extensively in bioinformatics for matching patterns, filtering text, and extracting lines from delimited files. Because `awk` is a programming language learning `awk` is outside the scope of this tutorial. Tools like [bioawk](https://github.com/lh3/bioawk) have even been developed specifically with bioinformatics file formats in mind. 
+[AWK](https://www.baeldung.com/linux/awk-guide) [@aho2023awk] is another command line tool that is also a programming language and is used quite extensively in bioinformatics for matching patterns, filtering text, and extracting lines from delimited files. Because `awk` is a programming language learning `awk` is outside the scope of this tutorial. Tools like [bioawk](https://github.com/lh3/bioawk) [@bioawk] have even been developed specifically with bioinformatics file formats in mind. 
 
 ## Replacing file contents
 
@@ -329,7 +329,7 @@ To decompress a file you use the 'un' version of the compression command, `gunzi
 gunzip somefile.txt.gz
 ```
 
-There are other compression formats to be aware of in bioinformatics. The most important is "blocked gzip" or `bgzip`. `bgzip` is a format that is compatible with `gzip` but utilizes 'blocks' of data. These files are important for building indices of large files. Indexes let you hop to individual lines in massive files without having to search through the entire file from the top down. 
+There are other compression formats to be aware of in bioinformatics. The most important is "blocked gzip" or `bgzip`. `bgzip` is a format that is compatible with `gzip` but utilizes 'blocks' of data [@bonfield2021htslib]. These files are important for building indices of large files. Indexes let you hop to individual lines in massive files without having to search through the entire file from the top down. 
 
 ## For-loops
 
@@ -350,7 +350,7 @@ done
 
 ## GNU parallel
 
-[GNU parallel](https://www.gnu.org/software/parallel/) is a command line tool that takes away the need to use for-loops entirely. `parallel` is extremely powerful and feature filled. Importantly, it lets you run commands across multiple jobs. For example, instead of writing a for loop we can process the text files above using 8 jobs at once with `parallel`
+[GNU parallel](https://www.gnu.org/software/parallel/) [@tange2018parallel] is a command line tool that takes away the need to use for-loops entirely. `parallel` is extremely powerful and feature filled. Importantly, it lets you run commands across multiple jobs. For example, instead of writing a for loop we can process the text files above using 8 jobs at once with `parallel`
 
 ```{.Bash}
 parallel "sort {} | uniq -c | sort -nr -k1 | head -n1 >> top-words.txt" ::: *.txt
@@ -360,7 +360,7 @@ The [GNU parallel cheatsheet](https://www.gnu.org/software/parallel/parallel_che
 
 ## Editors
 
-You'll eventually need to edit some code or files from the terminal. Two options for code editing from the command line are `vim` and `nano`. `vim` can be more difficult to use for a beginner but is very powerful. 
+You'll eventually need to edit some code or files from the terminal. Two options for code editing from the command line are `vim` and `nano` [@vim; @nano]. `vim` can be more difficult to use for a beginner but is very powerful. 
 
 ```{.Bash}
 vim
@@ -376,7 +376,7 @@ nano
 
 ## Connecting to a remote server
 
-Most data processing tasks in bioinformatics require running commands on high-performance compute clusters with lots of cores and RAM. You'll typically access these servers using `ssh` or *secure shell*. We use `ssh` because it's encrypted and present on every Unix system. 
+Most data processing tasks in bioinformatics require running commands on high-performance compute clusters with lots of cores and RAM. You'll typically access these servers using `ssh` or *secure shell* [@openssh]. We use `ssh` because it's encrypted and present on every Unix system. 
 
 To initialize an ssh connection we use the syntax
 
@@ -409,7 +409,7 @@ After these steps you will be able to use `ssh remote_server` and seamlessly log
 
 ## Long running jobs
 
-If you do log onto a remote server chances are you'll have to run a job that takes a long time - a longer time than you're willing to sit on your computer for. To make sure that your long running command *stays* running when you log out of the remote server the easiest way is to use a terminal multiplexer like [tmux](https://www.redhat.com/en/blog/introduction-tmux-linux). 
+If you do log onto a remote server chances are you'll have to run a job that takes a long time - a longer time than you're willing to sit on your computer for. To make sure that your long running command *stays* running when you log out of the remote server the easiest way is to use a terminal multiplexer like [tmux](https://www.redhat.com/en/blog/introduction-tmux-linux) [@tmux]. 
 
 Running `tmux new -s long-session` will create a new window where you can initialize a long running command. Once this command is running you can 'detach' from the session safely without worrying about the process quitting when you log off of the remote server. To detach from a session use `Ctrl + b, d` while in the active session. When you log back onto the remote server you can access the running session with `tmux a` 
 

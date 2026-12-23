@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -267,7 +286,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </header>
 
 <p>Data visualization is one of the most important skills to develop as a data scientist. We use graphs, instead of tables for instance, to clearly communicate patterns, trends, and comparisons in data in a way that is inherently more interesting and informative than numbers in a grid.</p>
-<p>Edward Tufte’s, “The Visual Display of Quantitative Information”, is probably the most famous text in all of data visualization (I’m guessing). In this text, Tufte outlines a theory of graphics and provides extensive detail regarding techniques for displaying data that maximizes clarity, precision, and efficiency. Tufte describes <em>graphical excellence</em> by the following points:</p>
+<p>Edward Tufte’s, “The Visual Display of Quantitative Information” <span class="citation" data-cites="tufte2001visual">(<a href="references.html#ref-tufte2001visual" role="doc-biblioref">Tufte 2001</a>)</span>, is probably the most famous text in all of data visualization (I’m guessing). In this text, Tufte outlines a theory of graphics and provides extensive detail regarding techniques for displaying data that maximizes clarity, precision, and efficiency. Tufte describes <em>graphical excellence</em> by the following points:</p>
 <blockquote class="blockquote">
 <ul>
 <li>show the data</li>
@@ -281,12 +300,12 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li>be closely integrated with the statistical and verbal descriptions of the dataset</li>
 </ul>
 </blockquote>
-<p>These points describe <em>how</em> to make good visualizations. However, some visualizations are clearly better than others. Take a look at <a href="https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf">this</a> presentation by Andrew Gelman and Antony Unwin. Here, they describe what makes some visualizations effective vs.&nbsp;what makes others ineffective and distracting. I think the main conclusion comes down to design vs decoration. Effective data visualizations are intentionally designed to communicate a point in the clearest possible way. Ineffective visualizations often contain clutter in the form of decorations, unnecessary colors, patterns, lines, and unintuitive use of shapes and sizes.</p>
+<p>These points describe <em>how</em> to make good visualizations. However, some visualizations are clearly better than others. Take a look at <a href="https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf">this</a> presentation by Andrew Gelman and Antony Unwin <span class="citation" data-cites="gelman2013infovis">(<a href="references.html#ref-gelman2013infovis" role="doc-biblioref">Gelman and Unwin 2013</a>)</span>. Here, they describe what makes some visualizations effective vs.&nbsp;what makes others ineffective and distracting. I think the main conclusion comes down to design vs decoration. Effective data visualizations are intentionally designed to communicate a point in the clearest possible way. Ineffective visualizations often contain clutter in the form of decorations, unnecessary colors, patterns, lines, and unintuitive use of shapes and sizes.</p>
 <p>Outside of the design choices that go into creating effective visualizations, there are also other expectations required of graphs. The data points should be labelled so that the viewer immediately knows what they’re looking at. The axes should be labelled in a way that’s easy to read and do not distort the message. If using colors, the color palette should augment the visualization in a way that enhances the display of information and not only ‘looks pretty’.</p>
 <p>There are probably thousands (millions?, infinite?) of types of visualizations in use today. However, in scientific communication, there are basically 5 types of graphs that are most commonly used; line graphs, bar graphs, histograms, scatter plots, and pie charts. Most of these have persisted in the literature (with the exception of pie charts) because of their ability to clearly and quickly display visual information about quantitative data. Many other forms of these basic charts exist primarily as variations on a theme but the core display of information remains the same.</p>
 <section id="plotting-with-ggplot2" class="level2">
 <h2 class="anchored" data-anchor-id="plotting-with-ggplot2">Plotting with <code>ggplot2</code></h2>
-<p>We’ll use the <a href="https://ggplot2.tidyverse.org/">ggplot2</a> R package to start creating effective visualizations. <code>ggplot2</code> works in a way that can feel a little strange at first, especially if you’re used to creating plots in Python with <code>matplotlib</code>, for example. <code>ggplot2</code> implements ideas from Leland Wilkinson’s <a href="https://link.springer.com/book/10.1007/0-387-28695-0">“Grammar of Graphics”</a>. <code>ggplot2</code> breaks down a graphic into several key components that can be combined in a layered fashion. These core components typically include:</p>
+<p>We’ll use the <a href="https://ggplot2.tidyverse.org/">ggplot2</a> R package <span class="citation" data-cites="wickham2016ggplot2">(<a href="references.html#ref-wickham2016ggplot2" role="doc-biblioref">Wickham 2016</a>)</span> to start creating effective visualizations. <code>ggplot2</code> works in a way that can feel a little strange at first, especially if you’re used to creating plots in Python with <code>matplotlib</code>, for example. <code>ggplot2</code> implements ideas from Leland Wilkinson’s <a href="https://link.springer.com/book/10.1007/0-387-28695-0">“Grammar of Graphics”</a> <span class="citation" data-cites="wilkinson2005grammar">(<a href="references.html#ref-wilkinson2005grammar" role="doc-biblioref">Wilkinson 2005</a>)</span>. <code>ggplot2</code> breaks down a graphic into several key components that can be combined in a layered fashion. These core components typically include:</p>
 <ul>
 <li><strong>Data</strong>: The dataset you want to visualize.</li>
 <li><strong>Aesthetics (aes)</strong>: How columns in your data map to visual properties of the graphic. For example, mapping a ‘temperature’ column to the y-axis, a ‘time’ column to the x-axis, and a ‘city’ column to color.</li>
@@ -412,7 +431,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>The density of the points could also be summarized. For example, explore <code>geom_hex()</code> or <code>geom_density2d()</code> geoms.</p>
-<p>Let’s make a final version of this plot by cleaning up the background, axes, and titles. We’ll add a trendline to emphasize the relationship and we’ll also use a function to transform the y-axis to dollar format.</p>
+<p>Let’s make a final version of this plot by cleaning up the background, axes, and titles. We’ll add a trendline to emphasize the relationship and we’ll also use a function to transform the y-axis to dollar format <span class="citation" data-cites="scales">(<a href="references.html#ref-scales" role="doc-biblioref">Wickham, Pedersen, and Seidel 2025</a>)</span>.</p>
 <div class="cell" data-original.code="[&quot;ggplot(diamonds[random_rows, ], aes(carat, price)) +&quot;,&quot;  geom_point() +&quot;,&quot;  geom_smooth(se = FALSE, color = &quot;red&quot;) +   # Adds a smooth trendline&quot;,&quot;  labs(&quot;,&quot;    title = &quot;Larger Diamonds are More Expensive&quot;,    &quot;,&quot;    x  = &quot;Carat&quot;,&quot;,&quot;    y = &quot;Price ($)&quot;) +&quot;,&quot;  scale_y_continuous(             # Formats the y-axis labels as dollar amounts&quot;,&quot;    labels = scales::dollar_format()&quot;,&quot;    )  +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds[random_rows, ], <span class="fu">aes</span>(carat, price)) <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
@@ -456,7 +475,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p><img src="data-viz_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid" width="672"></p>
 </div>
 </div>
-<p>We can also explore adding multiple colors to the plot to compare values. Another useful technique is to add the legend to the plot area.</p>
+<p>We can also explore adding multiple colors to the plot to compare values. Another useful technique is to add the legend to the plot area <span class="citation" data-cites="rcolorbrewer">(<a href="references.html#ref-rcolorbrewer" role="doc-biblioref">Neuwirth 2022</a>)</span>.</p>
 <div class="cell" data-original.code="[&quot;econ_2 <- economics_long[!economics_long$variable %in% c(&quot;pce&quot;, &quot;pop&quot;), ]&quot;,&quot;&quot;,&quot;ggplot(econ_2, aes(date, value01, colour = variable)) +&quot;,&quot;  geom_line() +&quot;,&quot;  labs(&quot;,&quot;    x = &quot;Year&quot;, &quot;,&quot;    y = &quot;Variable&quot;,&quot;,&quot;    color = NULL&quot;,&quot;    ) +&quot;,&quot;  scale_color_brewer(                             # Add better colors and labels&quot;,&quot;    palette = &quot;Set1&quot;, &quot;,&quot;    breaks = c(&quot;psavert&quot;, &quot;uempmed&quot;, &quot;unemploy&quot;),&quot;,&quot;    labels = c(&quot;Savings&quot;, &quot;Duration&quot;, &quot;Unemployed&quot;)&quot;,&quot;    ) +&quot;,&quot;  scale_y_continuous(labels = scales::number_format(big.mark = &quot;,&quot;)) +&quot;,&quot;  guides(color = guide_legend(position = &quot;inside&quot;)) +  # add the legend inside the plot&quot;,&quot;  theme_clean() +&quot;,&quot;  theme(&quot;,&quot;    legend.position.inside = c(0.5, 0.85),      # specify where to put the legend&quot;,&quot;    legend.text = element_text(size = 12)&quot;,&quot;    )&quot;]">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>econ_2 <span class="ot">&lt;-</span> economics_long[<span class="sc">!</span>economics_long<span class="sc">$</span>variable <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"pce"</span>, <span class="st">"pop"</span>), ]</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -550,7 +569,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li>Save your images in .pdf format or .svg format. These formats are called <a href="https://en.wikipedia.org/wiki/Vector_graphics">vector graphics</a>. Vector graphics are infinitely scalable. They never lose resolution no matter the zoom level.</li>
 <li>Vector graphics don’t play nicely with Word documents. If you need to share images that will be used in Word docs, save your image as a high-quality .png. .png files are <a href="https://en.wikipedia.org/wiki/Raster_graphics">raster graphics</a>. Raster based images store actual pixel values so they cannot be infinitely zoomed. They lose quality at high magnification. Consider at least a dpi of 300 when saving .pngs.</li>
-<li>Vector graphics are also editable using a program like <a href="https://inkscape.org/">Inkscape</a>. Often, you may need to add some custom color or annotations using an illustrator program. Vector graphics allow you to do this.</li>
+<li>Vector graphics are also editable using a program like <a href="https://inkscape.org/">Inkscape</a> <span class="citation" data-cites="inkscape">(<a href="references.html#ref-inkscape" role="doc-biblioref">Inkscape Project n.d.</a>)</span>. Often, you may need to add some custom color or annotations using an illustrator program. Vector graphics allow you to do this.</li>
 </ul>
 </section>
 <section id="resources" class="level2">
@@ -558,14 +577,43 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li><a href="https://ggplot2.tidyverse.org/index.html?q=geom_point()#learning-ggplot2">Learning ggplot</a></li>
 <li><a href="https://ggplot2-book.org/">ggplot2 Book</a></li>
-<li><a href="https://rkabacoff.github.io/datavis/">Modern Data Visualization with R</a></li>
+<li><a href="https://rkabacoff.github.io/datavis/">Modern Data Visualization with R</a> <span class="citation" data-cites="kabacoff2024dataviz">(<a href="references.html#ref-kabacoff2024dataviz" role="doc-biblioref">Kabacoff 2024</a>)</span></li>
 <li><a href="https://r4ds.had.co.nz/data-visualisation.html">R for Data Science Data Viz chapter</a></li>
-<li><a href="https://clauswilke.com/dataviz/">Fundamentals of Data Visualization</a></li>
+<li><a href="https://clauswilke.com/dataviz/">Fundamentals of Data Visualization</a> <span class="citation" data-cites="wilke2019dataviz">(<a href="references.html#ref-wilke2019dataviz" role="doc-biblioref">Wilke 2019</a>)</span></li>
 <li><a href="https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/">The Visual Display of Quantitative Information</a></li>
 <li><a href="https://r-graph-gallery.com/">R Graph Gallery</a></li>
 </ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-gelman2013infovis" class="csl-entry" role="doc-biblioentry">
+Gelman, Andrew, and Antony Unwin. 2013. <span>“<span class="nocase">Infovis and Statistical Graphics: Different Goals, Different Looks</span>.”</span> <em>Journal of Computational and Graphical Statistics</em> 22 (1): 2–28. <a href="https://doi.org/10.1080/10618600.2012.761137">https://doi.org/10.1080/10618600.2012.761137</a>.
+</div>
+<div id="ref-inkscape" class="csl-entry" role="doc-biblioentry">
+Inkscape Project. n.d. <span>“<span>Inkscape</span>.”</span> Accessed December 23, 2026. <a href="https://inkscape.org/">https://inkscape.org/</a>.
+</div>
+<div id="ref-kabacoff2024dataviz" class="csl-entry" role="doc-biblioentry">
+Kabacoff, Robert. 2024. <em><span class="nocase">Modern Data Visualization with R</span></em>. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9781003299271">https://doi.org/10.1201/9781003299271</a>.
+</div>
+<div id="ref-rcolorbrewer" class="csl-entry" role="doc-biblioentry">
+Neuwirth, Erich. 2022. <em><span>RColorBrewer: ColorBrewer Palettes</span></em>. <a href="https://doi.org/10.32614/CRAN.package.RColorBrewer">https://doi.org/10.32614/CRAN.package.RColorBrewer</a>.
+</div>
+<div id="ref-tufte2001visual" class="csl-entry" role="doc-biblioentry">
+Tufte, Edward R. 2001. <em><span class="nocase">The Visual Display of Quantitative Information</span></em>. 2nd ed. Graphics Press. <a href="https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/">https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/</a>.
+</div>
+<div id="ref-wickham2016ggplot2" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley. 2016. <em><span class="nocase">ggplot2</span></em>. Springer International Publishing. <a href="https://doi.org/10.1007/978-3-319-24277-4">https://doi.org/10.1007/978-3-319-24277-4</a>.
+</div>
+<div id="ref-scales" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley, Thomas Lin Pedersen, and Dana Seidel. 2025. <em><span class="nocase">scales: Scale Functions for Visualization</span></em>. <a href="https://doi.org/10.32614/CRAN.package.scales">https://doi.org/10.32614/CRAN.package.scales</a>.
+</div>
+<div id="ref-wilke2019dataviz" class="csl-entry" role="doc-biblioentry">
+Wilke, Claus O. 2019. <em><span class="nocase">Fundamentals of Data Visualization</span></em>. O’Reilly Media. <a href="https://clauswilke.com/dataviz/">https://clauswilke.com/dataviz/</a>.
+</div>
+<div id="ref-wilkinson2005grammar" class="csl-entry" role="doc-biblioentry">
+Wilkinson, Leland. 2005. <em><span class="nocase">The Grammar of Graphics</span></em>. Springer New York. <a href="https://doi.org/10.1007/0-387-28695-0">https://doi.org/10.1007/0-387-28695-0</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

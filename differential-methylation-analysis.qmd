@@ -3,7 +3,7 @@
 Welcome! In this tutorial, we’ll walk through the common steps of differential methylation analysis.
 
 ## Download the data
-First we will download the data from ["GSE86297"](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86297).
+First we will download the data from ["GSE86297"](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86297) [@gahurova2017oocytes].
 
 This study investigates the onset and progression of de novo methylation. Growing oocytes
 from pre-pubertal mouse ovaries (post-natal days 7-18) were isolated and sorted into the following,
@@ -47,7 +47,7 @@ wget https://github.com/coriell-research/2025-coriell-summer-internship/raw/refs
 
 ## The Bismark cov.txt.gz output format
 
-The Bismark coverage files include the data for each sample representing methylation in the CpG context. These files will contain 6 columns describing the: chromosome, start position, end position, methylation proportion in percentage, number of methylated C's, and the number of unmethylated C's.
+The Bismark coverage files [@krueger2011bismark] include the data for each sample representing methylation in the CpG context. These files will contain 6 columns describing the: chromosome, start position, end position, methylation proportion in percentage, number of methylated C's, and the number of unmethylated C's.
 
 ```{r, echo=TRUE, eval=FALSE}
 s1 <- read.delim(
@@ -71,7 +71,7 @@ V1 V2 V3 V4 V5 V6
 ```
 
 ## Reading in the data
-To read in the data, we can use edgeR's helper function `readBismark2DGE`
+To read in the data, we can use edgeR's helper function `readBismark2DGE` [@chen2018methylation; @chen2025edger4]
 
 ```{r, echo=TRUE, eval=FALSE}
 md <- read.table("/path/to/metadata/MethylationMetadata.csv", sep = ",", header = TRUE)
@@ -188,7 +188,7 @@ for (i in seq_len(ncol(Me))) {
 
 ![Histogram of Coverage](images/hist-cov.png)
 
-To observe sample concordance you can use the `plot_cor_pairs` function in the `coriell` package.
+To observe sample concordance you can use the `plot_cor_pairs` function in the `coriell` package [@coriell].
 ```{r, echo=TRUE, eval=FALSE}
 coriell::plot_cor_pairs(Me/Coverage, cex_labels = 1)
 ```
@@ -196,7 +196,7 @@ coriell::plot_cor_pairs(Me/Coverage, cex_labels = 1)
 
 ## Data Exploration
 
-The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found ["here"](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587). An M-value is calculated by taking the log of the ratio of methylated and unmethylated C's. This is equivalent to the difference between the methylated and unmethylated C's on the log-scale. A prior count of 2 is added to avoid taking the log of zero.
+The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found ["here"](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587) [@du2010mvalue]. An M-value is calculated by taking the log of the ratio of methylated and unmethylated C's. This is equivalent to the difference between the methylated and unmethylated C's on the log-scale. A prior count of 2 is added to avoid taking the log of zero.
 ```{r, echo=TRUE, eval=FALSE}
 Me <- y$counts[, y$samples$methylation == "Me"]
 Un <- y$counts[, y$samples$methylation == "Un"]
@@ -204,7 +204,7 @@ M <- log2(Me + 2) - log2(Un + 2)
 colnames(M) <- md$Source
 ```
 
-We can now use these M-values to generate a PCA biplot using the `PCAtools` package.
+We can now use these M-values to generate a PCA biplot using the `PCAtools` package [@pcatools].
 ```{r, echo=TRUE, eval=FALSE}
 pca <- PCAtools::pca(
   M,
@@ -305,7 +305,7 @@ Levels      Group60vs40 Group50vs40
 The top set of most significant DM CpG loci can be examined with topTags. Here, positive log-fold
 changes represent CpG sites that have higher methylation level in the 60-65μm group com-
 pared to the 40-45μm group. Multiplicity correction is performed by applying the Benjamini-
-Hochberg method on the p-values, to control the false discovery rate (FDR).
+Hochberg method on the p-values [@benjamini1995fdr], to control the false discovery rate (FDR).
 
 ```{r, echo=TRUE, eval=FALSE}
 topTags(qlf)

@@ -5,7 +5,7 @@ scientist. We use graphs, instead of tables for instance, to clearly communicate
 patterns, trends, and comparisons in data in a way that is inherently more 
 interesting and informative than numbers in a grid. 
 
-Edward Tufte's, "The Visual Display of Quantitative Information", is probably
+Edward Tufte's, "The Visual Display of Quantitative Information" [@tufte2001visual], is probably
 the most famous text in all of data visualization (I'm guessing). In this text, 
 Tufte outlines a theory of graphics and provides extensive detail regarding 
 techniques for displaying data that maximizes clarity, precision, and 
@@ -22,7 +22,7 @@ efficiency. Tufte describes *graphical excellence* by the following points:
 > * be closely integrated with the statistical and verbal descriptions of the dataset
 
 These points describe *how* to make good visualizations. However, some 
-visualizations are clearly better than others. Take a look at [this](https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf) presentation by Andrew Gelman and Antony Unwin. Here, they describe what makes some 
+visualizations are clearly better than others. Take a look at [this](https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf) presentation by Andrew Gelman and Antony Unwin [@gelman2013infovis]. Here, they describe what makes some 
 visualizations effective vs. what makes others ineffective and distracting. I 
 think the main conclusion comes down to design vs decoration. Effective data 
 visualizations are intentionally designed to communicate a point in the 
@@ -49,11 +49,11 @@ display of information remains the same.
 
 ## Plotting with `ggplot2`
 
-We'll use the [ggplot2](https://ggplot2.tidyverse.org/) R package to 
+We'll use the [ggplot2](https://ggplot2.tidyverse.org/) R package [@wickham2016ggplot2] to 
 start creating effective visualizations. `ggplot2` works in a way that can feel
 a little strange at first, especially if you're used to creating plots in Python
 with `matplotlib`, for example. `ggplot2` implements ideas from Leland Wilkinson's 
-["Grammar of Graphics"](https://link.springer.com/book/10.1007/0-387-28695-0). 
+["Grammar of Graphics"](https://link.springer.com/book/10.1007/0-387-28695-0) [@wilkinson2005grammar]. 
 `ggplot2` breaks down a graphic into several key components that can be combined 
 in a layered fashion. These core components typically include:
 
@@ -224,7 +224,7 @@ The density of the points could also be summarized. For example, explore
 
 Let's make a final version of this plot by cleaning up the background, axes, and 
 titles. We'll add a trendline to emphasize the relationship and we'll also use a
-function to transform the y-axis to dollar format.
+function to transform the y-axis to dollar format [@scales].
 
 ```{r}
 ggplot(diamonds[random_rows, ], aes(carat, price)) +
@@ -264,7 +264,7 @@ ggplot(economics, aes(date, unemploy)) +
 ```
 
 We can also explore adding multiple colors to the plot to compare values. 
-Another useful technique is to add the legend to the plot area. 
+Another useful technique is to add the legend to the plot area [@rcolorbrewer]. 
 
 ```{r}
 econ_2 <- economics_long[!economics_long$variable %in% c("pce", "pop"), ]
@@ -377,7 +377,7 @@ images that will be used in Word docs, save your image as a high-quality .png.
 Raster based images store actual pixel values so they cannot be infinitely 
 zoomed. They lose quality at high magnification. Consider at least a dpi of 300 
 when saving .pngs.
-- Vector graphics are also editable using a program like [Inkscape](https://inkscape.org/). 
+- Vector graphics are also editable using a program like [Inkscape](https://inkscape.org/) [@inkscape]. 
 Often, you may need to add some custom color or annotations using an illustrator 
 program. Vector graphics allow you to do this.
 
@@ -385,8 +385,8 @@ program. Vector graphics allow you to do this.
 
 - [Learning ggplot](https://ggplot2.tidyverse.org/index.html?q=geom_point()#learning-ggplot2)
 - [ggplot2 Book](https://ggplot2-book.org/)
-- [Modern Data Visualization with R](https://rkabacoff.github.io/datavis/)
+- [Modern Data Visualization with R](https://rkabacoff.github.io/datavis/) [@kabacoff2024dataviz]
 - [R for Data Science Data Viz chapter](https://r4ds.had.co.nz/data-visualisation.html)
-- [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/)
+- [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) [@wilke2019dataviz]
 - [The Visual Display of Quantitative Information](https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/)
 - [R Graph Gallery](https://r-graph-gallery.com/)

@@ -2,68 +2,68 @@
 
 ## R General:
 
-* [R For Data Science](https://r4ds.had.co.nz/)
-* [fasteR](https://github.com/matloff/fasteR)
-* [The R Inferno](https://www.burns-stat.com/pages/Tutor/R_inferno.pdf)
-* [Advanced R 2nd Edition](https://adv-r.hadley.nz/)
+* [R For Data Science](https://r4ds.had.co.nz/) [@wickham2023r4ds]
+* [fasteR](https://github.com/matloff/fasteR) [@matloff_faster]
+* [The R Inferno](https://www.burns-stat.com/pages/Tutor/R_inferno.pdf) [@burns2011inferno]
+* [Advanced R 2nd Edition](https://adv-r.hadley.nz/) [@wickham2019advr]
 * [Advanced R 1st Edition](http://adv-r.had.co.nz/)
-* [Mastering Shiny](https://mastering-shiny.org/)
-* [Production Grade Shiny Apps](https://engineering-shiny.org/)
-* [R Packages Book](https://r-pkgs.org/)
+* [Mastering Shiny](https://mastering-shiny.org/) [@wickham2021shiny]
+* [Production Grade Shiny Apps](https://engineering-shiny.org/) [@fay2021shiny]
+* [R Packages Book](https://r-pkgs.org/) [@wickham2023rpkgs]
 
 ## Bioinformatics:
 
-* [DESeq2 workflow](https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html)
-* [edgeR workflow](https://bioconductor.org/packages/release/workflows/vignettes/RnaSeqGeneEdgeRQL/inst/doc/edgeRQL.html)
-* [csaw book for ChIP/ATAC seq](https://bioconductor.org/books/release/csawBook/)
-* [Orchestrating Single cell Analysis with Bioconductor](https://bioconductor.org/books/release/OSCA/)
-* [Single Cell Best Practices book](https://www.sc-best-practices.org/preamble.html)
+* [DESeq2 workflow](https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html) [@love2014deseq2]
+* [edgeR workflow](https://bioconductor.org/packages/release/workflows/vignettes/RnaSeqGeneEdgeRQL/inst/doc/edgeRQL.html) [@chen2016reads]
+* [csaw book for ChIP/ATAC seq](https://bioconductor.org/books/release/csawBook/) [@lun_csawbook]
+* [Orchestrating Single cell Analysis with Bioconductor](https://bioconductor.org/books/release/OSCA/) [@amezquita2020osca]
+* [Single Cell Best Practices book](https://www.sc-best-practices.org/preamble.html) [@heumos2023singlecell]
 * [Guide to creating design matrices](https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/designmatrices.html)
-* [Orchestrating Microbiome Analysis in R](https://microbiome.github.io/OMA/docs/devel/)
-* [QIIME2 for microbiome analysis](https://qiime2.org/)
+* [Orchestrating Microbiome Analysis in R](https://microbiome.github.io/OMA/docs/devel/) [@lahti_oma]
+* [QIIME2 for microbiome analysis](https://qiime2.org/) [@bolyen2019qiime2]
 * [Bioconductor Awesome Lists](https://blog.bioconductor.org/posts/2022-10-22-awesome-lists/)
-* [ATAC-seq pipeline](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/s13072-020-00342-y)
+* [ATAC-seq pipeline](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/s13072-020-00342-y) [@reske2020atac]
 * [Intro to RNAseq](https://alexslemonade.github.io/refinebio-examples/03-rnaseq/00-intro-to-rnaseq.html)
 * [Fred Hutch Bioinfo Primer book](https://hutchdatascience.org/Choosing_Genomics_Tools/introduction.html)
-* [Analyzing CRISPR screens with edgeR](https://bookdown.org/goknurginer/Analysing-CRISPR-screens-with-edgeR/)
+* [Analyzing CRISPR screens with edgeR](https://bookdown.org/goknurginer/Analysing-CRISPR-screens-with-edgeR/) [@giner_crispr]
 
 ## Statistics:
 
-* [Modern Statistics for Modern Biology](https://web.stanford.edu/class/bios221/book/): I use this all the time
-* [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/): Highly recommend
-* [Regression and Other Stories](https://avehtari.github.io/ROS-Examples/): Read this book
+* [Modern Statistics for Modern Biology](https://web.stanford.edu/class/bios221/book/) [@holmes2019msmb]: I use this all the time
+* [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) [@mcelreath2020rethinking]: Highly recommend
+* [Regression and Other Stories](https://avehtari.github.io/ROS-Examples/) [@gelman2020ros]: Read this book
 * [What does a statistical method assume](https://www.fharrell.com/post/assume/): Read this blog
 * [Andrew Gelman’s Blog](https://statmodeling.stat.columbia.edu/)
-* [Regression Modeling Strategies Course Notes](https://hbiostat.org/doc/rms/book/)
-* [Biostatistics for Biomedical Research](https://hbiostat.org/bbr/)
-* [Introduction to modern statistics](https://openintro-ims2.netlify.app/)
-* [The basics of Bayesian statistics](https://statswithr.github.io/book/the-basics-of-bayesian-statistics.html)
+* [Regression Modeling Strategies Course Notes](https://hbiostat.org/doc/rms/book/) [@harrell2015rms]
+* [Biostatistics for Biomedical Research](https://hbiostat.org/bbr/) [@harrell_bbr]
+* [Introduction to modern statistics](https://openintro-ims2.netlify.app/) [@cetinkaya_ims]
+* [The basics of Bayesian statistics](https://statswithr.github.io/book/the-basics-of-bayesian-statistics.html) [@clyde_bayes]
 * [Hidden Markov Models in R](https://a-little-book-of-r-for-bioinformatics.readthedocs.io/en/latest/src/chapter10.html)
-* [Review of recommendations for variable selection](https://onlinelibrary.wiley.com/doi/10.1002/bimj.201700067)
-* [Imputation methods](https://stefvanbuuren.name/fimd/)
+* [Review of recommendations for variable selection](https://onlinelibrary.wiley.com/doi/10.1002/bimj.201700067) [@heinze2018selection]
+* [Imputation methods](https://stefvanbuuren.name/fimd/) [@vanbuuren2018fimd]
 * [How to read PCA plots](https://www.nxn.se/valent/2017/6/12/how-to-read-pca-plots)
 
 ## Programming general:
 
-* [Advanced Bash scripting](https://tldp.org/LDP/abs/html/index.html) (old http link)
+* [Advanced Bash scripting](https://tldp.org/LDP/abs/html/index.html) [@cooper_abs] (old http link)
 * [minimal safe bash script template](https://betterdev.blog/minimal-safe-bash-script-template/)
-* [Effective Shell](https://effective-shell.com/)
+* [Effective Shell](https://effective-shell.com/) [@kerr_shell]
 * [Software Carpentry on Automation and Make](https://swcarpentry.github.io/make-novice/)
-* [Modern C](https://inria.hal.science/hal-02383654)
-* [Assembly Language](https://github.com/pkivolowitz/asm_book)
+* [Modern C](https://inria.hal.science/hal-02383654) [@gustedt2025modernc]
+* [Assembly Language](https://github.com/pkivolowitz/asm_book) [@kivolowitz_asm]
 * [Programming Paradigms](https://www.youtube.com/playlist?list=PL9D558D49CA734A02): watch this and you’ll understand how programming generally works
 * [GNU C Language manual](https://github.com/VernonGrant/gnu-c-language-manual/blob/main/markdown/index.md)
 
 ## Mathematics:
 
 * [Understanding Mathematics](https://www.math.utah.edu/~alfeld/math.html)
-* [Programmer’s introduction to mathematics](https://pimbook.org/)
+* [Programmer’s introduction to mathematics](https://pimbook.org/) [@kun_pim]
 * [Math pronunciation guide](https://par.cse.nsysu.edu.tw/link/math-pronunciation.pdf)
 
 ## ML/AI:
 
 * [Generative AI for beginners](https://microsoft.github.io/generative-ai-for-beginners/#/)
-* [Understanding Deep Learning](https://udlbook.github.io/udlbook/)
+* [Understanding Deep Learning](https://udlbook.github.io/udlbook/) [@prince2023udl]
 * [Google ML Course](https://developers.google.com/machine-learning)
 
 ## Misc:

@@ -83,6 +83,25 @@ code span.st { color: #4070a0; } /* String */
 code span.va { color: #19177c; } /* Variable */
 code span.vs { color: #4070a0; } /* VerbatimString */
 code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
 </style>
 
 
@@ -230,8 +249,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#quick-note-todo" id="toc-quick-note-todo" class="nav-link active" data-scroll-target="#quick-note-todo">Quick note (TODO)</a></li>
-  <li><a href="#why-care-about-data-management" id="toc-why-care-about-data-management" class="nav-link" data-scroll-target="#why-care-about-data-management">Why care about data management?</a></li>
+  <li><a href="#why-care-about-data-management" id="toc-why-care-about-data-management" class="nav-link active" data-scroll-target="#why-care-about-data-management">Why care about data management?</a></li>
   <li><a href="#file-management" id="toc-file-management" class="nav-link" data-scroll-target="#file-management">File Management</a>
   <ul class="collapse">
   <li><a href="#file-types-and-file-names" id="toc-file-types-and-file-names" class="nav-link" data-scroll-target="#file-types-and-file-names">File types and file names</a></li>
@@ -302,13 +320,9 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </header>
 
 <p>Science requires reproducibility, not only to ensure that your results are generalizable but also to make your life easier. One overlooked aspect of learning data science is creating consistent and clear organization of your projects and learning how to keep your data safe and easily searchable.</p>
-<section id="quick-note-todo" class="level2">
-<h2 class="anchored" data-anchor-id="quick-note-todo">Quick note (TODO)</h2>
-<p><strong>Citations incoming</strong>. Please note that much of this document does not contain original material. References are listed at the end of the chapter (I still need to get my .bib files in order to give proper attribution).</p>
-</section>
 <section id="why-care-about-data-management" class="level2">
 <h2 class="anchored" data-anchor-id="why-care-about-data-management">Why care about data management?</h2>
-<p>Computing is now an essential part of research. This is outlined beautifully in the paper, <a href="https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.2002050">“All biology is computational biology”</a> by Florian Markowetz. Data is getting bigger and bigger and we need to be equipped with the tools for storing, manipulating, and communicating insights derived from it. However, most researchers are never taught good computational practices. Computational best practices are imperative. Implementing best (or good enough) practices can improve reproducibility, ensure correctness, and increase efficiency.</p>
+<p>Computing is now an essential part of research. This is outlined beautifully in the paper, <a href="https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.2002050">“All biology is computational biology”</a> by Florian Markowetz <span class="citation" data-cites="markowetz2017biology">(<a href="references.html#ref-markowetz2017biology" role="doc-biblioref">Markowetz 2017</a>)</span>. Data is getting bigger and bigger and we need to be equipped with the tools for storing, manipulating, and communicating insights derived from it. However, most researchers are never taught good computational practices. Computational best practices are imperative. Implementing best (or good enough) practices <span class="citation" data-cites="wilson2017practices">(<a href="references.html#ref-wilson2017practices" role="doc-biblioref">Wilson et al. 2017</a>)</span> can improve reproducibility, ensure correctness, and increase efficiency.</p>
 </section>
 <section id="file-management" class="level1">
 <h1>File Management</h1>
@@ -320,7 +334,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="file-types-and-file-names" class="level2">
 <h2 class="anchored" data-anchor-id="file-types-and-file-names">File types and file names</h2>
 <p>As a data scientist you’ll be dealing with a lot of files but have you ever considered <em>what</em> a file is? Files come in all shapes and formats. Some are very application specific and require specialized programs to open. For example, consider <a href="https://en.wikipedia.org/wiki/DICOM">DICOM</a> files that are used to store and manipulate radiology data. Luckily, in bioinformatics we tend to deal mainly with simple, plain text files, most often. Plain text files are typically designed to be both human and machine-readable. If you have the choice of saving any data, you should know that some formats will make your life easier. Certain file formats like TXT, CSV, TSV, JSON, and YAML are standard plain text file formats that are easy to share and easy to open and manipulate. Because of this, you should prefer to store your data in machine-readable formats. Avoid .xlsx files for storing data. Prefer TXT, CSV, TSV, JSON, YAML, and HDF5.</p>
-<p>If you have very large text files then you can use compression utilities to save space. Most bioinformatics software is designed to work well with gzip compressed data. <code>gzip</code> is a relatively old compression format. You could also consider using <code>xz</code> as a means to compress your data - just know that <code>xz</code> compression is less supported across tools.</p>
+<p>If you have very large text files then you can use compression utilities to save space. Most bioinformatics software is designed to work well with gzip compressed data. <code>gzip</code> <span class="citation" data-cites="gzip">(<a href="references.html#ref-gzip" role="doc-biblioref">Gailly and Adler n.d.</a>)</span> is a relatively old compression format. You could also consider using <code>xz</code> <span class="citation" data-cites="xz">(<a href="references.html#ref-xz" role="doc-biblioref">The Tukaani Project n.d.</a>)</span> as a means to compress your data - just know that <code>xz</code> compression is less supported across tools.</p>
 </section>
 <section id="file-naming" class="level2">
 <h2 class="anchored" data-anchor-id="file-naming">File naming</h2>
@@ -389,7 +403,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="create-analysis-friendly-data---tidy-data" class="level2">
 <h2 class="anchored" data-anchor-id="create-analysis-friendly-data---tidy-data">Create analysis friendly data - tidy data</h2>
-<p>The term <a href="https://vita.had.co.nz/papers/tidy-data.html">tidy data</a> was defined by Hadley Wickham to describe data which is amenable to downstream analysis. Most people are familiar with performing a quick and dirty data analysis in a program like Excel. You may have also used some of Excel’s fancy features for coloring cells, adding bold and underlines to text, and formatting cells with other decorations. All of this tends to just be extra fluff. If you format your data properly then it will be much easier to perform downstream analysis on and will not require the use of extra decorations. This is true even in Excel!</p>
+<p>The term <a href="https://vita.had.co.nz/papers/tidy-data.html">tidy data</a> <span class="citation" data-cites="wickham2014tidy">(<a href="references.html#ref-wickham2014tidy" role="doc-biblioref">Wickham 2014</a>)</span> was defined by Hadley Wickham to describe data which is amenable to downstream analysis. Most people are familiar with performing a quick and dirty data analysis in a program like Excel. You may have also used some of Excel’s fancy features for coloring cells, adding bold and underlines to text, and formatting cells with other decorations. All of this tends to just be extra fluff. If you format your data properly then it will be much easier to perform downstream analysis on and will not require the use of extra decorations. This is true even in Excel!</p>
 <p>To conform to the requirements of being <em>tidy</em>, the data should follow some simple principles:</p>
 <ol type="1">
 <li>Each variable must have its own column.</li>
@@ -416,14 +430,14 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p><strong>Pro-tip</strong></p>
-<p><code>data.frame</code> like objects can be stored and retrieved efficiently using the Apache Arrow format instead of CSV files. The .parquet format is a cross-platform data.frame oriented format that can make it easier and quicker to move data between programming languages.</p>
+<p><code>data.frame</code> like objects can be stored and retrieved efficiently using the Apache Arrow format <span class="citation" data-cites="arrow">(<a href="references.html#ref-arrow" role="doc-biblioref">Richardson et al. 2019</a>)</span> instead of CSV files. The .parquet format is a cross-platform data.frame oriented format that can make it easier and quicker to move data between programming languages.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">read_parquet</span>(<span class="st">"path/to/file.parquet"</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>arrow<span class="sc">::</span><span class="fu">write_parquet</span>(df, <span class="st">"path/to/different_file.parquet"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>see <a href="https://arrow.apache.org/docs/r/index.html">R arrow</a> for more details. There’s also the <a href="https://nanoparquet.r-lib.org/">nanoparquet</a> package which provides a light weight reader/writer for parquet files. The <a href="https://www.fstpackage.org/">fst</a> R package is another interesting option for serializing data.frames in R.</p>
+<p>see <a href="https://arrow.apache.org/docs/r/index.html">R arrow</a> for more details. There’s also the <a href="https://nanoparquet.r-lib.org/">nanoparquet</a> package <span class="citation" data-cites="nanoparquet">(<a href="references.html#ref-nanoparquet" role="doc-biblioref">Csárdi and Mühleisen 2024</a>)</span> which provides a light weight reader/writer for parquet files. The <a href="https://www.fstpackage.org/">fst</a> R package <span class="citation" data-cites="fst">(<a href="references.html#ref-fst" role="doc-biblioref">Klik 2017</a>)</span> is another interesting option for serializing data.frames in R.</p>
 </section>
 <section id="untidy-data" class="level2">
 <h2 class="anchored" data-anchor-id="untidy-data">Untidy(?) data</h2>
-<p>Some data formats are not amenable to the ‘tidy’ structure, i.e.&nbsp;they’re just not best represented as long tables. For example, large/sparse matrices, geo-spatial data, R objects, etc. The lesson here is to store data in the format that is most appropriate for the data. For example, don’t convert a matrix to a long format and save as a tsv file! Save it as an <code>.rds</code> file instead. Large matrices can also be efficiently stored as <a href="https://cran.r-project.org/web/packages/hdf5r/vignettes/hdf5r.html">HDF5 files</a>. Sparse matrices can be saved and accessed efficiently using the <a href="https://matrix.r-forge.r-project.org/">Matrix</a> package in R. And if you are accessing the same data often, consider storing as a <a href="https://www.sqlite.org/index.html">SQLite</a> or <a href="https://duckdb.org/">duckdb</a> database and accessing with <a href="https://dbplyr.tidyverse.org/">dbplyr</a> or <a href="https://www.sqlalchemy.org/">sqlalchemy</a> in Python. The main point is don’t force data into a format that you’re familiar with only because you’re familiar with that format. This will often lead to large file sizes and inefficient performance.</p>
+<p>Some data formats are not amenable to the ‘tidy’ structure, i.e.&nbsp;they’re just not best represented as long tables. For example, large/sparse matrices, geo-spatial data, R objects, etc. The lesson here is to store data in the format that is most appropriate for the data. For example, don’t convert a matrix to a long format and save as a tsv file! Save it as an <code>.rds</code> file instead. Large matrices can also be efficiently stored as <a href="https://cran.r-project.org/web/packages/hdf5r/vignettes/hdf5r.html">HDF5 files</a> <span class="citation" data-cites="hdf5 hdf5r">(<a href="references.html#ref-hdf5" role="doc-biblioref">The HDF Group n.d.</a>; <a href="references.html#ref-hdf5r" role="doc-biblioref">Hoefling and Annau 2017</a>)</span>. Sparse matrices can be saved and accessed efficiently using the <a href="https://matrix.r-forge.r-project.org/">Matrix</a> package <span class="citation" data-cites="matrix">(<a href="references.html#ref-matrix" role="doc-biblioref">Bates, Maechler, and Jagan 2026</a>)</span> in R. And if you are accessing the same data often, consider storing as a <a href="https://www.sqlite.org/index.html">SQLite</a> <span class="citation" data-cites="sqlite">(<a href="references.html#ref-sqlite" role="doc-biblioref">SQLite Consortium n.d.</a>)</span> or <a href="https://duckdb.org/">duckdb</a> <span class="citation" data-cites="raasveldt2019duckdb">(<a href="references.html#ref-raasveldt2019duckdb" role="doc-biblioref">Raasveldt and Mühleisen 2019</a>)</span> database and accessing with <a href="https://dbplyr.tidyverse.org/">dbplyr</a> <span class="citation" data-cites="dbplyr">(<a href="references.html#ref-dbplyr" role="doc-biblioref">Wickham, Girlich, and Ruiz 2026</a>)</span> or <a href="https://www.sqlalchemy.org/">sqlalchemy</a> <span class="citation" data-cites="sqlalchemy">(<a href="references.html#ref-sqlalchemy" role="doc-biblioref">Bayer n.d.</a>)</span> in Python. The main point is don’t force data into a format that you’re familiar with only because you’re familiar with that format. This will often lead to large file sizes and inefficient performance.</p>
 </section>
 <section id="save-and-lock-all-raw-data" class="level2">
 <h2 class="anchored" data-anchor-id="save-and-lock-all-raw-data">Save and lock all raw data</h2>
@@ -438,7 +452,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p>You can use soft links. A powerful way of finding and linking files can be done with <code>find</code></p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Link all fastq files to a local directory</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> /path/to/fq/files <span class="at">-name</span> <span class="st">"*.fq.gz"</span> <span class="at">-exec</span> ln <span class="at">-s</span> {} . <span class="dt">\;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>If using R, you can also sometimes specify a URL in place of a file path for certain functions.</p>
+<p>If using R, you can also sometimes specify a URL in place of a file path for certain functions <span class="citation" data-cites="lawrence2009rtracklayer">(<a href="references.html#ref-lawrence2009rtracklayer" role="doc-biblioref">Lawrence, Gentleman, and Carey 2009</a>)</span>.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Avoid downloading a large GTF file - reads GTF directly into memory</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">"https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_44/gencode.v44.annotation.gtf.gz"</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>gtf <span class="ot">&lt;-</span> rtracklayer<span class="sc">::</span><span class="fu">import</span>(url)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -458,7 +472,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="use-the-3-2-1-rule" class="level3">
 <h3 class="anchored" data-anchor-id="use-the-3-2-1-rule">Use the 3-2-1 rule:</h3>
 <ul>
-<li>Keep 3 copies of any important file: 1 primary and 2 backups.</li>
+<li>Keep 3 copies of any important file: 1 primary and 2 backups <span class="citation" data-cites="ruggiero2012backup">(<a href="references.html#ref-ruggiero2012backup" role="doc-biblioref">Ruggiero and Heckathorn 2012</a>)</span>.</li>
 <li>Keep the files on 2 different media types to protect against different types of hazards.</li>
 <li>Store 1 copy offsite (e.g., outside your home or business facility).</li>
 </ul>
@@ -478,7 +492,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="project-structure" class="level2">
 <h2 class="anchored" data-anchor-id="project-structure">Project structure</h2>
-<p>One of the most useful changes that you can make to your workflow is to create a consistent folder structure for all of your analyses and stick with it. Coming up with a consistent and generalizable structure can be challenging at first but some general guidelines are presented <a href="https://web.stanford.edu/~gentzkow/research/CodeAndData.pdf">here</a> and <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424">here</a></p>
+<p>One of the most useful changes that you can make to your workflow is to create a consistent folder structure for all of your analyses and stick with it. Coming up with a consistent and generalizable structure can be challenging at first but some general guidelines are presented <a href="https://web.stanford.edu/~gentzkow/research/CodeAndData.pdf">here</a> <span class="citation" data-cites="gentzkow2014code">(<a href="references.html#ref-gentzkow2014code" role="doc-biblioref">Gentzkow and Shapiro 2014</a>)</span> and <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424">here</a> <span class="citation" data-cites="noble2009projects">(<a href="references.html#ref-noble2009projects" role="doc-biblioref">Noble 2009</a>)</span></p>
 <p>First of all, when beginning a new project, you should have some way of naming your projects. One good way of naming projects is to give each project a descriptive name and append the date the project was started. For example, <code>brca_rnaseq_2023-11-09/</code> is better than <code>rnaseq_data/</code>. In six months when a collaborator wants their old BRCA data re-analyzed you’ll thank yourself for timestamping the project folder and giving it a descriptive name.</p>
 <p>My personal structure for <strong>every</strong> project looks like:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>20260515_my-descriptive-project-name/</span>
@@ -499,7 +513,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li><code>scripts/</code> contains all analysis scripts numbered in their order of execution. Synchronize the script names with the results they produce.</li>
 </ul>
 <p><strong>Pro-tip</strong></p>
-<p>If using R/Positron/RStudio, include an <code>.Rproj</code> file at the top level of your directory. Doing this enables you to use the <a href="https://here.r-lib.org/">here</a> package to reference data within your project in a relative fashion. For example, you can more easily save data with:</p>
+<p>If using R/Positron/RStudio, include an <code>.Rproj</code> file at the top level of your directory. Doing this enables you to use the <a href="https://here.r-lib.org/">here</a> package <span class="citation" data-cites="here">(<a href="references.html#ref-here" role="doc-biblioref">Müller 2025</a>)</span> to reference data within your project in a relative fashion. For example, you can more easily save data with:</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_volcano</span>(...)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="fu">here</span>(<span class="st">"results"</span>, <span class="st">"figures"</span>, <span class="st">"04"</span>, <span class="st">"volcano-plots.png"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
@@ -508,8 +522,8 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <h1>Tracking Changes</h1>
 <section id="record-all-steps-used-to-generate-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="record-all-steps-used-to-generate-the-data">Record all steps used to generate the data</h2>
-<p>Always document all steps you used to generate the data that’s present in your projects. This can be as simple as a README with some comments and a <code>wget</code> command or as complex as a <a href="https://snakemake.readthedocs.io/en/stable/index.html">snakemake</a> workflow. The point is, be sure you can track down the exact source of every file that you created or downloaded.</p>
-<p>For example, a README documenting the creation of the files needed to generate a reference index might look like:</p>
+<p>Always document all steps you used to generate the data that’s present in your projects. This can be as simple as a README with some comments and a <code>wget</code> command or as complex as a <a href="https://snakemake.readthedocs.io/en/stable/index.html">snakemake</a> workflow <span class="citation" data-cites="molder2021snakemake">(<a href="references.html#ref-molder2021snakemake" role="doc-biblioref">Mölder et al. 2021</a>)</span>. The point is, be sure you can track down the exact source of every file that you created or downloaded.</p>
+<p>For example, a README documenting the creation of the files needed to generate a reference index might look like <span class="citation" data-cites="mudge2025gencode patro2017salmon">(<a href="references.html#ref-mudge2025gencode" role="doc-biblioref">Mudge et al. 2024</a>; <a href="references.html#ref-patro2017salmon" role="doc-biblioref">Patro et al. 2017</a>)</span>:</p>
 <div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Transcripts:</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> http://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_38/gencode.v38.transcripts.fa.gz</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -528,7 +542,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">01_download.sh</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">02_process.py</span></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">03_makeFigures.R</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>You can also include a runner script that will execute all of the above. Or, for more consistent workflows, use a workflow manager like <a href="https://training.nextflow.io/">Nextflow</a>, <a href="https://snakemake.readthedocs.io/en/stable/">Snakemake</a>, <a href="https://openwdl.org/">WDL</a>, or good ole’ <a href="https://swcarpentry.github.io/make-novice/">GNU Make</a></p>
+<p>You can also include a runner script that will execute all of the above. Or, for more consistent workflows, use a workflow manager like <a href="https://training.nextflow.io/">Nextflow</a> <span class="citation" data-cites="ditommaso2017nextflow">(<a href="references.html#ref-ditommaso2017nextflow" role="doc-biblioref">Di Tommaso et al. 2017</a>)</span>, <a href="https://snakemake.readthedocs.io/en/stable/">Snakemake</a>, <a href="https://openwdl.org/">WDL</a> <span class="citation" data-cites="openwdl">(<a href="references.html#ref-openwdl" role="doc-biblioref">OpenWDL n.d.</a>)</span>, or good ole’ <a href="https://swcarpentry.github.io/make-novice/">GNU Make</a> <span class="citation" data-cites="gnumake">(<a href="references.html#ref-gnumake" role="doc-biblioref">Free Software Foundation n.d.</a>)</span></p>
 </section>
 <section id="manual-version-control" class="level2">
 <h2 class="anchored" data-anchor-id="manual-version-control">Manual version control</h2>
@@ -554,10 +568,10 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p><img src="images/git.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
-<p><a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">git</a> is probably the <em>de facto</em> version control system in use today for tracking changes across software projects. You should strive to learn and use <code>git</code> to track your projects. Version control systems allow you to track all changes, comment on why changes were made, create parallel branches, and merge existing ones.</p>
+<p><a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">git</a> is <span class="citation" data-cites="chacon2014progit">(<a href="references.html#ref-chacon2014progit" role="doc-biblioref">Chacon and Straub 2014</a>)</span> probably the <em>de facto</em> version control system in use today for tracking changes across software projects. You should strive to learn and use <code>git</code> to track your projects. Version control systems allow you to track all changes, comment on why changes were made, create parallel branches, and merge existing ones.</p>
 <p><code>git</code> is primarily used for source code files. Microsoft Office files and PDFs can be stored with GitHub but it’s hard to track changes. Rely on Microsoft’s “Track Changes” instead and save frequently.</p>
 <p>It’s not necessary to version control raw data (back it up!) since it shouldn’t change. Likewise, backup intermediate data and version control the scripts that made it.</p>
-<p>For a quick primer on Git and GitHub check out the book <a href="https://happygitwithr.com/">Happy Git with R</a> or <a href="https://githubtraining.github.io/training-manual/#/">The Official GitHub Training Manual</a> Anyone in the lab can join the <a href="https://github.com/coriell-research">coriell-research</a> organization on GitHub and start tracking their code</p>
+<p>For a quick primer on Git and GitHub check out the book <a href="https://happygitwithr.com/">Happy Git with R</a> <span class="citation" data-cites="bryan2018git">(<a href="references.html#ref-bryan2018git" role="doc-biblioref">Bryan 2018</a>)</span> or <a href="https://githubtraining.github.io/training-manual/#/">The Official GitHub Training Manual</a> Anyone in the lab can join the <a href="https://github.com/coriell-research">coriell-research</a> organization on GitHub and start tracking their code</p>
 <p><strong>Be careful committing sensitive information to GitHub</strong></p>
 </section>
 </section>
@@ -662,7 +676,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="use-a-consistent-style" class="level3">
 <h3 class="anchored" data-anchor-id="use-a-consistent-style">Use a consistent style</h3>
-<p>Pick a <a href="https://style.tidyverse.org/">style guide</a> and stick with it. If using R, the <a href="https://tidyverse.org/blog/2025/02/air/">air</a> formatter can quickly clean up poorly formatted code. If using Python, <a href="https://black.readthedocs.io/en/stable/index.html">black</a> is a highly opinionated formatter that is pretty popular. Although, <a href="https://docs.astral.sh/ruff/">ruff</a> is currently all the rage with the Pythonistas these days.</p>
+<p>Pick a <a href="https://style.tidyverse.org/">style guide</a> <span class="citation" data-cites="tidyverse_style">(<a href="references.html#ref-tidyverse_style" role="doc-biblioref">The tidyverse team n.d.</a>)</span> and stick with it. If using R, the <a href="https://tidyverse.org/blog/2025/02/air/">air</a> formatter <span class="citation" data-cites="air">(<a href="references.html#ref-air" role="doc-biblioref">Vaughan and Henry 2025</a>)</span> can quickly clean up poorly formatted code. If using Python, <a href="https://black.readthedocs.io/en/stable/index.html">black</a> <span class="citation" data-cites="black">(<a href="references.html#ref-black" role="doc-biblioref">Python Software Foundation n.d.</a>)</span> is a highly opinionated formatter that is pretty popular. Although, <a href="https://docs.astral.sh/ruff/">ruff</a> <span class="citation" data-cites="ruff">(<a href="references.html#ref-ruff" role="doc-biblioref">Astral n.d.</a>)</span> is currently all the rage with the Pythonistas these days.</p>
 <p>Bad:</p>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>flights<span class="sc">|&gt;</span><span class="fu">group_by</span>(dest)<span class="sc">|&gt;</span> <span class="fu">summarize</span>(</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="at">distance=</span><span class="fu">mean</span>( distance),<span class="at">speed =</span> <span class="fu">mean</span>(distance<span class="sc">/</span>air_time, <span class="at">na.rm=</span> T)) <span class="sc">|&gt;</span> </span>
@@ -760,11 +774,11 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="best-practices" class="level2">
 <h2 class="anchored" data-anchor-id="best-practices">Best practices</h2>
 <ul>
-<li>Good Enough Practices in Scientific Computing: <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004">https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004</a></li>
-<li>Backups: <a href="https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf">https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf</a></li>
+<li>Good Enough Practices in Scientific Computing: <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004">https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510#sec004</a> <span class="citation" data-cites="wilson2017practices">(<a href="references.html#ref-wilson2017practices" role="doc-biblioref">Wilson et al. 2017</a>)</span></li>
+<li>Backups: <a href="https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf">https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf</a> <span class="citation" data-cites="ruggiero2012backup">(<a href="references.html#ref-ruggiero2012backup" role="doc-biblioref">Ruggiero and Heckathorn 2012</a>)</span></li>
 <li>File naming: <a href="https://library.si.edu/sites/default/files/filenamingorganizing_20210609.pdf">https://library.si.edu/sites/default/files/filenamingorganizing_20210609.pdf</a></li>
-<li>Tidy data: <a href="https://www.jstatsoft.org/article/view/v059i10">https://www.jstatsoft.org/article/view/v059i10</a></li>
-<li>Frank Harrell’s R Workflow for Reproducible Analysis: <a href="https://hbiostat.org/rflow/">https://hbiostat.org/rflow/</a>
+<li>Tidy data: <a href="https://www.jstatsoft.org/article/view/v059i10">https://www.jstatsoft.org/article/view/v059i10</a> <span class="citation" data-cites="wickham2014tidy">(<a href="references.html#ref-wickham2014tidy" role="doc-biblioref">Wickham 2014</a>)</span></li>
+<li>Frank Harrell’s R Workflow for Reproducible Analysis: <a href="https://hbiostat.org/rflow/">https://hbiostat.org/rflow/</a> <span class="citation" data-cites="harrell_rflow">(<a href="references.html#ref-harrell_rflow" role="doc-biblioref">Harrell n.d.</a>)</span>
 <ul>
 <li>FH blog is also really good for statistical concepts: <a href="https://www.fharrell.com/">https://www.fharrell.com/</a></li>
 </ul></li>
@@ -773,7 +787,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="bioinformatics" class="level2">
 <h2 class="anchored" data-anchor-id="bioinformatics">Bioinformatics</h2>
 <ul>
-<li>Bioinformatics Data Skills: <a href="https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/">https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/</a></li>
+<li>Bioinformatics Data Skills: <a href="https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/">https://www.oreilly.com/library/view/bioinformatics-data-skills/9781449367480/</a> <span class="citation" data-cites="buffalo2015skills">(<a href="references.html#ref-buffalo2015skills" role="doc-biblioref">Buffalo 2015</a>)</span></li>
 <li>BioStars for bioinfo questions: <a href="https://www.biostars.org/">https://www.biostars.org/</a></li>
 <li>Bioconductor common workflows: <a href="https://bioconductor.org/packages/release/BiocViews.html#___Workflow">https://bioconductor.org/packages/release/BiocViews.html#___Workflow</a></li>
 </ul>
@@ -781,7 +795,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="proficiency-with-computational-tools" class="level2">
 <h2 class="anchored" data-anchor-id="proficiency-with-computational-tools">Proficiency with computational tools</h2>
 <ul>
-<li>MIT Missing Semester: <a href="https://missing.csail.mit.edu/">https://missing.csail.mit.edu/</a>
+<li>MIT Missing Semester: <a href="https://missing.csail.mit.edu/">https://missing.csail.mit.edu/</a> <span class="citation" data-cites="missingsemester">(<a href="references.html#ref-missingsemester" role="doc-biblioref">Athalye, Gjengset, and Gonzalez Ortiz n.d.</a>)</span>
 <ul>
 <li>Really, check this one out</li>
 </ul></li>
@@ -790,17 +804,148 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="r" class="level2">
 <h2 class="anchored" data-anchor-id="r">R</h2>
 <ul>
-<li>R for Data Science: <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a></li>
-<li>Advanced R: <a href="https://adv-r.hadley.nz/">https://adv-r.hadley.nz/</a></li>
-<li>fasteR (base): <a href="https://github.com/matloff/fasteR">https://github.com/matloff/fasteR</a></li>
-<li>Efficient R Programming: <a href="https://bookdown.org/csgillespie/efficientR/">https://bookdown.org/csgillespie/efficientR/</a></li>
-<li>R performance tips: <a href="https://peerj.com/preprints/26605.pdf">https://peerj.com/preprints/26605.pdf</a></li>
-<li>R Inferno: <a href="https://www.burns-stat.com/documents/books/the-r-inferno/">https://www.burns-stat.com/documents/books/the-r-inferno/</a></li>
-<li>Introduction to data science: <a href="https://rafalab.github.io/dsbook-part-1/">https://rafalab.github.io/dsbook-part-1/</a></li>
-<li>Advanced data science: <a href="https://rafalab.github.io/dsbook-part-2/">https://rafalab.github.io/dsbook-part-2/</a></li>
+<li>R for Data Science: <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a> <span class="citation" data-cites="wickham2023r4ds">(<a href="references.html#ref-wickham2023r4ds" role="doc-biblioref">Wickham, Çetinkaya-Rundel, and Grolemund 2023</a>)</span></li>
+<li>Advanced R: <a href="https://adv-r.hadley.nz/">https://adv-r.hadley.nz/</a> <span class="citation" data-cites="wickham2019advr">(<a href="references.html#ref-wickham2019advr" role="doc-biblioref">Wickham 2019</a>)</span></li>
+<li>fasteR (base): <a href="https://github.com/matloff/fasteR">https://github.com/matloff/fasteR</a> <span class="citation" data-cites="matloff_faster">(<a href="references.html#ref-matloff_faster" role="doc-biblioref">Matloff n.d.</a>)</span></li>
+<li>Efficient R Programming: <a href="https://bookdown.org/csgillespie/efficientR/">https://bookdown.org/csgillespie/efficientR/</a> <span class="citation" data-cites="gillespie2016efficient">(<a href="references.html#ref-gillespie2016efficient" role="doc-biblioref">Gillespie and Lovelace 2016</a>)</span></li>
+<li>R performance tips: <a href="https://peerj.com/preprints/26605.pdf">https://peerj.com/preprints/26605.pdf</a> <span class="citation" data-cites="tsagris2018rperf">(<a href="references.html#ref-tsagris2018rperf" role="doc-biblioref">Tsagris and Papadakis 2018</a>)</span></li>
+<li>R Inferno: <a href="https://www.burns-stat.com/documents/books/the-r-inferno/">https://www.burns-stat.com/documents/books/the-r-inferno/</a> <span class="citation" data-cites="burns2011inferno">(<a href="references.html#ref-burns2011inferno" role="doc-biblioref">Burns 2011</a>)</span></li>
+<li>Introduction to data science: <a href="https://rafalab.github.io/dsbook-part-1/">https://rafalab.github.io/dsbook-part-1/</a> <span class="citation" data-cites="irizarry2019dsbook">(<a href="references.html#ref-irizarry2019dsbook" role="doc-biblioref">Irizarry 2019</a>)</span></li>
+<li>Advanced data science: <a href="https://rafalab.github.io/dsbook-part-2/">https://rafalab.github.io/dsbook-part-2/</a> <span class="citation" data-cites="irizarry_part2">(<a href="references.html#ref-irizarry_part2" role="doc-biblioref">Irizarry n.d.</a>)</span></li>
 </ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="doc-bibliography" style="display: none">
+<div id="ref-ruff" class="csl-entry" role="doc-biblioentry">
+Astral. n.d. <span>“<span>Ruff</span>.”</span> Accessed December 23, 2026. <a href="https://docs.astral.sh/ruff/">https://docs.astral.sh/ruff/</a>.
+</div>
+<div id="ref-missingsemester" class="csl-entry" role="doc-biblioentry">
+Athalye, Anish, Jon Gjengset, and Jose Javier Gonzalez Ortiz. n.d. <span>“<span class="nocase">The Missing Semester of Your CS Education</span>.”</span> Accessed December 23, 2026. <a href="https://missing.csail.mit.edu/">https://missing.csail.mit.edu/</a>.
+</div>
+<div id="ref-matrix" class="csl-entry" role="doc-biblioentry">
+Bates, Douglas, Martin Maechler, and Mikael Jagan. 2026. <em><span class="nocase">Matrix: Sparse and Dense Matrix Classes and Methods</span></em>. <a href="https://doi.org/10.32614/CRAN.package.Matrix">https://doi.org/10.32614/CRAN.package.Matrix</a>.
+</div>
+<div id="ref-sqlalchemy" class="csl-entry" role="doc-biblioentry">
+Bayer, Michael. n.d. <span>“<span class="nocase">SQLAlchemy: The Database Toolkit for Python</span>.”</span> Accessed December 23, 2026. <a href="https://www.sqlalchemy.org/">https://www.sqlalchemy.org/</a>.
+</div>
+<div id="ref-bryan2018git" class="csl-entry" role="doc-biblioentry">
+Bryan, Jennifer. 2018. <span>“<span class="nocase">Excuse Me, Do You Have a Moment to Talk About Version Control?</span>”</span> <em>The American Statistician</em> 72 (1): 20–27. <a href="https://doi.org/10.1080/00031305.2017.1399928">https://doi.org/10.1080/00031305.2017.1399928</a>.
+</div>
+<div id="ref-buffalo2015skills" class="csl-entry" role="doc-biblioentry">
+Buffalo, Vince. 2015. <em><span>Bioinformatics Data Skills</span></em>. O’Reilly Media.
+</div>
+<div id="ref-burns2011inferno" class="csl-entry" role="doc-biblioentry">
+Burns, Patrick. 2011. <em><span>The R Inferno</span></em>. Burns Statistics. <a href="https://www.burns-stat.com/documents/books/the-r-inferno/">https://www.burns-stat.com/documents/books/the-r-inferno/</a>.
+</div>
+<div id="ref-chacon2014progit" class="csl-entry" role="doc-biblioentry">
+Chacon, Scott, and Ben Straub. 2014. <em><span>Pro Git</span></em>. Apress. <a href="https://doi.org/10.1007/978-1-4842-0076-6">https://doi.org/10.1007/978-1-4842-0076-6</a>.
+</div>
+<div id="ref-nanoparquet" class="csl-entry" role="doc-biblioentry">
+Csárdi, Gábor, and Hannes Mühleisen. 2024. <em><span class="nocase">nanoparquet: Read and Write ’Parquet’ Files</span></em>. <a href="https://doi.org/10.32614/CRAN.package.nanoparquet">https://doi.org/10.32614/CRAN.package.nanoparquet</a>.
+</div>
+<div id="ref-ditommaso2017nextflow" class="csl-entry" role="doc-biblioentry">
+Di Tommaso, Paolo, Maria Chatzou, Evan W Floden, Pablo Prieto Barja, Emilio Palumbo, and Cedric Notredame. 2017. <span>“<span class="nocase">Nextflow enables reproducible computational workflows</span>.”</span> <em>Nature Biotechnology</em> 35 (4): 316–19. <a href="https://doi.org/10.1038/nbt.3820">https://doi.org/10.1038/nbt.3820</a>.
+</div>
+<div id="ref-gnumake" class="csl-entry" role="doc-biblioentry">
+Free Software Foundation. n.d. <span>“<span>GNU Make Manual</span>.”</span> Accessed December 23, 2026. <a href="https://www.gnu.org/software/make/manual/">https://www.gnu.org/software/make/manual/</a>.
+</div>
+<div id="ref-gzip" class="csl-entry" role="doc-biblioentry">
+Gailly, Jean-loup, and Mark Adler. n.d. <span>“<span>GNU Gzip</span>.”</span> Accessed December 23, 2026. <a href="https://www.gnu.org/software/gzip/">https://www.gnu.org/software/gzip/</a>.
+</div>
+<div id="ref-gentzkow2014code" class="csl-entry" role="doc-biblioentry">
+Gentzkow, Matthew, and Jesse M. Shapiro. 2014. <span>“<span class="nocase">Code and Data for the Social Sciences: A Practitioner’s Guide</span>.”</span> University of Chicago. <a href="https://web.stanford.edu/~gentzkow/research/CodeAndData.pdf">https://web.stanford.edu/~gentzkow/research/CodeAndData.pdf</a>.
+</div>
+<div id="ref-gillespie2016efficient" class="csl-entry" role="doc-biblioentry">
+Gillespie, Colin, and Robin Lovelace. 2016. <em><span>Efficient R Programming</span></em>. O’Reilly Media. <a href="https://bookdown.org/csgillespie/efficientR/">https://bookdown.org/csgillespie/efficientR/</a>.
+</div>
+<div id="ref-harrell_rflow" class="csl-entry" role="doc-biblioentry">
+Harrell, Frank E. n.d. <span>“<span>R Workflow</span>.”</span> Accessed December 23, 2026. <a href="https://hbiostat.org/rflow/">https://hbiostat.org/rflow/</a>.
+</div>
+<div id="ref-hdf5r" class="csl-entry" role="doc-biblioentry">
+Hoefling, Holger, and Mario Annau. 2017. <em><span class="nocase">hdf5r: Interface to the ’HDF5’ Binary Data Format</span></em>. <a href="https://doi.org/10.32614/CRAN.package.hdf5r">https://doi.org/10.32614/CRAN.package.hdf5r</a>.
+</div>
+<div id="ref-irizarry2019dsbook" class="csl-entry" role="doc-biblioentry">
+Irizarry, Rafael A. 2019. <em><span class="nocase">Introduction to Data Science: Data Analysis and Prediction Algorithms with R</span></em>. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9780429341830">https://doi.org/10.1201/9780429341830</a>.
+</div>
+<div id="ref-irizarry_part2" class="csl-entry" role="doc-biblioentry">
+———. n.d. <span>“<span class="nocase">Introduction to Data Science, Part 2</span>.”</span> Accessed December 23, 2026. <a href="https://rafalab.github.io/dsbook-part-2/">https://rafalab.github.io/dsbook-part-2/</a>.
+</div>
+<div id="ref-fst" class="csl-entry" role="doc-biblioentry">
+Klik, Mark. 2017. <em><span class="nocase">fst: Lightning Fast Serialization of Data Frames</span></em>. <a href="https://doi.org/10.32614/CRAN.package.fst">https://doi.org/10.32614/CRAN.package.fst</a>.
+</div>
+<div id="ref-lawrence2009rtracklayer" class="csl-entry" role="doc-biblioentry">
+Lawrence, Michael, Robert Gentleman, and Vincent Carey. 2009. <span>“<span class="nocase">rtracklayer: an R package for interfacing with genome browsers</span>.”</span> <em>Bioinformatics</em> 25 (14): 1841–42. <a href="https://doi.org/10.1093/bioinformatics/btp328">https://doi.org/10.1093/bioinformatics/btp328</a>.
+</div>
+<div id="ref-markowetz2017biology" class="csl-entry" role="doc-biblioentry">
+Markowetz, Florian. 2017. <span>“<span class="nocase">All biology is computational biology</span>.”</span> <em>PLOS Biology</em> 15 (3): e2002050. <a href="https://doi.org/10.1371/journal.pbio.2002050">https://doi.org/10.1371/journal.pbio.2002050</a>.
+</div>
+<div id="ref-matloff_faster" class="csl-entry" role="doc-biblioentry">
+Matloff, Norm. n.d. <span>“<span class="nocase">fasteR: Fast Lane to Learning R</span>.”</span> Accessed December 23, 2026. <a href="https://github.com/matloff/fasteR">https://github.com/matloff/fasteR</a>.
+</div>
+<div id="ref-molder2021snakemake" class="csl-entry" role="doc-biblioentry">
+Mölder, Felix, Kim Philipp Jablonski, Brice Letcher, Michael B. Hall, Christopher H. Tomkins-Tinch, Vanessa Sochat, Jan Forster, et al. 2021. <span>“<span class="nocase">Sustainable data analysis with Snakemake</span>.”</span> <em>F1000Research</em> 10: 33. <a href="https://doi.org/10.12688/f1000research.29032.2">https://doi.org/10.12688/f1000research.29032.2</a>.
+</div>
+<div id="ref-mudge2025gencode" class="csl-entry" role="doc-biblioentry">
+Mudge, Jonathan M, Sílvia Carbonell-Sala, Mark Diekhans, Jose Gonzalez Martinez, Toby Hunt, Irwin Jungreis, Jane E Loveland, et al. 2024. <span>“<span class="nocase">GENCODE 2025: reference gene annotation for human and mouse</span>.”</span> <em>Nucleic Acids Research</em> 53 (D1): D966–75. <a href="https://doi.org/10.1093/nar/gkae1078">https://doi.org/10.1093/nar/gkae1078</a>.
+</div>
+<div id="ref-here" class="csl-entry" role="doc-biblioentry">
+Müller, Kirill. 2025. <em><span class="nocase">here: A Simpler Way to Find Your Files</span></em>. <a href="https://doi.org/10.32614/CRAN.package.here">https://doi.org/10.32614/CRAN.package.here</a>.
+</div>
+<div id="ref-noble2009projects" class="csl-entry" role="doc-biblioentry">
+Noble, William Stafford. 2009. <span>“<span class="nocase">A Quick Guide to Organizing Computational Biology Projects</span>.”</span> <em>PLoS Computational Biology</em> 5 (7): e1000424. <a href="https://doi.org/10.1371/journal.pcbi.1000424">https://doi.org/10.1371/journal.pcbi.1000424</a>.
+</div>
+<div id="ref-openwdl" class="csl-entry" role="doc-biblioentry">
+OpenWDL. n.d. <span>“<span>Workflow Description Language</span>.”</span> Accessed December 23, 2026. <a href="https://openwdl.org/">https://openwdl.org/</a>.
+</div>
+<div id="ref-patro2017salmon" class="csl-entry" role="doc-biblioentry">
+Patro, Rob, Geet Duggal, Michael I Love, Rafael A Irizarry, and Carl Kingsford. 2017. <span>“<span class="nocase">Salmon provides fast and bias-aware quantification of transcript expression</span>.”</span> <em>Nature Methods</em> 14 (4): 417–19. <a href="https://doi.org/10.1038/nmeth.4197">https://doi.org/10.1038/nmeth.4197</a>.
+</div>
+<div id="ref-black" class="csl-entry" role="doc-biblioentry">
+Python Software Foundation. n.d. <span>“<span class="nocase">Black: The uncompromising Python code formatter</span>.”</span> Accessed December 23, 2026. <a href="https://black.readthedocs.io/en/stable/">https://black.readthedocs.io/en/stable/</a>.
+</div>
+<div id="ref-raasveldt2019duckdb" class="csl-entry" role="doc-biblioentry">
+Raasveldt, Mark, and Hannes Mühleisen. 2019. <span>“<span class="nocase">DuckDB: an Embeddable Analytical Database</span>.”</span> In <em>Proceedings of the 2019 International Conference on Management of Data</em>, 1981–84. <a href="https://doi.org/10.1145/3299869.3320212">https://doi.org/10.1145/3299869.3320212</a>.
+</div>
+<div id="ref-arrow" class="csl-entry" role="doc-biblioentry">
+Richardson, Neal, Apache Arrow, Ian Cook, Nic Crane, Dewey Dunnington, Romain François, Jonathan Keane, et al. 2019. <em><span class="nocase">arrow: Integration to ’Apache’ ’Arrow’</span></em>. <a href="https://doi.org/10.32614/CRAN.package.arrow">https://doi.org/10.32614/CRAN.package.arrow</a>.
+</div>
+<div id="ref-ruggiero2012backup" class="csl-entry" role="doc-biblioentry">
+Ruggiero, Paul, and Matthew A. Heckathorn. 2012. <span>“<span>Data Backup Options</span>.”</span> Carnegie Mellon University; US-CERT. <a href="https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf">https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf</a>.
+</div>
+<div id="ref-sqlite" class="csl-entry" role="doc-biblioentry">
+SQLite Consortium. n.d. <span>“<span>SQLite</span>.”</span> Accessed December 23, 2026. <a href="https://www.sqlite.org/">https://www.sqlite.org/</a>.
+</div>
+<div id="ref-hdf5" class="csl-entry" role="doc-biblioentry">
+The HDF Group. n.d. <span>“<span class="nocase">The HDF5 Library and File Format</span>.”</span> Accessed December 23, 2026. <a href="https://www.hdfgroup.org/solutions/hdf5/">https://www.hdfgroup.org/solutions/hdf5/</a>.
+</div>
+<div id="ref-tidyverse_style" class="csl-entry" role="doc-biblioentry">
+The tidyverse team. n.d. <span>“<span>Tidyverse Style Guide</span>.”</span> Accessed December 23, 2026. <a href="https://style.tidyverse.org/">https://style.tidyverse.org/</a>.
+</div>
+<div id="ref-xz" class="csl-entry" role="doc-biblioentry">
+The Tukaani Project. n.d. <span>“<span>XZ Utils</span>.”</span> Accessed December 23, 2026. <a href="https://tukaani.org/xz/">https://tukaani.org/xz/</a>.
+</div>
+<div id="ref-tsagris2018rperf" class="csl-entry" role="doc-biblioentry">
+Tsagris, Michail, and Manos Papadakis. 2018. <span>“<span class="nocase">Taking R to its limits: 70+ tips</span>.”</span> PeerJ. <a href="https://doi.org/10.7287/peerj.preprints.26605v1">https://doi.org/10.7287/peerj.preprints.26605v1</a>.
+</div>
+<div id="ref-air" class="csl-entry" role="doc-biblioentry">
+Vaughan, Davis, and Lionel Henry. 2025. <span>“<span class="nocase">Air, an extremely fast R formatter</span>.”</span> 2025. <a href="https://tidyverse.org/blog/2025/02/air/">https://tidyverse.org/blog/2025/02/air/</a>.
+</div>
+<div id="ref-wickham2014tidy" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley. 2014. <span>“<span>Tidy Data</span>.”</span> <em>Journal of Statistical Software</em> 59 (10). <a href="https://doi.org/10.18637/jss.v059.i10">https://doi.org/10.18637/jss.v059.i10</a>.
+</div>
+<div id="ref-wickham2019advr" class="csl-entry" role="doc-biblioentry">
+———. 2019. <em><span>Advanced R</span></em>. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9781351201315">https://doi.org/10.1201/9781351201315</a>.
+</div>
+<div id="ref-wickham2023r4ds" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley, Mine Çetinkaya-Rundel, and Garrett Grolemund. 2023. <em><span class="nocase">R for Data Science</span></em>. 2nd ed. O’Reilly Media. <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a>.
+</div>
+<div id="ref-dbplyr" class="csl-entry" role="doc-biblioentry">
+Wickham, Hadley, Maximilian Girlich, and Edgar Ruiz. 2026. <em><span class="nocase">dbplyr: A ’dplyr’ Back End for Databases</span></em>. <a href="https://doi.org/10.32614/CRAN.package.dbplyr">https://doi.org/10.32614/CRAN.package.dbplyr</a>.
+</div>
+<div id="ref-wilson2017practices" class="csl-entry" role="doc-biblioentry">
+Wilson, Greg, Jennifer Bryan, Karen Cranston, Justin Kitzes, Lex Nederbragt, and Tracy K. Teal. 2017. <span>“<span class="nocase">Good enough practices in scientific computing</span>.”</span> <em>PLOS Computational Biology</em> 13 (6): e1005510. <a href="https://doi.org/10.1371/journal.pcbi.1005510">https://doi.org/10.1371/journal.pcbi.1005510</a>.
+</div>
+</div>
 </section>
 </section>
 
