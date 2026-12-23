@@ -252,8 +252,9 @@ The options used below:
 - Remove PCR duplicates (-r)
 - Skip name sorting check (-S)
 
-By default, `Genrich` calls peaks using an adjusted p-value (q-value) cutoff of
-0.05. This can be changed with the `-q` or `-p` options.
+By default, `Genrich` calls peaks using a p-value cutoff of 0.01 and does not
+calculate q-values (adjusted p-values). The cutoff can be changed with the `-p`
+option, or set a q-value cutoff with `-q`, which takes precedence over `-p`.
 
 ```{bash}
 #| eval: false
@@ -285,8 +286,8 @@ parallel --jobs $JOBS "rm $BAM/{}.collated.bam" :::: $SAMPLES
 
 ### Exclusion lists
 
-The "excluderanges.bed" file used above contains blacklisted regions of
-high-mappability that can be excluded from peak calling. This BED file can be
+The "excluderanges.bed" file used above contains blacklisted regions, such as those with
+anomalously high signal or low mappability, that can be excluded from peak calling. This BED file can be
 created using the [excluderanges](https://www.bioconductor.org/packages/release/data/annotation/vignettes/excluderanges/inst/doc/excluderanges.html) R package. For example, to generate the
 excluded regions for mm39:
 
@@ -358,7 +359,7 @@ faSize -detailed -tab genome.fasta > genome.chrom.sizes
 
 ## Check signal around transcription start sites (TSS)
 
-We expect ATAC-seq reads to pileup at the TSS of active genes. We can generate
+We expect ATAC-seq reads to pile up at the TSS of active genes. We can generate
 plots from the raw signal files around the TSS using `deeptools`. The first
 step is to compute a matrix of pileups around the TSSs (here, +/- 3 kb) which
 `deeptools` can reuse for downstream plotting functions. The matrix files are
@@ -437,7 +438,7 @@ JOBS=6
 
 mkdir -p $OUT
 
-parallel -q --jobs $JOBS "bamPEFragmentSize --bamfiles $BAM/{}.filtered.bam \
+parallel --jobs $JOBS "bamPEFragmentSize --bamfiles $BAM/{}.filtered.bam \
             --histogram $OUT/{}.fragSizes.pdf \
             --plotFileFormat 'pdf' \
             --outRawFragmentLengths $OUT/{}.fragSizes.txt \
@@ -508,7 +509,6 @@ SAMPLES=/path/to/sample-names.txt
 BAM=/path/to/03_filter
 OUT=/path/to/07_featurecounts
 PROMOTERS=/path/to/promoters.gtf
-INSERT=2000
 JOBS=6
 
 mkdir -p $OUT
@@ -521,8 +521,6 @@ parallel --jobs $JOBS "featureCounts \
             -g 'gene_id' \
             --extraAttributes 'Name' \
             -p \
-            -d 0 \
-            -D $INSERT \
             --read2pos 5 \
             -O \
             --fraction \
@@ -556,7 +554,6 @@ SAMPLES=/path/to/sample-names.txt
 BAM=/path/to/03_filter
 PEAKS=/path/to/04_callpeak
 OUT=/path/to/07_featurecounts
-INSERT=2000
 JOBS=6
 
 mkdir -p $OUT
@@ -571,8 +568,6 @@ parallel --jobs $JOBS "featureCounts \
             -o $OUT/{}.peaks.featurecounts.txt \
             -F 'SAF' \
             -p \
-            -d 0 \
-            -D $INSERT \
             --read2pos 5 \
             --ignoreDup \
             -T 8 \
@@ -890,7 +885,7 @@ bg_bins <- 10
 
 # The first line of the deeptools matrix is a header and the first six columns are region info
 read_tss_profile <- function(f) {
-  mat <- as.matrix(fread(cmd = paste("zcat", shQuote(f)), skip = 1, drop = 1:6))
+  mat <- as.matrix(fread(cmd = paste("gzip -dc", shQuote(f)), skip = 1, drop = 1:6))
   data.table(
     Position = seq(-upstream, downstream - bin_size, by = bin_size) +
       bin_size / 2,
@@ -1444,7 +1439,7 @@ plotHeatmap -m $OUT/tss.mat.gz \
   --boxAroundHeatmaps 'no' \
   --samplesLabel "Ctl 1" "Ctl 2" "Ctl 3" "Trt 1" "Trt 2" "Trt 3" \
   --regionsLabel "Protein Coding Genes" \
-  --yAxisLabel "RPGC" \
+  --yAxisLabel "TMM-scaled coverage" \
   --perGroup \
   --plotFileFormat "pdf" \
   --dpi 300
@@ -1457,7 +1452,7 @@ plotHeatmap -m $OUT/peak.mat.gz \
   --samplesLabel "Ctl 1" "Ctl 2" "Ctl 3" "Trt 1" "Trt 2" "Trt 3" \
   --regionsLabel "Consensus Peak Calls" \
   --refPointLabel "Center of Peak" \
-  --yAxisLabel "RPGC" \
+  --yAxisLabel "TMM-scaled coverage" \
   --perGroup \
   --plotFileFormat "pdf" \
   --dpi 300

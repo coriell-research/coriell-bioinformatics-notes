@@ -190,7 +190,8 @@ matrix and add a new assay back into our `SummarizedExperiment` object.
 ```{r}
 # Calculate counts per million
 counts <- assay(se, "counts")
-cpm <- counts / colSums(counts) * 1e6
+# Transpose so that each column (sample) is divided by its own library size
+cpm <- t(t(counts) / colSums(counts)) * 1e6
 
 # Add the CPM data as a new assay to our existing se object
 assay(se, "cpm") <- cpm
@@ -206,7 +207,7 @@ Note: Instead of creating intermediate variables we could also directly use the
 assays like so:
 
 ```{r}
-assay(se, "cpm") <- assay(se, "counts") / colSums(assay(se, "counts")) * 1e6
+assay(se, "cpm") <- t(t(assay(se, "counts")) / colSums(assay(se, "counts"))) * 1e6
 ```
 
 ### Adding metadata
@@ -224,7 +225,7 @@ If we want to add a new column we simply create the new column in the same way
 ```{r}
 se$Batch <- factor(rep(c("A", "B", "C"), 2))
 
-# Now you can se that a new 'Batch` column has been added to the colData
+# Now you can see that a new `Batch` column has been added to the colData
 colData(se)
 ```
 
@@ -318,8 +319,7 @@ A closely related row-wise subsetting operation can be used if you have a `Range
 that allows you to perform operations on a `SummarizedExperiment` object like 
 you would a GRanges object.
 
-For example, let's say we only wanted to extract the features on Chromosome 2
-only. Then we can use the `GenomicRanges` function `subsetByOverlaps` directly
+For example, let's say we only wanted to extract the features on Chromosome 2. Then we can use the `GenomicRanges` function `subsetByOverlaps` directly
 on our `SummarizedExperiment` object like so:
 
 ```{r}
@@ -347,7 +347,7 @@ rowRanges(chr2)
 ```
 
 There's also a few shortcuts on range operations using GRanges/SummarizedExperiments.
-See the help pages for `%over`, `%within%`, and `%outside%`. For example:
+See the help pages for `%over%`, `%within%`, and `%outside%`. For example:
 
 ```{r}
 all.equal(se[se %over% roi, ], subsetByOverlaps(se, roi))
@@ -411,14 +411,14 @@ assay(se, "cpm") <- edgeR::cpm(se)
 I also left out any discussion of the `metadata()` slot of the 
 `SummarizedExperiment`. The metadata slot is simply a list of any R object 
 that contains information about the experiment. The `metadata` in the metadata
-slots are not subjected to the same subsetting rules as the other slots. In 
-practice this assay contains additional information about the experiment as a 
+slots are not subject to the same subsetting rules as the other slots. In 
+practice this slot contains additional information about the experiment as a 
 whole. For example, I typically store bootstrap alignments for each sample here.
 
 To add something to the `SummarizedExperiment` metadata slot you can do:
 
 ```{r}
-metadata(se)$additional_info <- "Experiment performed on 6 samples with three replicates each"
+metadata(se)$additional_info <- "Experiment performed on 6 samples with three replicates per group"
 ```
 
 And to retrieve this:

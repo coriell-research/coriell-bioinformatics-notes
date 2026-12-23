@@ -18,7 +18,7 @@ Vectors are the main building blocks of most R analyses and are the R objects th
 
 ### Subsetting vectors
 
-Below, we'll use the built-in R constant called `LETTERS`. The `LETTERS` vector is simply a list of all uppercase letters in the Roman alphabet.
+Below, we'll use the built-in R constant called `LETTERS`. The `LETTERS` vector is simply a vector of all uppercase letters in the Roman alphabet.
 
 ```{r}
 # "A" "B" "C", ...
@@ -132,7 +132,7 @@ subset(ToothGrowth, supp == "OJ" & len < 10)
 
 ### Subsetting Lists
 
-Another data structure to be aware of, which is used frequently, is the List. We've actually already encountered lists above: `data.frame`s are really just lists where each vector contains the same data type and all list elements are the exact same length.
+Another data structure to be aware of, which is used frequently, is the List. We've actually already encountered lists above: `data.frame`s are really just lists of vectors. Each vector (column) holds a single data type, although different columns can hold different types, and all of them are the exact same length.
 
 We can create a list in R using the `list()` function. Notice how each list element has a name and can contain a different type of data and number of data elements.
 
@@ -219,7 +219,7 @@ m > 0.5
 We can use this kind of masking to filter rows of the matrix using some very helpful base R functions. For example, to get only those CpGs where 3 or more samples have a value > 0.5, we can use `rowSums()` like so:
 
 ```{r}
-m[rowSums(m > 0.5) > 3, ]
+m[rowSums(m > 0.5) >= 3, ]
 ```
 
 This pattern is very common when dealing with sequencing data. Base R functions like `rowSums()` and `colMeans()` are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package [matrixStats](https://github.com/HenrikBengtsson/matrixStats) also contains highly optimized functions for operating on matrices.
@@ -231,7 +231,7 @@ tidyr::as_tibble(m, rownames = "CpG") |>
   tidyr::pivot_longer(!CpG, names_to = "SampleName", values_to = "beta") |>
   dplyr::group_by(CpG) |>
   dplyr::mutate(n = sum(beta > 0.5)) |>
-  dplyr::filter(n > 3) |>
+  dplyr::filter(n >= 3) |>
   tidyr::pivot_wider(
     id_cols = CpG,
     names_from = "SampleName",
@@ -260,7 +260,7 @@ url <-
 penguins <- read.csv(url)
 ```
 
-The `read.csv()` function has many options for reading in data. If you want to learn about all of the options any particular R function has, you can prefix the function name with a `?` like, `?read.csv()` to bring up the help documentation.
+The `read.csv()` function has many options for reading in data. If you want to learn about all of the options any particular R function has, you can prefix the function name with a `?` like `?read.csv`, to bring up the help documentation.
 
 ### Data export
 
@@ -310,10 +310,10 @@ Oh no! This returned `NA`, but there is clearly data in this column. What happen
 mean(penguins$Flipper.Length..mm., na.rm = TRUE)
 ```
 
-Now we can see that the mean flipper length is ~200 mm across all observations in the dataset. Another extremely useful function is `summary()`. Running `summary()` on a numeric vector returns a lot of useful information at once.
+Now we can see that the mean flipper length is ~200 mm across all observations in the dataset. Another extremely useful function is `summary()`. Running `summary()` on a numeric vector returns a lot of useful information at once, including the number of `NA` values, so there's no need to set `na.rm`.
 
 ```{r}
-summary(penguins$Flipper.Length..mm., na.rm = TRUE)
+summary(penguins$Flipper.Length..mm.)
 ```
 
 Finally, if you are using an IDE like RStudio or Positron, you can run the `View()` function on your `data.frame`. This will bring up an interactive data viewer in a new tab.
@@ -365,7 +365,7 @@ One of the most useful plots for numeric data is a histogram. Histograms bin the
 hist(penguins$Flipper.Length..mm.)
 ```
 
-The histogram has a few arguments we can use to adjust the plot. Use `?hist()` to see the full list. Below, we can adjust the axes to be more informative and modify the number of bins we're computing.
+The histogram has a few arguments we can use to adjust the plot. Use `?hist` to see the full list. Below, we can adjust the axes to be more informative and modify the number of bins we're computing.
 
 ```{r}
 hist(
@@ -489,7 +489,7 @@ There are many ways to modify these default plot types and make the charts look 
 
 We've already learned how to subset a `data.frame`, but let's quickly revisit it. To subset a `data.frame` means to select rows based on some condition. This is accomplished using the `[` operator and the `df[rows we want, cols we want]` syntax.
 
-For example, in the above plots, it looked like the Gentoo penguins typically had the largest flippers. It looked like a value > 205 roughly separated the Gentoo penguins from the others. How could we select the rows where the flipper length is greater than or equal to 205 and count the species types?
+For example, in the above plots, it looked like the Gentoo penguins typically had the largest flippers. It looked like a value >= 205 roughly separated the Gentoo penguins from the others. How could we select the rows where the flipper length is greater than or equal to 205 and count the species types?
 
 ```{r}
 big_flippers <- penguins[penguins$Flipper.Length..mm. >= 205, ]
@@ -499,8 +499,9 @@ table(big_flippers$Species)
 We can combine conditions to select on multiple parameters. For example, let's select the female penguins with flippers >= 205 mm.
 
 ```{r}
+# which() drops the rows where the condition is NA (e.g. unknown sex)
 big_females <- penguins[
-  penguins$Sex == "FEMALE" & penguins$Flipper.Length..mm. >= 205,
+  which(penguins$Sex == "FEMALE" & penguins$Flipper.Length..mm. >= 205),
 ]
 
 head(big_females)
@@ -776,7 +777,7 @@ R includes several other specialized functions for functional programming. Be su
 
 ## R packages
 
-Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the [Comprehensive R Archive Network](https://cran.r-project.org/) or CRAN. CRAN packages can be installed using `install.packages("package_name")`. in addition to CRAN the bioinformatics community is centered around the [BioConductor](https://bioconductor.org/) project. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the `BiocManager` package with `BiocManager::install("bioc_package")` 
+Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the [Comprehensive R Archive Network](https://cran.r-project.org/) or CRAN. CRAN packages can be installed using `install.packages("package_name")`. In addition to CRAN the bioinformatics community is centered around the [BioConductor](https://bioconductor.org/) project. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the `BiocManager` package with `BiocManager::install("bioc_package")` 
 
 ## Resources
 

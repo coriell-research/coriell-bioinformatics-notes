@@ -6,7 +6,7 @@ Welcome! In this tutorial, we’ll walk through the common steps of differential
 First we will download the data from ["GSE86297"](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86297).
 
 This study investigates the onset and progression of de novo methylation. Growing oocytes
-from pre-pubertal mouse ovaries (post-natal days 7-18) isolated and sorted into the following,
+from pre-pubertal mouse ovaries (post-natal days 7-18) were isolated and sorted into the following,
 non-overlapping size categories: 40-45, 50-55 and 60-65μm with two biological replicates in
 each.
 
@@ -89,10 +89,10 @@ md$Filepath <- vapply(
 yall <- edgeR::readBismark2DGE(md$Filepath, sample.names = md$Source)
 ```
 
-The edgeR package will format this data such that in `yall$counts` for each sample you will have two columns called "Me" which corresponds to the methylated reads and "Un" which corresponds to the unmethylated reads. Each row correpsonds to a CpG locus found in the files. The genomic coordinates of the CpGs are stored in `yall$genes`. `yall$samples` corresponds to the metadata of the samples. It might be helpful to add the metadata you download to the `samples` component.
+The edgeR package will format this data such that in `yall$counts` for each sample you will have two columns called "Me" which corresponds to the methylated reads and "Un" which corresponds to the unmethylated reads. Each row corresponds to a CpG locus found in the files. The genomic coordinates of the CpGs are stored in `yall$genes`. `yall$samples` corresponds to the metadata of the samples. It might be helpful to add the metadata you download to the `samples` component.
 
 ```{r, echo=TRUE, eval=FALSE}
-yall$samples <- cbind(yall$samples, md[md[rep(seq_len(nrow(md)), each = 2),],])
+yall$samples <- cbind(yall$samples, md[rep(seq_len(nrow(md)), each = 2), ])
 yall$samples$methylation <- rep(c("Me", "Un"), length(unique(yall$samples$Source)))
 ```
 
@@ -138,9 +138,9 @@ To be conservative in our filtering we can make sure every sample has sufficient
 hasCoverage <- rowSums(Coverage >= 8) == 6
 ```
 
-If you have an adequate number of CpGs to test, you may proceed. If the number of CpGs seems to low, maybe consider other filtering strategies.
+If you have an adequate number of CpGs to test, you may proceed. If the number of CpGs seems too low, maybe consider other filtering strategies.
 
-We will also filer out CpGs that are never methylated or are always methylated because they will provide little information in the differential methylation and will dilute our testing.
+We will also filter out CpGs that are never methylated or are always methylated because they will provide little information in the differential methylation and will dilute our testing.
 ```{r, echo=TRUE, eval=FALSE}
 hasBoth <- rowSums(Me) > 0 & rowSums(Un) > 0
 ```
@@ -155,7 +155,7 @@ Now you can filter your DGEList for the desired CpGs to test in downstream analy
 y <- yall[hasCoverage & hasBoth,,keep.lib.sizes=FALSE]
 ```
 
-We need to calculate the actual library sizes since the reads are divides into the Un and Me categories.
+We need to calculate the actual library sizes since the reads are divided into the Un and Me categories.
 ```{r, echo=TRUE, eval=FALSE}
 TotalLibSize <- 0.5 * y$samples$lib.size[y$samples$methylation == "Me"] + 
                 0.5 * y$samples$lib.size[y$samples$methylation == "Un"]
@@ -175,13 +175,13 @@ Un <- y$counts[, y$samples$methylation == "Un"]
 Coverage <- Me + Un
 
 par(mfrow = c(2, 3))
-for (i in md$Source) {
-  hist(Me/Coverage, breaks = 100, main = i)
+for (i in seq_len(ncol(Me))) {
+  hist(Me[, i] / Coverage[, i], breaks = 100, main = md$Source[i])
 }
 
 par(mfrow = c(2, 3))
-for (i in md$Source) {
-  hist(log10(Coverage), breaks = 100, main = i)
+for (i in seq_len(ncol(Me))) {
+  hist(log10(Coverage[, i]), breaks = 100, main = md$Source[i])
 }
 ```
 ![Histogram of Methylation](images/hist-beta.png)
@@ -196,7 +196,7 @@ coriell::plot_cor_pairs(Me/Coverage, cex_labels = 1)
 
 ## Data Exploration
 
-The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found ["here"](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587). An M-value is calculated by taking the log of the ratio of methylated and unmethylated C's. This is equivalent to the difference between methylated to the difference between methylated and unmethylated C's on the log-scale. A prior count of 2 is added to avoid taking the log of zero.
+The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found ["here"](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587). An M-value is calculated by taking the log of the ratio of methylated and unmethylated C's. This is equivalent to the difference between the methylated and unmethylated C's on the log-scale. A prior count of 2 is added to avoid taking the log of zero.
 ```{r, echo=TRUE, eval=FALSE}
 Me <- y$counts[, y$samples$methylation == "Me"]
 Un <- y$counts[, y$samples$methylation == "Un"]
@@ -254,7 +254,7 @@ fit <- glmQLFit(y1, design)
 ```
 
 We identify differentially methylated CpG loci between the 40-45 and 60-65μm group using
-the likelihood-ratio test. The contrast corresponding to this comparison is constructed using
+the quasi-likelihood F-test. The contrast corresponding to this comparison is constructed using
 the makeContrasts function.
 ```{r, echo=TRUE, eval=FALSE}
 contr <- makeContrasts(Group60vs40 = Group60um - Group40um, levels=design)
@@ -302,7 +302,7 @@ Levels      Group60vs40 Group50vs40
   Group60um           1           0
 ```
 
-The top set of most significant DMRs can be examined with topTags. Here, positive log-fold
+The top set of most significant DM CpG loci can be examined with topTags. Here, positive log-fold
 changes represent CpG sites that have higher methylation level in the 60-65μm group com-
 pared to the 40-45μm group. Multiplicity correction is performed by applying the Benjamini-
 Hochberg method on the p-values, to control the false discovery rate (FDR).
@@ -327,7 +327,7 @@ Coefficient:  -1*Group40um 1*Group60um
 1-36500213    1  36500213  9.957566 2.195456 27.49192 1.617172e-07 0.0002302044
 ```
 
-The total number of DMRs in each direction at a FDR of 5% can be examined with `decideTests`.
+The total number of DM CpG loci in each direction at a FDR of 5% can be examined with `decideTests`.
 ```{r, echo=TRUE, eval=FALSE}
 summary(decideTests(qlf))
 ```
@@ -342,7 +342,7 @@ Up                          983
 
 The differential methylation results can be visualized using an MD plot. The difference of
 the M-value for each CpG site is plotted against the average abundance of that CpG site.
-Significantly DMRs at a FDR of 5% are highlighted.
+Significantly DM CpG loci at a FDR of 5% are highlighted.
 
 ```{r, echo=TRUE, eval=FALSE}
 plotMD(qlf)
@@ -350,7 +350,7 @@ plotMD(qlf)
 
 ![](images/mdplot-meth.png)
 
-We can also plot volcanoes by calculating the difference in methylation of each group since log fold changes of these test might be hard to interpret as far as methylation levels go.
+We can also plot volcanoes by calculating the difference in methylation of each group since log fold changes of these tests might be hard to interpret as far as methylation levels go.
 ```{r, echo=TRUE, eval=FALSE}
 Me <- y1$counts[,y1$samples$methylation == "Me"]
 Un <- y1$counts[,y1$samples$methylation == "Un"]

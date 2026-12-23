@@ -6,7 +6,7 @@ a **story** that weaves together a problem (gap in knowledge), a logical thought
 process for solving that problem (hypothesis), data that supports your claims 
 (figures), and a compelling delivery. The structure of your presentation, 
 the design of the slides, the flow of information from one slide to the next, 
-and your delivery of that information, are all aspects that your need to 
+and your delivery of that information, are all aspects that you need to 
 consider if you want to create informative and interesting presentations. Like 
 everything else in life, this takes time and practice. Below are a few tips 
 that I have learned. For a good book on this topic check out 
@@ -15,7 +15,7 @@ that I have learned. For a good book on this topic check out
 ## General tips
 
 - Keep it simple. Well designed presentations translate complex information 
-into simple messages. [Richard Feyman](https://youtu.be/NM-zWTU7X-k?feature=shared) 
+into simple messages. [Richard Feynman](https://youtu.be/NM-zWTU7X-k?feature=shared) 
 was famous for this ability.
 - Subtract! It's easy to keep adding information, text, images, etc. to 
 a presentation. It's much harder to know what information to take away. 
@@ -29,7 +29,7 @@ Design is not decoration. Collect examples of good presentations and take
 notes from people who do it well. 
 - Color is a powerful tool for communication. Intentional color choices can 
 draw attention to important data, emphasize points, and evoke emotions. Poorly
-chosen colors can be distracting and make your content unreadable
+chosen colors can be distracting and make your content unreadable.
 - Font choices matter. Fonts can convey tone and personality. Use a font that 
 increases readability. Use italics or bolding to emphasize important ideas. 
 - Words matter. Choose words that express your ideas precisely, concisely, and
@@ -54,7 +54,7 @@ For your internship presentations, the structure can be something like:
     - Importantly, lead the audience in understanding the gap in knowledge. 
   **What problem are you trying to solve?**. Clearly emphasize your goal.
     - Think about the introduction like a funnel. Start with a broad topic and 
-  then narrow in on your what your focus will be for the remainder of the 
+  then narrow in on what your focus will be for the remainder of the 
   presentation. General --> Specific.
 2. Experimental methods
     - Clearly explain *how* you're going to solve the problem. What data you used,
@@ -67,7 +67,7 @@ For your internship presentations, the structure can be something like:
   results and building into more complex ideas. 
     - Don't show too much on one slide. One (or two) figures is usually all you need.
     - Don't put anything on a slide that you aren't going to discuss.
-    - **Explain your figures** if you put it on the slide, explain it. Tell the 
+    - **Explain your figures** If you put it on the slide, explain it. Tell the 
   audience what the graph is showing, explain to them the conclusions you draw from it.
     - Be sure to connect your data to the larger story of your presentation - how
   does this data relate to the information you talked about earlier?
@@ -106,11 +106,11 @@ of the proposal.
 - slide 11: The use of bolding in the bullet points to emphasize the main point 
 of each. Layout of the slide is designed as question on the left and answer on 
 the right in italics. 
-- slide 17-16: Results slides showing limited number of figures on each slide
+- slides 16-17: Results slides showing limited number of figures on each slide
 with clear data and axes labels. Each title reflects what I want the audience 
 to take away from the figures. 
 - slide 22: Use color to emphasize the main paper of interest. 
 - slide 23: Repeat the question and answer structure
 - slide 39: Conclusions recap the entire proposal. Bold text is used to 
-emphasize where this proposal falls into the overall scientific goals.
+emphasize where this proposal fits into the overall scientific goals.
 

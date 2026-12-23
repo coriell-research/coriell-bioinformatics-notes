@@ -294,7 +294,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </blockquote>
 <section id="subsetting-vectors" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-vectors">Subsetting vectors</h3>
-<p>Below, we’ll use the built-in R constant called <code>LETTERS</code>. The <code>LETTERS</code> vector is simply a list of all uppercase letters in the Roman alphabet.</p>
+<p>Below, we’ll use the built-in R constant called <code>LETTERS</code>. The <code>LETTERS</code> vector is simply a vector of all uppercase letters in the Roman alphabet.</p>
 <div class="cell" data-original.code="[&quot;# &quot;A&quot; &quot;B&quot; &quot;C&quot;, ...&quot;,&quot;LETTERS&quot;]">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># "A" "B" "C", ...</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>LETTERS</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -476,7 +476,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </section>
 <section id="subsetting-lists" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-lists">Subsetting Lists</h3>
-<p>Another data structure to be aware of, which is used frequently, is the List. We’ve actually already encountered lists above: <code>data.frame</code>s are really just lists where each vector contains the same data type and all list elements are the exact same length.</p>
+<p>Another data structure to be aware of, which is used frequently, is the List. We’ve actually already encountered lists above: <code>data.frame</code>s are really just lists of vectors. Each vector (column) holds a single data type, although different columns can hold different types, and all of them are the exact same length.</p>
 <p>We can create a list in R using the <code>list()</code> function. Notice how each list element has a name and can contain a different type of data and number of data elements.</p>
 <div class="cell" data-original.code="[&quot;l <- list(&quot;,&quot;  element1 = c(1, 10, 12, 3, 6, 12, 13, 2, 5, 6, 3, 7),&quot;,&quot;  element2 = c(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;),&quot;,&quot;  element3 = c(TRUE, TRUE, FALSE, FALSE, FALSE),&quot;,&quot;  element4 = c(0.001, 0.05, 0.86, 1.098, 345.0)&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>l <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
@@ -601,22 +601,27 @@ CpG.10   FALSE    TRUE   FALSE   FALSE    TRUE   FALSE</code></pre>
 </div>
 </div>
 <p>We can use this kind of masking to filter rows of the matrix using some very helpful base R functions. For example, to get only those CpGs where 3 or more samples have a value &gt; 0.5, we can use <code>rowSums()</code> like so:</p>
-<div class="cell" data-original.code="m[rowSums(m > 0.5) > 3, ]">
-<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>m[<span class="fu">rowSums</span>(m <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">&gt;</span> <span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="m[rowSums(m > 0.5) >= 3, ]">
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>m[<span class="fu">rowSums</span>(m <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">&gt;=</span> <span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        Sample1   Sample2   Sample3   Sample4   Sample5   Sample6
-CpG.3 0.4089769 0.6775706 0.6405068 0.6907053 0.4137243 0.7989248
-CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
+<pre><code>        Sample1    Sample2   Sample3    Sample4   Sample5    Sample6
+CpG.1 0.2875775 0.95683335 0.8895393 0.96302423 0.1428000 0.04583117
+CpG.2 0.7883051 0.45333416 0.6928034 0.90229905 0.4145463 0.44220007
+CpG.3 0.4089769 0.67757064 0.6405068 0.69070528 0.4137243 0.79892485
+CpG.4 0.8830174 0.57263340 0.9942698 0.79546742 0.3688455 0.12189926
+CpG.5 0.9404673 0.10292468 0.6557058 0.02461368 0.1524447 0.56094798
+CpG.7 0.5281055 0.24608773 0.5440660 0.75845954 0.2330341 0.12753165
+CpG.8 0.8924190 0.04205953 0.5941420 0.21640794 0.4659625 0.75330786</code></pre>
 </div>
 </div>
 <p>This pattern is very common when dealing with sequencing data. Base R functions like <code>rowSums()</code> and <code>colMeans()</code> are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package <a href="https://github.com/HenrikBengtsson/matrixStats">matrixStats</a> also contains highly optimized functions for operating on matrices.</p>
 <p>Compare the elegance of the base R matrix subsetting above to the <code>tidy</code> solution given the same matrix:</p>
-<div class="cell" data-original.code="[&quot;tidyr::as_tibble(m, rownames = &quot;CpG&quot;) |>&quot;,&quot;  tidyr::pivot_longer(!CpG, names_to = &quot;SampleName&quot;, values_to = &quot;beta&quot;) |>&quot;,&quot;  dplyr::group_by(CpG) |>&quot;,&quot;  dplyr::mutate(n = sum(beta > 0.5)) |>&quot;,&quot;  dplyr::filter(n > 3) |>&quot;,&quot;  tidyr::pivot_wider(&quot;,&quot;    id_cols = CpG,&quot;,&quot;    names_from = &quot;SampleName&quot;,&quot;,&quot;    values_from = &quot;beta&quot;&quot;,&quot;  ) |>&quot;,&quot;  tibble::column_to_rownames(var = &quot;CpG&quot;) |>&quot;,&quot;  data.matrix()&quot;]">
+<div class="cell" data-original.code="[&quot;tidyr::as_tibble(m, rownames = &quot;CpG&quot;) |>&quot;,&quot;  tidyr::pivot_longer(!CpG, names_to = &quot;SampleName&quot;, values_to = &quot;beta&quot;) |>&quot;,&quot;  dplyr::group_by(CpG) |>&quot;,&quot;  dplyr::mutate(n = sum(beta > 0.5)) |>&quot;,&quot;  dplyr::filter(n >= 3) |>&quot;,&quot;  tidyr::pivot_wider(&quot;,&quot;    id_cols = CpG,&quot;,&quot;    names_from = &quot;SampleName&quot;,&quot;,&quot;    values_from = &quot;beta&quot;&quot;,&quot;  ) |>&quot;,&quot;  tibble::column_to_rownames(var = &quot;CpG&quot;) |>&quot;,&quot;  data.matrix()&quot;]">
 <div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>tidyr<span class="sc">::</span><span class="fu">as_tibble</span>(m, <span class="at">rownames =</span> <span class="st">"CpG"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="sc">!</span>CpG, <span class="at">names_to =</span> <span class="st">"SampleName"</span>, <span class="at">values_to =</span> <span class="st">"beta"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(CpG) <span class="sc">|&gt;</span></span>
 <span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">n =</span> <span class="fu">sum</span>(beta <span class="sc">&gt;</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
 <span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(</span>
 <span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">id_cols =</span> CpG,</span>
 <span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from =</span> <span class="st">"SampleName"</span>,</span>
@@ -625,9 +630,14 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 <span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">column_to_rownames</span>(<span class="at">var =</span> <span class="st">"CpG"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb60-12"><a href="#cb60-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.matrix</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        Sample1   Sample2   Sample3   Sample4   Sample5   Sample6
-CpG.3 0.4089769 0.6775706 0.6405068 0.6907053 0.4137243 0.7989248
-CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
+<pre><code>        Sample1    Sample2   Sample3    Sample4   Sample5    Sample6
+CpG.1 0.2875775 0.95683335 0.8895393 0.96302423 0.1428000 0.04583117
+CpG.2 0.7883051 0.45333416 0.6928034 0.90229905 0.4145463 0.44220007
+CpG.3 0.4089769 0.67757064 0.6405068 0.69070528 0.4137243 0.79892485
+CpG.4 0.8830174 0.57263340 0.9942698 0.79546742 0.3688455 0.12189926
+CpG.5 0.9404673 0.10292468 0.6557058 0.02461368 0.1524447 0.56094798
+CpG.7 0.5281055 0.24608773 0.5440660 0.75845954 0.2330341 0.12753165
+CpG.8 0.8924190 0.04205953 0.5941420 0.21640794 0.4659625 0.75330786</code></pre>
 </div>
 </div>
 <p><em>(Note: There’s probably some kind of tidy solution using <code>across()</code> that I’m missing, but this is how most of the tidy code in the wild that I have seen looks).</em></p>
@@ -646,7 +656,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 <span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>penguins <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(url)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The <code>read.csv()</code> function has many options for reading in data. If you want to learn about all of the options any particular R function has, you can prefix the function name with a <code>?</code> like, <code>?read.csv()</code> to bring up the help documentation.</p>
+<p>The <code>read.csv()</code> function has many options for reading in data. If you want to learn about all of the options any particular R function has, you can prefix the function name with a <code>?</code> like <code>?read.csv</code>, to bring up the help documentation.</p>
 </section>
 <section id="data-export" class="level3">
 <h3 class="anchored" data-anchor-id="data-export">Data export</h3>
@@ -746,9 +756,9 @@ Chinstrap penguin (Pygoscelis antarctica)
 <pre><code>[1] 200.9152</code></pre>
 </div>
 </div>
-<p>Now we can see that the mean flipper length is ~200 mm across all observations in the dataset. Another extremely useful function is <code>summary()</code>. Running <code>summary()</code> on a numeric vector returns a lot of useful information at once.</p>
-<div class="cell" data-original.code="summary(penguins$Flipper.Length..mm., na.rm = TRUE)">
-<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(penguins<span class="sc">$</span>Flipper.Length..mm., <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now we can see that the mean flipper length is ~200 mm across all observations in the dataset. Another extremely useful function is <code>summary()</code>. Running <code>summary()</code> on a numeric vector returns a lot of useful information at once, including the number of <code>NA</code> values, so there’s no need to set <code>na.rm</code>.</p>
+<div class="cell" data-original.code="summary(penguins$Flipper.Length..mm.)">
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(penguins<span class="sc">$</span>Flipper.Length..mm.)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
   172.0   190.0   197.0   200.9   213.0   231.0       2 </code></pre>
@@ -809,7 +819,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 <p><img src="r-basics_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid" width="672"></p>
 </div>
 </div>
-<p>The histogram has a few arguments we can use to adjust the plot. Use <code>?hist()</code> to see the full list. Below, we can adjust the axes to be more informative and modify the number of bins we’re computing.</p>
+<p>The histogram has a few arguments we can use to adjust the plot. Use <code>?hist</code> to see the full list. Below, we can adjust the axes to be more informative and modify the number of bins we’re computing.</p>
 <div class="cell" data-original.code="[&quot;hist(&quot;,&quot;  penguins$Flipper.Length..mm.,&quot;,&quot;  breaks = 30,&quot;,&quot;  main = &quot;Flipper Length of All Palmer Penguins&quot;,&quot;,&quot;  xlab = &quot;Flipper Length (mm)&quot;,&quot;,&quot;  ylab = &quot;Count&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(</span>
 <span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>Flipper.Length..mm.,</span>
@@ -942,7 +952,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 <section id="filtering-data" class="level3">
 <h3 class="anchored" data-anchor-id="filtering-data">Filtering data</h3>
 <p>We’ve already learned how to subset a <code>data.frame</code>, but let’s quickly revisit it. To subset a <code>data.frame</code> means to select rows based on some condition. This is accomplished using the <code>[</code> operator and the <code>df[rows we want, cols we want]</code> syntax.</p>
-<p>For example, in the above plots, it looked like the Gentoo penguins typically had the largest flippers. It looked like a value &gt; 205 roughly separated the Gentoo penguins from the others. How could we select the rows where the flipper length is greater than or equal to 205 and count the species types?</p>
+<p>For example, in the above plots, it looked like the Gentoo penguins typically had the largest flippers. It looked like a value &gt;= 205 roughly separated the Gentoo penguins from the others. How could we select the rows where the flipper length is greater than or equal to 205 and count the species types?</p>
 <div class="cell" data-original.code="[&quot;big_flippers <- penguins[penguins$Flipper.Length..mm. >= 205, ]&quot;,&quot;table(big_flippers$Species)&quot;]">
 <div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>big_flippers <span class="ot">&lt;-</span> penguins[penguins<span class="sc">$</span>Flipper.Length..mm. <span class="sc">&gt;=</span> <span class="dv">205</span>, ]</span>
 <span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(big_flippers<span class="sc">$</span>Species)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -957,41 +967,49 @@ Chinstrap penguin (Pygoscelis antarctica)
 </div>
 </div>
 <p>We can combine conditions to select on multiple parameters. For example, let’s select the female penguins with flippers &gt;= 205 mm.</p>
-<div class="cell" data-original.code="[&quot;big_females <- penguins[&quot;,&quot;  penguins$Sex == &quot;FEMALE&quot; &amp; penguins$Flipper.Length..mm. >= 205,&quot;,&quot;]&quot;,&quot;&quot;,&quot;head(big_females)&quot;]">
-<div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>big_females <span class="ot">&lt;-</span> penguins[</span>
-<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>Sex <span class="sc">==</span> <span class="st">"FEMALE"</span> <span class="sc">&amp;</span> penguins<span class="sc">$</span>Flipper.Length..mm. <span class="sc">&gt;=</span> <span class="dv">205</span>,</span>
-<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb96-4"><a href="#cb96-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb96-5"><a href="#cb96-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(big_females)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;# which() drops the rows where the condition is NA (e.g. unknown sex)&quot;,&quot;big_females <- penguins[&quot;,&quot;  which(penguins$Sex == &quot;FEMALE&quot; &amp; penguins$Flipper.Length..mm. >= 205),&quot;,&quot;]&quot;,&quot;&quot;,&quot;head(big_females)&quot;]">
+<div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="co"># which() drops the rows where the condition is NA (e.g. unknown sex)</span></span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>big_females <span class="ot">&lt;-</span> penguins[</span>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">which</span>(penguins<span class="sc">$</span>Sex <span class="sc">==</span> <span class="st">"FEMALE"</span> <span class="sc">&amp;</span> penguins<span class="sc">$</span>Flipper.Length..mm. <span class="sc">&gt;=</span> <span class="dv">205</span>),</span>
+<span id="cb96-4"><a href="#cb96-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb96-5"><a href="#cb96-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb96-6"><a href="#cb96-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(big_females)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    studyName Sample.Number                           Species Region Island
-NA       &lt;NA&gt;            NA                              &lt;NA&gt;   &lt;NA&gt;   &lt;NA&gt;
 153   PAL0708             1 Gentoo penguin (Pygoscelis papua) Anvers Biscoe
 155   PAL0708             3 Gentoo penguin (Pygoscelis papua) Anvers Biscoe
 158   PAL0708             6 Gentoo penguin (Pygoscelis papua) Anvers Biscoe
 159   PAL0708             7 Gentoo penguin (Pygoscelis papua) Anvers Biscoe
 161   PAL0708             9 Gentoo penguin (Pygoscelis papua) Anvers Biscoe
+163   PAL0708            11 Gentoo penguin (Pygoscelis papua) Anvers Biscoe
                  Stage Individual.ID Clutch.Completion   Date.Egg
-NA                &lt;NA&gt;          &lt;NA&gt;              &lt;NA&gt;       &lt;NA&gt;
 153 Adult, 1 Egg Stage         N31A1               Yes 2007-11-27
 155 Adult, 1 Egg Stage         N32A1               Yes 2007-11-27
 158 Adult, 1 Egg Stage         N33A2               Yes 2007-11-18
 159 Adult, 1 Egg Stage         N34A1               Yes 2007-11-27
 161 Adult, 1 Egg Stage         N35A1               Yes 2007-11-27
+163 Adult, 1 Egg Stage         N36A1                No 2007-11-27
     Culmen.Length..mm. Culmen.Depth..mm. Flipper.Length..mm. Body.Mass..g.
-NA                  NA                NA                  NA            NA
 153               46.1              13.2                 211          4500
 155               48.7              14.1                 210          4450
 158               46.5              13.5                 210          4550
 159               45.4              14.6                 211          4800
 161               43.3              13.4                 209          4400
-       Sex Delta.15.N..o.oo. Delta.13.C..o.oo. Comments
-NA    &lt;NA&gt;                NA                NA     &lt;NA&gt;
-153 FEMALE           7.99300         -25.51390     &lt;NA&gt;
-155 FEMALE           8.14705         -25.46172     &lt;NA&gt;
-158 FEMALE           7.99530         -25.32829     &lt;NA&gt;
-159 FEMALE           8.24515         -25.46782     &lt;NA&gt;
-161 FEMALE           8.13643         -25.32176     &lt;NA&gt;</code></pre>
+163               40.9              13.7                 214          4650
+       Sex Delta.15.N..o.oo. Delta.13.C..o.oo.
+153 FEMALE           7.99300         -25.51390
+155 FEMALE           8.14705         -25.46172
+158 FEMALE           7.99530         -25.32829
+159 FEMALE           8.24515         -25.46782
+161 FEMALE           8.13643         -25.32176
+163 FEMALE           8.19579         -25.39330
+                                 Comments
+153                                  &lt;NA&gt;
+155                                  &lt;NA&gt;
+158                                  &lt;NA&gt;
+159                                  &lt;NA&gt;
+161                                  &lt;NA&gt;
+163 Nest never observed with full clutch.</code></pre>
 </div>
 </div>
 <p>Another important aspect of base R <code>data.frame</code>s is that they utilize <code>rownames()</code>. Using <code>rownames()</code> is uncommon in workflows from the <code>tidyverse</code> or <code>data.table</code>. However, <code>rownames()</code> can be very useful when dealing with bioinformatics data. One R package that utilizes <code>rownames()</code> extensively is <a href="https://www.bioconductor.org/packages/devel/bioc/vignettes/SummarizedExperiment/inst/doc/SummarizedExperiment.html">SummarizedExperiment</a>, which uses row and column names to ensure that data stays coordinated during an analysis.</p>
@@ -1398,7 +1416,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </section>
 <section id="r-packages" class="level2">
 <h2 class="anchored" data-anchor-id="r-packages">R packages</h2>
-<p>Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the <a href="https://cran.r-project.org/">Comprehensive R Archive Network</a> or CRAN. CRAN packages can be installed using <code>install.packages("package_name")</code>. in addition to CRAN the bioinformatics community is centered around the <a href="https://bioconductor.org/">BioConductor</a> project. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the <code>BiocManager</code> package with <code>BiocManager::install("bioc_package")</code></p>
+<p>Even though the base language provides much of the functionality we need for simple analyses the real strength of R comes from its rich package repository called the <a href="https://cran.r-project.org/">Comprehensive R Archive Network</a> or CRAN. CRAN packages can be installed using <code>install.packages("package_name")</code>. In addition to CRAN the bioinformatics community is centered around the <a href="https://bioconductor.org/">BioConductor</a> project. BioConductor curates R packages focused on biological data analysis and uses standardized objects for R analysis that enable really great cross-package functionality. BioConductor packages can typically be installed using the <code>BiocManager</code> package with <code>BiocManager::install("bioc_package")</code></p>
 </section>
 <section id="resources" class="level2">
 <h2 class="anchored" data-anchor-id="resources">Resources</h2>

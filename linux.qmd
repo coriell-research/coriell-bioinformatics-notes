@@ -2,7 +2,7 @@
 
 Basic proficiency with the [Unix](https://en.wikipedia.org/wiki/Unix-like) shell is essential for anyone who wants to start doing computational work outside of their laptop and Excel. Unix shells provide an interface for interacting with Unix-like (Mac OS, Linux, etc.) operating systems and a scripting language for controlling the system. The [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) is a set of software engineering norms and concepts that guide how the tools of the Unix shell interact with one another. Learning a few of these command line tools, and how they can be strung together into what are called "pipes", is a powerful skill for developing quick and composable bioinformatics programs. Here, we'll describe some essential commands to get you started using the command line. 
 
-This tutorial is very brief. If you want a more in-depth tutorial be sure to check out the [Software Carpentries course on Unix](https://swcarpentry.github.io/shell-novice/). 
+This tutorial is very brief. If you want a more in-depth tutorial be sure to check out the [Software Carpentry course on Unix](https://swcarpentry.github.io/shell-novice/). 
 
 ## Accessing the terminal
 
@@ -107,11 +107,11 @@ echo "This will replace the current contents of A.txt" > ~/Downloads/A.txt
 
 The final essential operator is the pipe `|`. The pipe lets you take the output (stdout) from one program and use it as input (stdin - "standard in") to another. I'll show an example of this later. The pipe operator technically handles streams differently from the other redirection operators but for our purposes imagine it as moving data from one program into the next.
 
-There are other redirection operators that you'll come across for handling stdout and stdin as [separate streams](https://en.wikipedia.org/wiki/Standard_streams) these are not essential to know right now but are useful to have a solid grasp of as you advance.
+There are other redirection operators that you'll come across for handling stdout and stdin as [separate streams](https://en.wikipedia.org/wiki/Standard_streams); these are not essential to know right now but are useful to have a solid grasp of as you advance.
 
 ## Displaying the content of files
 
-The simplest way to display the contents of a file on the command line is by using the `cat` command. The `cat` command is actually designed to concatenate file together, but running it on a single file will print the entire contents of the file to the command line (AKA stdout). For example, to print the contents of "A.txt" in you terminal:
+The simplest way to display the contents of a file on the command line is by using the `cat` command. The `cat` command is actually designed to concatenate files together, but running it on a single file will print the entire contents of the file to the command line (AKA stdout). For example, to print the contents of "A.txt" in your terminal:
 
 ```{.Bash}
 cat ~/Downloads/A.txt
@@ -185,13 +185,13 @@ The `results/{figures,data-files,rds-files}` expands this command into
 mkdir -p data doc scripts results/figures results/data-files results/rds-files
 ```
 
-Which saves some typing. Shell expansion can also be used in other contexts. For example, I can create 260 empty text files using the following command which ilustrates the `..` expansion.
+Which saves some typing. Shell expansion can also be used in other contexts. For example, I can create 260 empty text files using the following command which illustrates the `..` expansion.
 
 ```{.Bash}
 touch ~/Downloads/textfiles/{A..Z}{1..10}.txt
 ```
 
-Another useful shell expansion is `*`. For example, if I needed to display the contents of each of the file we just created I could run
+Another useful shell expansion is `*`. For example, if I needed to display the contents of each of the files we just created I could run
 
 ```{.Bash}
 cat ~/Downloads/textfiles/*.txt
@@ -217,13 +217,13 @@ rm -r ~/Downloads/textfiles
 
 ## Finding files
 
-One incredibly useful but often overlooked command line tools is `find`. `find` does exactly what you expect it to do, it finds files and folders. `find` has many arguments but the simplest usage is for finding files using a specific pattern. For example, to find all text (.txt) files in a particular directory and all of its subdirectories you can use:
+One incredibly useful but often overlooked command line tool is `find`. `find` does exactly what you expect it to do, it finds files and folders. `find` has many arguments but the simplest usage is for finding files using a specific pattern. For example, to find all text (.txt) files in a particular directory and all of its subdirectories you can use:
 
 ```{.Bash}
 find . -name "*.txt" -type f
 ```
 
-This command says, "find any file (-type f) that has a name like '.txt'". `find` is especially powerful when combined with the `-exec` argument. For example, to remove all .txt file in a directory you can use:
+This command says, "find any file (-type f) that has a name like '.txt'". `find` is especially powerful when combined with the `-exec` argument. For example, to remove all .txt files in a directory you can use:
 
 ```{.Bash}
 find . -name "*.txt" -type f -exec rm {} \;
@@ -248,7 +248,7 @@ wget https://www.gutenberg.org/cache/epub/100/pg100.txt
 
 ## Searching the contents of files
 
-`grep` is a tool that's use to search the contents of files for specific text patterns. For example, if you wanted to find every line in a text file that contains the word "the" you could use:
+`grep` is a tool that's used to search the contents of files for specific text patterns. For example, if you wanted to find every line in a text file that contains the word "the" you could use:
 
 ```{.Bash}
 grep "the" pg100.txt
@@ -268,20 +268,20 @@ grep -c "the" pg100.txt
 
 ## Replacing file contents
 
-`sed` is a command line tool for finding and replacing text in a file. `sed` has arguments that allow you to replace file contents 'in-place', meaning the file gets changed permanently. This can be good for really memory intensive operations but can also be really dangerous. the basic syntax of a `sed` command is:
+`sed` is a command line tool for finding and replacing text in a file. `sed` has arguments that allow you to replace file contents 'in-place', meaning the file gets changed permanently. This can be good for really memory intensive operations but can also be really dangerous. The basic syntax of a `sed` command is:
 
 ```{.Bash}
 sed 's/find/replace/' myfile.txt
 ```
 
 So if you wanted to replace all of the instances of 'the' in the pg100.txt file with the word "ELEPHANT" you could use:
-`sed 's/the/ELEPHANT/' pg100.txt > shakespeare-elephants.txt`. 
+`sed 's/the/ELEPHANT/g' pg100.txt > shakespeare-elephants.txt`. 
 
 ## Piping commands
 
 The Unix pipe is what makes the command line so powerful. You can string together small programs to build up solutions to complex problems. The pipe allows you to take the output from one program and use it as input to another program directly. 
 
-For example, suppose we wanted count the top 10 most frequently used words across all of the works of Shakespeare. The commands below are pretty complicated but illustrate how multiple single tools can interact with eachother through the pipe operator `|`. This modular workflow is a core tenet of the [Unix Philosophy](https://en.wikipedia.org/wiki/Unix_philosophy).
+For example, suppose we wanted to count the top 10 most frequently used words across all of the works of Shakespeare. The commands below are pretty complicated but illustrate how multiple single tools can interact with each other through the pipe operator `|`. This modular workflow is a core tenet of the [Unix Philosophy](https://en.wikipedia.org/wiki/Unix_philosophy).
 
 ```{.Bash}
 curl https://www.gutenberg.org/cache/epub/100/pg100.txt | \
@@ -336,14 +336,14 @@ There are other compression formats to be aware of in bioinformatics. The most i
 The command line is also a scripting language and like any scripting language, it provides some basic control flow utilities. One of the more useful of these is the basic for loop. In Bash, the for-loop takes the form of a for each loop. 
 the looping variable can be referred to in the loop by using the `$` syntax.
 
-For example, to loop through all text files and return the top words from each:
+For example, to loop through all text files and return the most frequent line from each:
 
 ```{.Bash}
 # For each file that ends in .txt:
 for F in *.txt; 
  do
   # Sort the file ($F is a variable), count unique occurrences, sort numerically, 
-  # return the top results and append to the 'top-words.txt' file  
+  # return the top result and append to the 'top-words.txt' file  
   sort $F | uniq -c | sort -nr -k1 | head -n1 >> top-words.txt; 
 done
 ```
@@ -366,7 +366,7 @@ You'll eventually need to edit some code or files from the terminal. Two options
 vim
 ```
 
-Once you're in `vim` you can use the `i` key to enter "input" mode. "input" mode let's you type in new characters. Once you've typed away, save your work and exit by pressing the `Esc` key to return to normal mode, then type `:wq`, and finally press `Enter`. This series of keystrokes can be difficult to get used to which leads to the [most famous of StackOverflow questions](https://stackoverflow.blog/2017/05/23/stack-overflow-helping-one-million-developers-exit-vim/)
+Once you're in `vim` you can use the `i` key to enter "input" mode. "input" mode lets you type in new characters. Once you've typed away, save your work and exit by pressing the `Esc` key to return to normal mode, then type `:wq`, and finally press `Enter`. This series of keystrokes can be difficult to get used to which leads to the [most famous of StackOverflow questions](https://stackoverflow.blog/2017/05/23/stack-overflow-helping-one-million-developers-exit-vim/).
 
 `nano`, however, provides a more user friendly interface. 
 
@@ -376,7 +376,7 @@ nano
 
 ## Connecting to a remote server
 
-Most data processing tasks in bioinformatics require running commands on high-performance compute clusters with lots of cores and RAM. You'll typically access these servers using `ssh` or *secure shell*. We use `ssh` because it's encrypted and present on every unix filesystem. 
+Most data processing tasks in bioinformatics require running commands on high-performance compute clusters with lots of cores and RAM. You'll typically access these servers using `ssh` or *secure shell*. We use `ssh` because it's encrypted and present on every Unix system. 
 
 To initialize an ssh connection we use the syntax
 
@@ -384,7 +384,7 @@ To initialize an ssh connection we use the syntax
 ssh username@my.remote.server.org
 ```
 
-If you're accessing the same remote resource often then it's advisable to do two things (1) add the host to your ssh config file and create an ssh-key. The ssh config file describes default settings for connecting to a remote resource. Use one of the text editors above to create or edit the file located at `~/.ssh/config`. The ssh config file specifies the host name, IP address and the user that is accessing the server
+If you're accessing the same remote resource often then it's advisable to do two things: (1) add the host to your ssh config file and (2) create an ssh-key. The ssh config file describes default settings for connecting to a remote resource. Use one of the text editors above to create or edit the file located at `~/.ssh/config`. The ssh config file specifies the host name, IP address and the user that is accessing the server.
 
 ```{.Bash}
 Host remote_server
@@ -399,7 +399,7 @@ Once you save this file you can access the remote server using `ssh remote_serve
 ssh-keygen
 ```
 
-This will ask you to create a password for the ssh key and will generate the key's random art. Once the private key and public key have been created, you can use the `ssh-copy-id` command to copy the public key to the remote server. This will ask you for your password on the remote machine. After correctly entering your password it wil copy the public key to the remote server. 
+This will ask you to create a password for the ssh key and will generate the key's random art. Once the private key and public key have been created, you can use the `ssh-copy-id` command to copy the public key to the remote server. This will ask you for your password on the remote machine. After correctly entering your password it will copy the public key to the remote server. 
 
 ```{.Bash}
 ssh-copy-id remote_server
@@ -409,13 +409,13 @@ After these steps you will be able to use `ssh remote_server` and seamlessly log
 
 ## Long running jobs
 
-If you do log onto a remote server chances are you'll have to run a job that takes a long time - a longer time than you're willing to sit on your computer for. To make sure that your long running command *stays* running when you log out of the remote server the easiest way to to use a terminal multiplexer like [tmux](https://www.redhat.com/en/blog/introduction-tmux-linux). 
+If you do log onto a remote server chances are you'll have to run a job that takes a long time - a longer time than you're willing to sit on your computer for. To make sure that your long running command *stays* running when you log out of the remote server the easiest way is to use a terminal multiplexer like [tmux](https://www.redhat.com/en/blog/introduction-tmux-linux). 
 
-Running `tmux new -s long-session` will create a new window where you can initialize a long running command. Once this command is running you can 'detach' from the session safely without worrying about the process quitting when you log off of the remote server. to detach from a session use `Ctl + b, d` while in the active session. When you log back onto the remote server you can access the running session with `tmux a` 
+Running `tmux new -s long-session` will create a new window where you can initialize a long running command. Once this command is running you can 'detach' from the session safely without worrying about the process quitting when you log off of the remote server. To detach from a session use `Ctrl + b, d` while in the active session. When you log back onto the remote server you can access the running session with `tmux a` 
 
 ## Resources
 
-- [Software Carpentries course on Unix](https://swcarpentry.github.io/shell-novice/)
+- [Software Carpentry course on Unix](https://swcarpentry.github.io/shell-novice/)
 - [Terminus](https://web.mit.edu/mprat/Public/web/Terminus/Web/main.html) is a fun game designed to get you comfortable navigating the command line
 - [OverTheWire](https://overthewire.org/wargames/bandit/) is another game designed to teach you command line tools through the lens of a 'hacker'
 - [vimtutor](https://vimschool.netlify.app/introduction/vimtutor/) can be used to learn `vim`

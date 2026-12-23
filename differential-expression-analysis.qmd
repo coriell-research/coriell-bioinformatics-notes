@@ -172,6 +172,7 @@ do
        --readFilesIn ${FQ}/${SAMPLE}.trimmed.1.fq.gz ${FQ}/${SAMPLE}.trimmed.2.fq.gz \
        --readFilesCommand zcat \
        --outFilterType BySJout \
+       --outFilterMultimapNmax 20 \
        --outFileNamePrefix ${OUT}/${SAMPLE}_ \
        --alignSJoverhangMin 8 \
        --alignSJDBoverhangMin 1 \
@@ -337,7 +338,7 @@ We will use data from the [airway](https://bioconductor.org/packages/release/dat
 see [Section 2](https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html#preparing-quantification-input-to-deseq2) of the *rnaseqGene* workflow for more information.
 
 Below, we load the data from the airway package and use `SE2DGEList` to convert 
-the object to a `DGElist` for use with `edgeR`.
+the object to a `DGEList` for use with `edgeR`.
 
 ```{r, warning=FALSE, message=FALSE}
 library(airway)
@@ -364,7 +365,7 @@ Before we perform differential expression analysis it is important to explore
 the samples' library distributions to ensure good quality before 
 downstream analysis. There are several diagnostic plots we can use for this 
 purpose implemented in the `coriell` package. However, first we must remove 
-any features that have too low of counts for meaningful differential expression 
+any features that have counts too low for meaningful differential expression 
 analysis. This can be achieved using `edgeR::filterByExpr()`. 
 
 ```{r}
@@ -474,7 +475,7 @@ can reveal overall patterns of expression as well as potential problematic
 samples prior to downstream analysis. For simple analyses we expect to see the
 'main' effect primarily along the first component.
 
-I like to use `edgeR::plotMDS(y)` for quickly computing and plotting principal components.
+I like to use `plotMDS(y)`, from `limma`, for quickly computing and plotting a multidimensional scaling (MDS) view of the samples, which is similar to PCA.
 For more complicated experiments I have also found UMAP (see `coriell::UMAP()`)
 to be useful for dimensionality reduction (although using UMAP is not without 
 its [problems for biologists](https://simplystatistics.org/posts/2024-12-23-biologists-stop-including-umap-plots-in-your-papers/)).
@@ -743,7 +744,7 @@ library(patchwork)
 # Create a volcano plot of the results
 v <- plot_volcano(de_result, fdr = 0.05)
 
-# Create and MA plot of the results
+# Create an MA plot of the results
 m <- plot_md(de_result, fdr = 0.05)
 
 # Patch both plots together
@@ -895,7 +896,7 @@ enrichmap(
 Over-representation testing can be performed with edgeR's `goana()` and `kegga()` functions. These
 functions also enable adjusting for [gene length bias](https://link.springer.com/article/10.1186/1745-6150-4-14) by incorporating gene lengths as a covariate during testing. The only slightly annoying aspect to 
 using these functions is that they use Entrez IDs as input and I typically use GENCODE / Ensembl 
-Ids.
+IDs.
 
 ### Computing gene lengths
 
@@ -923,9 +924,9 @@ names(reduced_exon_lengths) <- names(exons_by_gene)
 de_result$Length <- unname(reduced_exon_lengths[de_result$gene_id])
 ```
 
-### Converting from ENSEMBL Ids to Entrez Ids
+### Converting from ENSEMBL IDs to Entrez IDs
 
-If you have Ensembl Ids you'll need to find the corresponding Entrez Id before proceeding with 
+If you have Ensembl IDs you'll need to find the corresponding Entrez ID before proceeding with 
 `goana()`. We can use the `mapIds()` function from the `AnnotationDbi` package and the Ensembl 
 Org Db object to get this mapping. NOTE: the mapping is generally not one-to-one.
 
@@ -956,7 +957,7 @@ bg <- de_result[!is.na(de_result$entrez_id) & !is.na(de_result$Length), ]
 universe <- bg$entrez_id
 lengths <- bg$Length
 
-# Get Entrez Ids of up and down genes
+# Get Entrez IDs of up and down genes
 up_genes <- bg$entrez_id[bg$logFC > 0 & bg$FDR < 0.05]
 down_genes <- bg$entrez_id[bg$logFC < 0 & bg$FDR < 0.05]
 ```
@@ -986,14 +987,14 @@ down_go <- goana(
 We can also plot these results after creating a simple function. Below I am plotting the top GO 
 results from biological processes (BP)
 
-```{r, warning=FALSE, message=FALSE}
+```{r, warning=FALSE, message=FALSE, fig.width=9, fig.height=10}
 library(ggplot2)
 
 
 plot_dotplot <- function(df, n = 15, term = "Term") {
   df <- df[order(df$P.DE), ]
   df <- head(df, n = n)
-  df$prop_in_set <- df$N / df$DE
+  df$prop_in_set <- df$DE / df$N
 
   ggplot(df, aes(x = -log10(P.DE), y = reorder(df[[term]], -P.DE))) +
     geom_point(aes(size = prop_in_set, color = -log10(P.DE))) +
@@ -1012,7 +1013,7 @@ d1 <- plot_dotplot(subset(up_go, Ont == "BP")) +
 d2 <- plot_dotplot(subset(down_go, Ont == "BP")) +
   labs(title = "Down-regulated Genes")
 
-(d1 | d2) + plot_annotation(title = "Top GO Terms")
+(d1 / d2) + plot_annotation(title = "Top GO Terms")
 ```
 
 ## Session Info

@@ -22,7 +22,7 @@ efficiency. Tufte describes *graphical excellence* by the following points:
 > * be closely integrated with the statistical and verbal descriptions of the dataset
 
 These points describe *how* to make good visualizations. However, some 
-visualizations are clearly better than others. Take a look at [this](https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf) presentation by Andrew Gelmen and Antony Unwin. Here, they describe what makes some 
+visualizations are clearly better than others. Take a look at [this](https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf) presentation by Andrew Gelman and Antony Unwin. Here, they describe what makes some 
 visualizations effective vs. what makes others ineffective and distracting. I 
 think the main conclusion comes down to design vs decoration. Effective data 
 visualizations are intentionally designed to communicate a point in the 
@@ -52,9 +52,9 @@ display of information remains the same.
 We'll use the [ggplot2](https://ggplot2.tidyverse.org/) R package to 
 start creating effective visualizations. `ggplot2` works in a way that can feel
 a little strange at first, especially if you're used to creating plots in Python
-with `matplotlib`, for example. `ggplot2` implements ideas from Leland Wilkinson's, 
+with `matplotlib`, for example. `ggplot2` implements ideas from Leland Wilkinson's 
 ["Grammar of Graphics"](https://link.springer.com/book/10.1007/0-387-28695-0). 
-`ggplot2`, breaks down a graphic into several key components that can be combined 
+`ggplot2` breaks down a graphic into several key components that can be combined 
 in a layered fashion. These core components typically include:
 
 - **Data**: The dataset you want to visualize.
@@ -105,7 +105,7 @@ one can).
 - Only use gridlines if you need them, most of the time they're not needed.
 - If using gridlines, be judicious. Their color should be subtle and not 
 obscure the data. Only use grids that matter for the data.
-- Choose fonts that are easy to read. sans serif fonts are best. Helvetica or 
+- Choose fonts that are easy to read. Sans serif fonts are best. Helvetica or 
 Arial are good default choices
 - When drawing error bars, don't make them so wide/large as to obscure the data
 
@@ -176,7 +176,7 @@ ggplot(data = mtcars, mapping = aes(x = wt, y = mpg)) +
 ```
 
 
-This plot is contains the same information but more quickly and clearly 
+This plot contains the same information but more quickly and clearly 
 communicates the message by just modifying the design. What other element 
 could be added to this plot to make the trend more apparent?
 
@@ -245,7 +245,7 @@ ggplot(diamonds[random_rows, ], aes(carat, price)) +
 Line graphs are meant to emphasize change in the y-variable over the x-variable. 
 When designing line graphs:
 
-- Take advantage the range of the data. Data should take up about 3/4 of the 
+- Take advantage of the range of the data. Data should take up about 3/4 of the 
 y-axis. `ggplot` has pretty good defaults for this automatically.
 - Choose line weights that do not overshadow points (if present)
 - Dashed lines can be hard to read. Use contrasting colors instead

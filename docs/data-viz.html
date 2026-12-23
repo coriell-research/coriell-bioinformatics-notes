@@ -281,12 +281,12 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li>be closely integrated with the statistical and verbal descriptions of the dataset</li>
 </ul>
 </blockquote>
-<p>These points describe <em>how</em> to make good visualizations. However, some visualizations are clearly better than others. Take a look at <a href="https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf">this</a> presentation by Andrew Gelmen and Antony Unwin. Here, they describe what makes some visualizations effective vs.&nbsp;what makes others ineffective and distracting. I think the main conclusion comes down to design vs decoration. Effective data visualizations are intentionally designed to communicate a point in the clearest possible way. Ineffective visualizations often contain clutter in the form of decorations, unnecessary colors, patterns, lines, and unintuitive use of shapes and sizes.</p>
+<p>These points describe <em>how</em> to make good visualizations. However, some visualizations are clearly better than others. Take a look at <a href="https://sites.stat.columbia.edu/gelman/presentations/vistalk4.pdf">this</a> presentation by Andrew Gelman and Antony Unwin. Here, they describe what makes some visualizations effective vs.&nbsp;what makes others ineffective and distracting. I think the main conclusion comes down to design vs decoration. Effective data visualizations are intentionally designed to communicate a point in the clearest possible way. Ineffective visualizations often contain clutter in the form of decorations, unnecessary colors, patterns, lines, and unintuitive use of shapes and sizes.</p>
 <p>Outside of the design choices that go into creating effective visualizations, there are also other expectations required of graphs. The data points should be labelled so that the viewer immediately knows what they’re looking at. The axes should be labelled in a way that’s easy to read and do not distort the message. If using colors, the color palette should augment the visualization in a way that enhances the display of information and not only ‘looks pretty’.</p>
 <p>There are probably thousands (millions?, infinite?) of types of visualizations in use today. However, in scientific communication, there are basically 5 types of graphs that are most commonly used; line graphs, bar graphs, histograms, scatter plots, and pie charts. Most of these have persisted in the literature (with the exception of pie charts) because of their ability to clearly and quickly display visual information about quantitative data. Many other forms of these basic charts exist primarily as variations on a theme but the core display of information remains the same.</p>
 <section id="plotting-with-ggplot2" class="level2">
 <h2 class="anchored" data-anchor-id="plotting-with-ggplot2">Plotting with <code>ggplot2</code></h2>
-<p>We’ll use the <a href="https://ggplot2.tidyverse.org/">ggplot2</a> R package to start creating effective visualizations. <code>ggplot2</code> works in a way that can feel a little strange at first, especially if you’re used to creating plots in Python with <code>matplotlib</code>, for example. <code>ggplot2</code> implements ideas from Leland Wilkinson’s, <a href="https://link.springer.com/book/10.1007/0-387-28695-0">“Grammar of Graphics”</a>. <code>ggplot2</code>, breaks down a graphic into several key components that can be combined in a layered fashion. These core components typically include:</p>
+<p>We’ll use the <a href="https://ggplot2.tidyverse.org/">ggplot2</a> R package to start creating effective visualizations. <code>ggplot2</code> works in a way that can feel a little strange at first, especially if you’re used to creating plots in Python with <code>matplotlib</code>, for example. <code>ggplot2</code> implements ideas from Leland Wilkinson’s <a href="https://link.springer.com/book/10.1007/0-387-28695-0">“Grammar of Graphics”</a>. <code>ggplot2</code> breaks down a graphic into several key components that can be combined in a layered fashion. These core components typically include:</p>
 <ul>
 <li><strong>Data</strong>: The dataset you want to visualize.</li>
 <li><strong>Aesthetics (aes)</strong>: How columns in your data map to visual properties of the graphic. For example, mapping a ‘temperature’ column to the y-axis, a ‘time’ column to the x-axis, and a ‘city’ column to color.</li>
@@ -313,7 +313,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li>Use colors to communicate. Hues are not emotionally neutral. A good color palette can affect the audience’s perception of the figure (just like a bad one can).</li>
 <li>Only use gridlines if you need them, most of the time they’re not needed.</li>
 <li>If using gridlines, be judicious. Their color should be subtle and not obscure the data. Only use grids that matter for the data.</li>
-<li>Choose fonts that are easy to read. sans serif fonts are best. Helvetica or Arial are good default choices</li>
+<li>Choose fonts that are easy to read. Sans serif fonts are best. Helvetica or Arial are good default choices</li>
 <li>When drawing error bars, don’t make them so wide/large as to obscure the data</li>
 </ul>
 </section>
@@ -368,7 +368,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p><img src="data-viz_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid" width="672"></p>
 </div>
 </div>
-<p>This plot is contains the same information but more quickly and clearly communicates the message by just modifying the design. What other element could be added to this plot to make the trend more apparent?</p>
+<p>This plot contains the same information but more quickly and clearly communicates the message by just modifying the design. What other element could be added to this plot to make the trend more apparent?</p>
 </section>
 </section>
 <section id="scatter-plots" class="level2">
@@ -437,7 +437,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <h2 class="anchored" data-anchor-id="line-graphs">Line graphs</h2>
 <p>Line graphs are meant to emphasize change in the y-variable over the x-variable. When designing line graphs:</p>
 <ul>
-<li>Take advantage the range of the data. Data should take up about 3/4 of the y-axis. <code>ggplot</code> has pretty good defaults for this automatically.</li>
+<li>Take advantage of the range of the data. Data should take up about 3/4 of the y-axis. <code>ggplot</code> has pretty good defaults for this automatically.</li>
 <li>Choose line weights that do not overshadow points (if present)</li>
 <li>Dashed lines can be hard to read. Use contrasting colors instead</li>
 <li>If presenting two graphs next to each other be sure to match the axes ranges</li>
