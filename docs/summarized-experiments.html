@@ -323,49 +323,51 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </ul>
 <section id="construct-the-counts-matrix" class="level4">
 <h4 class="anchored" data-anchor-id="construct-the-counts-matrix">Construct the counts matrix</h4>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(SummarizedExperiment))</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">rnbinom</span>(<span class="at">n =</span> <span class="dv">200</span> <span class="sc">*</span> <span class="dv">6</span>, <span class="at">mu =</span> <span class="dv">100</span>, <span class="at">size =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fl">0.5</span>),</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">200</span>,</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"Gene"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>), <span class="fu">paste0</span>(<span class="st">"Sample"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Take a peek at what this looks like</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>counts[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;suppressPackageStartupMessages(library(SummarizedExperiment))&quot;,&quot;&quot;,&quot;&quot;,&quot;counts <- matrix(&quot;,&quot;  data = rnbinom(n = 200 * 6, mu = 100, size = 1 / 0.5),&quot;,&quot;  nrow = 200,&quot;,&quot;  dimnames = list(paste0(&quot;Gene&quot;, 1:200), paste0(&quot;Sample&quot;, 1:6))&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Take a peek at what this looks like&quot;,&quot;counts[1:5, 1:5]&quot;]">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(SummarizedExperiment))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">rnbinom</span>(<span class="at">n =</span> <span class="dv">200</span> <span class="sc">*</span> <span class="dv">6</span>, <span class="at">mu =</span> <span class="dv">100</span>, <span class="at">size =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fl">0.5</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">200</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"Gene"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>), <span class="fu">paste0</span>(<span class="st">"Sample"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Take a peek at what this looks like</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>counts[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Sample1 Sample2 Sample3 Sample4 Sample5
-Gene1     376     135     142     106     107
-Gene2      75      99      40      12      15
-Gene3      40     255     154      88      25
-Gene4      67      39     205     162      98
-Gene5     191      12      14      38     189</code></pre>
+Gene1      26     112     135      41     192
+Gene2      67     166      61     214     179
+Gene3     169      50     137     194     106
+Gene4     110     288      88      12      69
+Gene5      83     468     115     158      37</code></pre>
 </div>
 </div>
 </section>
 <section id="construct-the-sample-metadata" class="level4">
 <h4 class="anchored" data-anchor-id="construct-the-sample-metadata">Construct the sample metadata</h4>
 <p>It is important that the sample metadata be either a <code>data.frame</code> or a <code>DataFrame</code> object because <code>SummarizedExperiment</code> requires the <code>colData()</code> to have rownames that match the colnames of the count matrix.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>coldata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">SampleName =</span> <span class="fu">colnames</span>(counts),</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Treatment =</span> <span class="fu">gl</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>)),</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Age =</span> <span class="fu">sample.int</span>(<span class="dv">100</span>, <span class="dv">6</span>),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="fu">colnames</span>(counts)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Take a peek at what this looks like</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>coldata</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;coldata <- data.frame(&quot;,&quot;  SampleName = colnames(counts),&quot;,&quot;  Treatment = gl(2, 3, labels = c(&quot;Control&quot;, &quot;Treatment&quot;)),&quot;,&quot;  Age = sample.int(100, 6),&quot;,&quot;  row.names = colnames(counts)&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Take a peek at what this looks like&quot;,&quot;coldata&quot;]">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>coldata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">SampleName =</span> <span class="fu">colnames</span>(counts),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Treatment =</span> <span class="fu">gl</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>)),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Age =</span> <span class="fu">sample.int</span>(<span class="dv">100</span>, <span class="dv">6</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="fu">colnames</span>(counts)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Take a peek at what this looks like</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>coldata</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        SampleName Treatment Age
-Sample1    Sample1   Control  71
-Sample2    Sample2   Control   9
-Sample3    Sample3   Control  34
-Sample4    Sample4 Treatment  15
-Sample5    Sample5 Treatment  64
-Sample6    Sample6 Treatment  18</code></pre>
+Sample1    Sample1   Control   4
+Sample2    Sample2   Control   2
+Sample3    Sample3   Control   6
+Sample4    Sample4 Treatment  80
+Sample5    Sample5 Treatment  79
+Sample6    Sample6 Treatment  26</code></pre>
 </div>
 </div>
 <p>Notice that all of the rownames of the metadata are in the same order as the colnames of the counts matrix. <strong>This is necessary</strong>.</p>
@@ -373,33 +375,33 @@ Sample6    Sample6 Treatment  18</code></pre>
 <section id="construct-gene-range-annotations" class="level4">
 <h4 class="anchored" data-anchor-id="construct-gene-range-annotations">Construct gene range annotations</h4>
 <p>You will usually have gene annotations or <code>GRanges</code> objects loaded from a GTF file or you may even create <code>GRanges</code> yourself by specifying the chromosome, start, end, and strand, information manually.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>rowranges <span class="ot">&lt;-</span> <span class="fu">GRanges</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"chr1"</span>, <span class="st">"chr2"</span>), <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">150</span>)),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">IRanges</span>(<span class="fu">floor</span>(<span class="fu">runif</span>(<span class="dv">200</span>, <span class="fl">1e5</span>, <span class="fl">1e6</span>)), <span class="at">width =</span> <span class="dv">100</span>),</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strand =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"+"</span>, <span class="st">"-"</span>), <span class="dv">200</span>, <span class="cn">TRUE</span>),</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">feature_id =</span> <span class="fu">sprintf</span>(<span class="st">"ID%03d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>),</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gene_type =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"protein_coding"</span>, <span class="st">"lncRNA"</span>, <span class="st">"repeat_element"</span>), <span class="dv">200</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(rowranges) <span class="ot">&lt;-</span> <span class="fu">rownames</span>(counts)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Take a peek at what this looks like</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>rowranges</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;rowranges <- GRanges(&quot;,&quot;  rep(c(&quot;chr1&quot;, &quot;chr2&quot;), c(50, 150)),&quot;,&quot;  IRanges(floor(runif(200, 1e5, 1e6)), width = 100),&quot;,&quot;  strand = sample(c(&quot;+&quot;, &quot;-&quot;), 200, TRUE),&quot;,&quot;  feature_id = sprintf(&quot;ID%03d&quot;, 1:200),&quot;,&quot;  gene_type = sample(c(&quot;protein_coding&quot;, &quot;lncRNA&quot;, &quot;repeat_element&quot;), 200, replace = TRUE)&quot;,&quot;)&quot;,&quot;names(rowranges) <- rownames(counts)&quot;,&quot;&quot;,&quot;# Take a peek at what this looks like&quot;,&quot;rowranges&quot;]">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rowranges <span class="ot">&lt;-</span> <span class="fu">GRanges</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"chr1"</span>, <span class="st">"chr2"</span>), <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">150</span>)),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">IRanges</span>(<span class="fu">floor</span>(<span class="fu">runif</span>(<span class="dv">200</span>, <span class="fl">1e5</span>, <span class="fl">1e6</span>)), <span class="at">width =</span> <span class="dv">100</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strand =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"+"</span>, <span class="st">"-"</span>), <span class="dv">200</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">feature_id =</span> <span class="fu">sprintf</span>(<span class="st">"ID%03d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gene_type =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"protein_coding"</span>, <span class="st">"lncRNA"</span>, <span class="st">"repeat_element"</span>), <span class="dv">200</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(rowranges) <span class="ot">&lt;-</span> <span class="fu">rownames</span>(counts)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Take a peek at what this looks like</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>rowranges</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>GRanges object with 200 ranges and 2 metadata columns:
           seqnames        ranges strand |  feature_id      gene_type
              &lt;Rle&gt;     &lt;IRanges&gt;  &lt;Rle&gt; | &lt;character&gt;    &lt;character&gt;
-    Gene1     chr1 942187-942286      + |       ID001 repeat_element
-    Gene2     chr1 863158-863257      + |       ID002 repeat_element
-    Gene3     chr1 794173-794272      + |       ID003 protein_coding
-    Gene4     chr1 927588-927687      + |       ID004 repeat_element
-    Gene5     chr1 625633-625732      + |       ID005 repeat_element
+    Gene1     chr1 777779-777878      - |       ID001 repeat_element
+    Gene2     chr1 509331-509430      + |       ID002 repeat_element
+    Gene3     chr1 877240-877339      + |       ID003 protein_coding
+    Gene4     chr1 905459-905558      + |       ID004         lncRNA
+    Gene5     chr1 411965-412064      - |       ID005 repeat_element
       ...      ...           ...    ... .         ...            ...
-  Gene196     chr2 449510-449609      - |       ID196 repeat_element
-  Gene197     chr2 622476-622575      + |       ID197 repeat_element
-  Gene198     chr2 891693-891792      + |       ID198 protein_coding
-  Gene199     chr2 577167-577266      - |       ID199         lncRNA
-  Gene200     chr2 932998-933097      + |       ID200         lncRNA
+  Gene196     chr2 839401-839500      + |       ID196 protein_coding
+  Gene197     chr2 490945-491044      - |       ID197 protein_coding
+  Gene198     chr2 429298-429397      - |       ID198         lncRNA
+  Gene199     chr2 321197-321296      - |       ID199 protein_coding
+  Gene200     chr2 461628-461727      - |       ID200 protein_coding
   -------
   seqinfo: 2 sequences from an unspecified genome; no seqlengths</code></pre>
 </div>
@@ -408,15 +410,15 @@ Sample6    Sample6 Treatment  18</code></pre>
 <section id="construct-the-summarizedexperiment-object" class="level4">
 <h4 class="anchored" data-anchor-id="construct-the-summarizedexperiment-object">Construct the <code>SummarizedExperiment</code> object</h4>
 <p>With these pieces of information we’re ready to create a <code>SummarizedExperiment</code> object.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">SummarizedExperiment</span>(</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">assays =</span> <span class="fu">list</span>(<span class="at">counts =</span> counts),</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">colData =</span> coldata,</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">rowRanges =</span> rowranges</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Printing the object gives a summary of what's inside</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>se</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;se <- SummarizedExperiment(&quot;,&quot;  assays = list(counts = counts),&quot;,&quot;  colData = coldata,&quot;,&quot;  rowRanges = rowranges&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Printing the object gives a summary of what's inside&quot;,&quot;se&quot;]">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">SummarizedExperiment</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">assays =</span> <span class="fu">list</span>(<span class="at">counts =</span> counts),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">colData =</span> coldata,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">rowRanges =</span> rowranges</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Printing the object gives a summary of what's inside</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>se</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
 dim: 200 6 
@@ -436,21 +438,21 @@ colData names(3): SampleName Treatment Age</code></pre>
 <p>Every part of the <code>SummarizedExperiment</code> object can be extracted with its accessor function. To extract a particular assay you can use the <code>assay()</code> function. To extract the column metadata you can use the <code>colData()</code> function. To extract the GRanges for the rows of the matrix you can use the <code>rowRanges()</code> function. The <code>rowData()</code> function also allows you to access row-level annotation information from data added to the <code>rowData</code> slot or by the <code>mcols()</code> of the <code>rowRanges</code>. This will be made more clear below.</p>
 <section id="getting-the-count-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="getting-the-count-matrix">Getting the count matrix</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"counts"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assay(se, &quot;counts&quot;) |> head()">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"counts"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Sample1 Sample2 Sample3 Sample4 Sample5 Sample6
-Gene1     376     135     142     106     107      30
-Gene2      75      99      40      12      15      79
-Gene3      40     255     154      88      25      40
-Gene4      67      39     205     162      98      72
-Gene5     191      12      14      38     189      89
-Gene6      35     102      48      42     201      67</code></pre>
+Gene1      26     112     135      41     192      70
+Gene2      67     166      61     214     179      55
+Gene3     169      50     137     194     106      31
+Gene4     110     288      88      12      69      61
+Gene5      83     468     115     158      37      22
+Gene6     104     122     157      80      75     149</code></pre>
 </div>
 </div>
 <p>To see what assays are available you can use the <code>assays()</code> function</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assays</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assays(se)">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assays</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>List of length 1
 names(1): counts</code></pre>
@@ -459,40 +461,40 @@ names(1): counts</code></pre>
 </section>
 <section id="getting-the-column-metadata" class="level3">
 <h3 class="anchored" data-anchor-id="getting-the-column-metadata">Getting the column metadata</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="colData(se)">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>DataFrame with 6 rows and 3 columns
          SampleName Treatment       Age
         &lt;character&gt;  &lt;factor&gt; &lt;integer&gt;
-Sample1     Sample1 Control          71
-Sample2     Sample2 Control           9
-Sample3     Sample3 Control          34
-Sample4     Sample4 Treatment        15
-Sample5     Sample5 Treatment        64
-Sample6     Sample6 Treatment        18</code></pre>
+Sample1     Sample1 Control           4
+Sample2     Sample2 Control           2
+Sample3     Sample3 Control           6
+Sample4     Sample4 Treatment        80
+Sample5     Sample5 Treatment        79
+Sample6     Sample6 Treatment        26</code></pre>
 </div>
 </div>
 </section>
 <section id="getting-the-rowranges" class="level3">
 <h3 class="anchored" data-anchor-id="getting-the-rowranges">Getting the rowRanges</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowRanges</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="rowRanges(se)">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowRanges</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>GRanges object with 200 ranges and 2 metadata columns:
           seqnames        ranges strand |  feature_id      gene_type
              &lt;Rle&gt;     &lt;IRanges&gt;  &lt;Rle&gt; | &lt;character&gt;    &lt;character&gt;
-    Gene1     chr1 942187-942286      + |       ID001 repeat_element
-    Gene2     chr1 863158-863257      + |       ID002 repeat_element
-    Gene3     chr1 794173-794272      + |       ID003 protein_coding
-    Gene4     chr1 927588-927687      + |       ID004 repeat_element
-    Gene5     chr1 625633-625732      + |       ID005 repeat_element
+    Gene1     chr1 777779-777878      - |       ID001 repeat_element
+    Gene2     chr1 509331-509430      + |       ID002 repeat_element
+    Gene3     chr1 877240-877339      + |       ID003 protein_coding
+    Gene4     chr1 905459-905558      + |       ID004         lncRNA
+    Gene5     chr1 411965-412064      - |       ID005 repeat_element
       ...      ...           ...    ... .         ...            ...
-  Gene196     chr2 449510-449609      - |       ID196 repeat_element
-  Gene197     chr2 622476-622575      + |       ID197 repeat_element
-  Gene198     chr2 891693-891792      + |       ID198 protein_coding
-  Gene199     chr2 577167-577266      - |       ID199         lncRNA
-  Gene200     chr2 932998-933097      + |       ID200         lncRNA
+  Gene196     chr2 839401-839500      + |       ID196 protein_coding
+  Gene197     chr2 490945-491044      - |       ID197 protein_coding
+  Gene198     chr2 429298-429397      - |       ID198         lncRNA
+  Gene199     chr2 321197-321296      - |       ID199 protein_coding
+  Gene200     chr2 461628-461727      - |       ID200 protein_coding
   -------
   seqinfo: 2 sequences from an unspecified genome; no seqlengths</code></pre>
 </div>
@@ -501,8 +503,8 @@ Sample6     Sample6 Treatment        18</code></pre>
 <section id="getting-the-rowdata" class="level3">
 <h3 class="anchored" data-anchor-id="getting-the-rowdata">Getting the rowData</h3>
 <p>Note that rowData in this case is the same as <code>mcols()</code> of the <code>rowRanges</code></p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="rowData(se)">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>DataFrame with 200 rows and 2 columns
          feature_id      gene_type
@@ -510,14 +512,14 @@ Sample6     Sample6 Treatment        18</code></pre>
 Gene1         ID001 repeat_element
 Gene2         ID002 repeat_element
 Gene3         ID003 protein_coding
-Gene4         ID004 repeat_element
+Gene4         ID004         lncRNA
 Gene5         ID005 repeat_element
 ...             ...            ...
-Gene196       ID196 repeat_element
-Gene197       ID197 repeat_element
-Gene198       ID198 protein_coding
-Gene199       ID199         lncRNA
-Gene200       ID200         lncRNA</code></pre>
+Gene196       ID196 protein_coding
+Gene197       ID197 protein_coding
+Gene198       ID198         lncRNA
+Gene199       ID199 protein_coding
+Gene200       ID200 protein_coding</code></pre>
 </div>
 </div>
 </section>
@@ -528,64 +530,64 @@ Gene200       ID200         lncRNA</code></pre>
 <section id="adding-assays" class="level3">
 <h3 class="anchored" data-anchor-id="adding-assays">Adding assays</h3>
 <p>For example, we may wish to calculate counts per million values for our counts matrix and add a new assay back into our <code>SummarizedExperiment</code> object.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate counts per million</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">assay</span>(se, <span class="st">"counts"</span>)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>cpm <span class="ot">&lt;-</span> counts <span class="sc">/</span> <span class="fu">colSums</span>(counts) <span class="sc">*</span> <span class="fl">1e6</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the CPM data as a new assay to our existing se object</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"cpm"</span>) <span class="ot">&lt;-</span> cpm</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co"># And if we wish to log-scale these values</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"logcounts"</span>) <span class="ot">&lt;-</span> <span class="fu">log2</span>(cpm)</span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Now there are three assays available</span></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="fu">assays</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;# Calculate counts per million&quot;,&quot;counts <- assay(se, &quot;counts&quot;)&quot;,&quot;cpm <- counts / colSums(counts) * 1e6&quot;,&quot;&quot;,&quot;# Add the CPM data as a new assay to our existing se object&quot;,&quot;assay(se, &quot;cpm&quot;) <- cpm&quot;,&quot;&quot;,&quot;# And if we wish to log-scale these values&quot;,&quot;assay(se, &quot;logcounts&quot;) <- log2(cpm)&quot;,&quot;&quot;,&quot;# Now there are three assays available&quot;,&quot;assays(se)&quot;]">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate counts per million</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">assay</span>(se, <span class="st">"counts"</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>cpm <span class="ot">&lt;-</span> counts <span class="sc">/</span> <span class="fu">colSums</span>(counts) <span class="sc">*</span> <span class="fl">1e6</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the CPM data as a new assay to our existing se object</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"cpm"</span>) <span class="ot">&lt;-</span> cpm</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="co"># And if we wish to log-scale these values</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"logcounts"</span>) <span class="ot">&lt;-</span> <span class="fu">log2</span>(cpm)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Now there are three assays available</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="fu">assays</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>List of length 3
 names(3): counts cpm logcounts</code></pre>
 </div>
 </div>
 <p>Note: Instead of creating intermediate variables we could also directly use the assays like so:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"cpm"</span>) <span class="ot">&lt;-</span> <span class="fu">assay</span>(se, <span class="st">"counts"</span>) <span class="sc">/</span> <span class="fu">colSums</span>(<span class="fu">assay</span>(se, <span class="st">"counts"</span>)) <span class="sc">*</span> <span class="fl">1e6</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assay(se, &quot;cpm&quot;) <- assay(se, &quot;counts&quot;) / colSums(assay(se, &quot;counts&quot;)) * 1e6">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"cpm"</span>) <span class="ot">&lt;-</span> <span class="fu">assay</span>(se, <span class="st">"counts"</span>) <span class="sc">/</span> <span class="fu">colSums</span>(<span class="fu">assay</span>(se, <span class="st">"counts"</span>)) <span class="sc">*</span> <span class="fl">1e6</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="adding-metadata" class="level3">
 <h3 class="anchored" data-anchor-id="adding-metadata">Adding metadata</h3>
 <p><code>SummarizedExperiment</code> objects use the <code>$</code> to get and set columns of the metadata contained in the <code>colData</code> slot. For example, to get all of the Ages we can use:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>se<span class="sc">$</span>Age</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="se$Age">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>se<span class="sc">$</span>Age</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 71  9 34 15 64 18</code></pre>
+<pre><code>[1]  4  2  6 80 79 26</code></pre>
 </div>
 </div>
 <p>If we want to add a new column we simply create the new column in the same way</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>se<span class="sc">$</span>Batch <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>), <span class="dv">2</span>))</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Now you can se that a new 'Batch` column has been added to the colData</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;se$Batch <- factor(rep(c(&quot;A&quot;, &quot;B&quot;, &quot;C&quot;), 2))&quot;,&quot;&quot;,&quot;# Now you can se that a new 'Batch` column has been added to the colData&quot;,&quot;colData(se)&quot;]">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>se<span class="sc">$</span>Batch <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>), <span class="dv">2</span>))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Now you can se that a new 'Batch` column has been added to the colData</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>DataFrame with 6 rows and 4 columns
          SampleName Treatment       Age    Batch
         &lt;character&gt;  &lt;factor&gt; &lt;integer&gt; &lt;factor&gt;
-Sample1     Sample1 Control          71        A
-Sample2     Sample2 Control           9        B
-Sample3     Sample3 Control          34        C
-Sample4     Sample4 Treatment        15        A
-Sample5     Sample5 Treatment        64        B
-Sample6     Sample6 Treatment        18        C</code></pre>
+Sample1     Sample1 Control           4        A
+Sample2     Sample2 Control           2        B
+Sample3     Sample3 Control           6        C
+Sample4     Sample4 Treatment        80        A
+Sample5     Sample5 Treatment        79        B
+Sample6     Sample6 Treatment        26        C</code></pre>
 </div>
 </div>
 </section>
 <section id="adding-rowdata" class="level3">
 <h3 class="anchored" data-anchor-id="adding-rowdata">Adding rowData</h3>
 <p>We can also modify the data which describes each feature in the matrix by adding columns to the rowData. For example, let’s create a new column called <code>Keep</code> if the gene is a protein_coding gene.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(se)<span class="sc">$</span>Keep <span class="ot">&lt;-</span> <span class="fu">rowData</span>(se)<span class="sc">$</span>gene_type <span class="sc">==</span> <span class="st">"protein_coding"</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;rowData(se)$Keep <- rowData(se)$gene_type == &quot;protein_coding&quot;&quot;,&quot;&quot;,&quot;rowData(se)&quot;]">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(se)<span class="sc">$</span>Keep <span class="ot">&lt;-</span> <span class="fu">rowData</span>(se)<span class="sc">$</span>gene_type <span class="sc">==</span> <span class="st">"protein_coding"</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>DataFrame with 200 rows and 3 columns
          feature_id      gene_type      Keep
@@ -593,14 +595,14 @@ Sample6     Sample6 Treatment        18        C</code></pre>
 Gene1         ID001 repeat_element     FALSE
 Gene2         ID002 repeat_element     FALSE
 Gene3         ID003 protein_coding      TRUE
-Gene4         ID004 repeat_element     FALSE
+Gene4         ID004         lncRNA     FALSE
 Gene5         ID005 repeat_element     FALSE
 ...             ...            ...       ...
-Gene196       ID196 repeat_element     FALSE
-Gene197       ID197 repeat_element     FALSE
-Gene198       ID198 protein_coding      TRUE
-Gene199       ID199         lncRNA     FALSE
-Gene200       ID200         lncRNA     FALSE</code></pre>
+Gene196       ID196 protein_coding      TRUE
+Gene197       ID197 protein_coding      TRUE
+Gene198       ID198         lncRNA     FALSE
+Gene199       ID199 protein_coding      TRUE
+Gene200       ID200 protein_coding      TRUE</code></pre>
 </div>
 </div>
 </section>
@@ -613,8 +615,8 @@ Gene200       ID200         lncRNA     FALSE</code></pre>
 <section id="subsetting-based-on-sample-metadata" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-based-on-sample-metadata">Subsetting based on sample metadata</h3>
 <p>For example, if we want to select all of the data belonging only to samples in the Treatment group we can use the following:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>(trt <span class="ot">&lt;-</span> se[, se<span class="sc">$</span>Treatment <span class="sc">==</span> <span class="st">"Treatment"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="(trt <- se[, se$Treatment == &quot;Treatment&quot;])">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>(trt <span class="ot">&lt;-</span> se[, se<span class="sc">$</span>Treatment <span class="sc">==</span> <span class="st">"Treatment"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
 dim: 200 3 
@@ -628,29 +630,29 @@ colData names(4): SampleName Treatment Age Batch</code></pre>
 </div>
 <p>Notice how the <code>dim</code> of the object changed from 6 to 3. This is because we have selected only the Samples from the original <code>SummarizedExperiment</code> object from the treatment group. The cool thing about <code>SummarizedExperiments</code> is that all of the assays have also been subsetted to reflect this selection!</p>
 <p>Take a look at the “logcounts” assay. It only contains Samples 4, 5, and 6.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(trt, <span class="st">"logcounts"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assay(trt, &quot;logcounts&quot;) |> head()">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(trt, <span class="st">"logcounts"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        Sample4   Sample5  Sample6
-Gene1 12.498830 12.334369 10.70829
-Gene2  9.225576  9.566486 11.83574
-Gene3 12.052333 10.445256 11.09284
-Gene4 12.999445 12.146667 11.81054
-Gene5 11.049328 13.333152 12.06864
-Gene6 10.924274 13.291665 11.72568</code></pre>
+<pre><code>        Sample4  Sample5  Sample6
+Gene1 11.139691 13.24726 11.75643
+Gene2 13.297182 12.97809 11.39290
+Gene3 13.262209 12.35507 10.73634
+Gene4  9.079234 11.72007 11.48645
+Gene5 12.930927 10.99159 10.12173
+Gene6 11.933472 11.78453 12.71344</code></pre>
 </div>
 </div>
 <p>Of course you can combine multiple conditions as well</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>se[, se<span class="sc">$</span>Batch <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"B"</span>, <span class="st">"C"</span>) <span class="sc">&amp;</span> se<span class="sc">$</span>Age <span class="sc">&gt;</span> <span class="dv">10</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="se[, se$Batch %in% c(&quot;B&quot;, &quot;C&quot;) &amp; se$Age > 10]">
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>se[, se<span class="sc">$</span>Batch <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"B"</span>, <span class="st">"C"</span>) <span class="sc">&amp;</span> se<span class="sc">$</span>Age <span class="sc">&gt;</span> <span class="dv">10</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
-dim: 200 3 
+dim: 200 2 
 metadata(0):
 assays(3): counts cpm logcounts
 rownames(200): Gene1 Gene2 ... Gene199 Gene200
 rowData names(3): feature_id gene_type Keep
-colnames(3): Sample3 Sample5 Sample6
+colnames(2): Sample5 Sample6
 colData names(4): SampleName Treatment Age Batch</code></pre>
 </div>
 </div>
@@ -658,8 +660,8 @@ colData names(4): SampleName Treatment Age Batch</code></pre>
 <section id="subsetting-based-on-rows" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-based-on-rows">Subsetting based on rows</h3>
 <p>We can also select certain features that we want to keep using row subsetting. For example to select only the first 50 rows:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>se[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="se[1:50, ]">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>se[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
 dim: 50 6 
@@ -673,50 +675,50 @@ colData names(4): SampleName Treatment Age Batch</code></pre>
 </div>
 <p>Notice how the <code>dim</code> changed from 200 to 50 reflecting the fact that we have only selected the first 50 rows.</p>
 <p>This subsetting is very useful when combined with logical operators. Above we created a vector in <code>rowData</code> called “Keep” that contained TRUE if the corresponding row of the se object was a coding gene and FALSE otherwise. Let’s use this vector to subset our se object.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>(coding <span class="ot">&lt;-</span> se[<span class="fu">rowData</span>(se)<span class="sc">$</span>Keep, ])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="(coding <- se[rowData(se)$Keep, ])">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>(coding <span class="ot">&lt;-</span> se[<span class="fu">rowData</span>(se)<span class="sc">$</span>Keep, ])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
-dim: 62 6 
+dim: 68 6 
 metadata(0):
 assays(3): counts cpm logcounts
-rownames(62): Gene3 Gene8 ... Gene192 Gene198
+rownames(68): Gene3 Gene9 ... Gene199 Gene200
 rowData names(3): feature_id gene_type Keep
 colnames(6): Sample1 Sample2 ... Sample5 Sample6
 colData names(4): SampleName Treatment Age Batch</code></pre>
 </div>
 </div>
 <p>And if we look at the resulting <code>rowData</code> we can see that it only contains the protein_coding features</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(coding)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="rowData(coding)">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(coding)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>DataFrame with 62 rows and 3 columns
+<pre><code>DataFrame with 68 rows and 3 columns
          feature_id      gene_type      Keep
         &lt;character&gt;    &lt;character&gt; &lt;logical&gt;
 Gene3         ID003 protein_coding      TRUE
-Gene8         ID008 protein_coding      TRUE
+Gene9         ID009 protein_coding      TRUE
 Gene11        ID011 protein_coding      TRUE
-Gene14        ID014 protein_coding      TRUE
-Gene20        ID020 protein_coding      TRUE
+Gene16        ID016 protein_coding      TRUE
+Gene27        ID027 protein_coding      TRUE
 ...             ...            ...       ...
-Gene180       ID180 protein_coding      TRUE
-Gene182       ID182 protein_coding      TRUE
-Gene191       ID191 protein_coding      TRUE
-Gene192       ID192 protein_coding      TRUE
-Gene198       ID198 protein_coding      TRUE</code></pre>
+Gene194       ID194 protein_coding      TRUE
+Gene196       ID196 protein_coding      TRUE
+Gene197       ID197 protein_coding      TRUE
+Gene199       ID199 protein_coding      TRUE
+Gene200       ID200 protein_coding      TRUE</code></pre>
 </div>
 </div>
 <p>Each assay also reflects this operation</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(coding, <span class="st">"cpm"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assay(coding, &quot;cpm&quot;) |> head()">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(coding, <span class="st">"cpm"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>         Sample1   Sample2  Sample3    Sample4  Sample5    Sample6
-Gene3   1930.595 14221.181 8408.868  4247.3092 1394.233  2184.1214
-Gene8  15465.203  9705.303 2405.959   897.9795 1617.550  6523.8514
-Gene11  6580.782  2129.518 3571.601  7975.0153 1965.709 10328.6838
-Gene14 10526.316  2931.810 4210.429  7333.4996 6925.138   555.2214
-Gene20   199.551  1010.969 2914.912 10376.6525 5206.490  8328.3209
-Gene22  5610.878  5737.288 9977.551  6975.6862 2914.912  6485.4078</code></pre>
+<pre><code>        Sample1   Sample2  Sample3  Sample4   Sample5  Sample6
+Gene3  8558.695  2471.210 7539.071 9824.775  5238.966 1705.921
+Gene9  3190.520 11268.719 6603.566 5469.462  2125.241 8804.755
+Gene11 5041.269 11446.181 5368.176 1235.605 13042.043 5672.035
+Gene16 2208.700  2591.307 6114.770 4237.097  5916.003 1975.541
+Gene27 1671.225  4645.876 5558.001 7799.048  1680.423 4897.645
+Gene29 9044.630  4457.407 4507.242 1087.333  6603.566 2329.586</code></pre>
 </div>
 </div>
 </section>
@@ -724,12 +726,12 @@ Gene22  5610.878  5737.288 9977.551  6975.6862 2914.912  6485.4078</code></pre>
 <h3 class="anchored" data-anchor-id="subsetting-based-on-rowranges">Subsetting based on rowRanges</h3>
 <p>A closely related row-wise subsetting operation can be used if you have a <code>RangedSummarizedExperiment</code> (a <code>SummarizedExperiment</code> with a rowRanges slot) that allows you to perform operations on a <code>SummarizedExperiment</code> object like you would a GRanges object.</p>
 <p>For example, let’s say we only wanted to extract the features on Chromosome 2 only. Then we can use the <code>GenomicRanges</code> function <code>subsetByOverlaps</code> directly on our <code>SummarizedExperiment</code> object like so:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Region of interest</span></span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>roi <span class="ot">&lt;-</span> <span class="fu">GRanges</span>(<span class="at">seqnames =</span> <span class="st">"chr2"</span>, <span class="at">ranges =</span> <span class="dv">1</span><span class="sc">:</span><span class="fl">1e7</span>)</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Subset the SE object for only features on chr2</span></span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>(chr2 <span class="ot">&lt;-</span> <span class="fu">subsetByOverlaps</span>(se, roi))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;# Region of interest&quot;,&quot;roi <- GRanges(seqnames = &quot;chr2&quot;, ranges = 1:1e7)&quot;,&quot;&quot;,&quot;# Subset the SE object for only features on chr2&quot;,&quot;(chr2 <- subsetByOverlaps(se, roi))&quot;]">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Region of interest</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>roi <span class="ot">&lt;-</span> <span class="fu">GRanges</span>(<span class="at">seqnames =</span> <span class="st">"chr2"</span>, <span class="at">ranges =</span> <span class="dv">1</span><span class="sc">:</span><span class="fl">1e7</span>)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Subset the SE object for only features on chr2</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>(chr2 <span class="ot">&lt;-</span> <span class="fu">subsetByOverlaps</span>(se, roi))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
 dim: 150 6 
@@ -742,61 +744,61 @@ colData names(4): SampleName Treatment Age Batch</code></pre>
 </div>
 </div>
 <p>You can see again that the <code>dim</code> changed reflecting our selection. Again, all of the associated assays and rowData have also been subsetted reflecting this change as well.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(chr2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="rowData(chr2)">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowData</span>(chr2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>DataFrame with 150 rows and 3 columns
          feature_id      gene_type      Keep
         &lt;character&gt;    &lt;character&gt; &lt;logical&gt;
-Gene51        ID051         lncRNA     FALSE
-Gene52        ID052 repeat_element     FALSE
+Gene51        ID051 protein_coding      TRUE
+Gene52        ID052 protein_coding      TRUE
 Gene53        ID053         lncRNA     FALSE
-Gene54        ID054         lncRNA     FALSE
-Gene55        ID055 protein_coding      TRUE
+Gene54        ID054 protein_coding      TRUE
+Gene55        ID055 repeat_element     FALSE
 ...             ...            ...       ...
-Gene196       ID196 repeat_element     FALSE
-Gene197       ID197 repeat_element     FALSE
-Gene198       ID198 protein_coding      TRUE
-Gene199       ID199         lncRNA     FALSE
-Gene200       ID200         lncRNA     FALSE</code></pre>
+Gene196       ID196 protein_coding      TRUE
+Gene197       ID197 protein_coding      TRUE
+Gene198       ID198         lncRNA     FALSE
+Gene199       ID199 protein_coding      TRUE
+Gene200       ID200 protein_coding      TRUE</code></pre>
 </div>
 </div>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(chr2, <span class="st">"counts"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assay(chr2, &quot;counts&quot;) |> head()">
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(chr2, <span class="st">"counts"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       Sample1 Sample2 Sample3 Sample4 Sample5 Sample6
-Gene51      85      13      42      13     348      65
-Gene52      23      55      80      87      71      99
-Gene53     185      74      26      33      51      82
-Gene54      81      86      21      42      16      11
-Gene55     118      58      51      48      76     207
-Gene56      82      29      51      15      40      81</code></pre>
+Gene51      60     303      47     156     104      29
+Gene52      93      46      53      78      26      33
+Gene53      62      84      77      47      73      53
+Gene54     144      59      79     119      18     106
+Gene55      69     146      59     303      81      73
+Gene56      39     109     133      57      82     209</code></pre>
 </div>
 </div>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowRanges</span>(chr2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="rowRanges(chr2)">
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowRanges</span>(chr2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>GRanges object with 150 ranges and 3 metadata columns:
           seqnames        ranges strand |  feature_id      gene_type      Keep
              &lt;Rle&gt;     &lt;IRanges&gt;  &lt;Rle&gt; | &lt;character&gt;    &lt;character&gt; &lt;logical&gt;
-   Gene51     chr2 491937-492036      + |       ID051         lncRNA     FALSE
-   Gene52     chr2 146375-146474      + |       ID052 repeat_element     FALSE
-   Gene53     chr2 425498-425597      - |       ID053         lncRNA     FALSE
-   Gene54     chr2 470618-470717      - |       ID054         lncRNA     FALSE
-   Gene55     chr2 211437-211536      + |       ID055 protein_coding      TRUE
+   Gene51     chr2 165366-165465      - |       ID051 protein_coding      TRUE
+   Gene52     chr2 715994-716093      + |       ID052 protein_coding      TRUE
+   Gene53     chr2 257263-257362      + |       ID053         lncRNA     FALSE
+   Gene54     chr2 778420-778519      - |       ID054 protein_coding      TRUE
+   Gene55     chr2 355288-355387      + |       ID055 repeat_element     FALSE
       ...      ...           ...    ... .         ...            ...       ...
-  Gene196     chr2 449510-449609      - |       ID196 repeat_element     FALSE
-  Gene197     chr2 622476-622575      + |       ID197 repeat_element     FALSE
-  Gene198     chr2 891693-891792      + |       ID198 protein_coding      TRUE
-  Gene199     chr2 577167-577266      - |       ID199         lncRNA     FALSE
-  Gene200     chr2 932998-933097      + |       ID200         lncRNA     FALSE
+  Gene196     chr2 839401-839500      + |       ID196 protein_coding      TRUE
+  Gene197     chr2 490945-491044      - |       ID197 protein_coding      TRUE
+  Gene198     chr2 429298-429397      - |       ID198         lncRNA     FALSE
+  Gene199     chr2 321197-321296      - |       ID199 protein_coding      TRUE
+  Gene200     chr2 461628-461727      - |       ID200 protein_coding      TRUE
   -------
   seqinfo: 2 sequences from an unspecified genome; no seqlengths</code></pre>
 </div>
 </div>
 <p>There’s also a few shortcuts on range operations using GRanges/SummarizedExperiments. See the help pages for <code>%over</code>, <code>%within%</code>, and <code>%outside%</code>. For example:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(se[se <span class="sc">%over%</span> roi, ], <span class="fu">subsetByOverlaps</span>(se, roi))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="all.equal(se[se %over% roi, ], subsetByOverlaps(se, roi))">
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(se[se <span class="sc">%over%</span> roi, ], <span class="fu">subsetByOverlaps</span>(se, roi))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] TRUE</code></pre>
 </div>
@@ -806,18 +808,18 @@ Gene56      82      29      51      15      40      81</code></pre>
 <h3 class="anchored" data-anchor-id="combining-subsetting-operations">Combining subsetting operations</h3>
 <p>Of course you don’t have to perform one subsetting operation at a time. Like base R you can combine multiple expressions to subset a <code>SummarizedExperiment</code> object.</p>
 <p>For example, to select only features labeled as repeat_elements and the Sample from ‘Batch’ A in the ‘Control’ group</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>(selected <span class="ot">&lt;-</span> se[</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowData</span>(se)<span class="sc">$</span>gene_type <span class="sc">==</span> <span class="st">"repeat_element"</span>,</span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  se<span class="sc">$</span>Treatment <span class="sc">==</span> <span class="st">"Control"</span> <span class="sc">&amp;</span></span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    se<span class="sc">$</span>Batch <span class="sc">==</span> <span class="st">"A"</span></span>
-<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="[&quot;(selected <- se[&quot;,&quot;  rowData(se)$gene_type == &quot;repeat_element&quot;,&quot;,&quot;  se$Treatment == &quot;Control&quot; &amp;&quot;,&quot;    se$Batch == &quot;A&quot;&quot;,&quot;])&quot;]">
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>(selected <span class="ot">&lt;-</span> se[</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowData</span>(se)<span class="sc">$</span>gene_type <span class="sc">==</span> <span class="st">"repeat_element"</span>,</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  se<span class="sc">$</span>Treatment <span class="sc">==</span> <span class="st">"Control"</span> <span class="sc">&amp;</span></span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>    se<span class="sc">$</span>Batch <span class="sc">==</span> <span class="st">"A"</span></span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: RangedSummarizedExperiment 
-dim: 61 1 
+dim: 70 1 
 metadata(0):
 assays(3): counts cpm logcounts
-rownames(61): Gene1 Gene2 ... Gene196 Gene197
+rownames(70): Gene1 Gene2 ... Gene185 Gene195
 rowData names(3): feature_id gene_type Keep
 colnames(1): Sample1
 colData names(4): SampleName Treatment Age Batch</code></pre>
@@ -837,17 +839,17 @@ colData names(4): SampleName Treatment Age Batch</code></pre>
 <h2 class="anchored" data-anchor-id="summarizedexperiments-in-the-real-world"><code>SummarizedExperiments</code> in the real world</h2>
 <p>If you’re working with any <a href="https://bioconductor.org/">Bioconductor</a> packages it’s likely that the object you’re working with either is a <code>SummarizedExperiment</code> or is inherited from one. For example, the <code>DESeqDataSet</code> from the <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeq2 package</a> and <code>BSseq</code> objects from the <a href="https://bioconductor.org/packages/release/bioc/html/bsseq.html">bsseq package</a> both inherit from a <code>SummarizedExperiment</code> and thus retain all of the same functionality as above. If you go to the <a href="https://bioconductor.org/packages/release/bioc/html/SummarizedExperiment.html">SummarizedExperiment</a> landing page and click “See More” under details you can see all of the packages that depend on <code>SummarizedExperiment</code>.</p>
 <p>Also, many common methods are also implemented for <code>SummarizedExperiment</code> objects. For example, to simplify calculating counts-per-million above I could have simply used the <code>edgeR::cpm()</code> directly on the <code>SummarizedExperiment</code> object. Many functions in bioconductor packages know how to deal directly with <code>SummarizedExperiments</code> so you don’t ever have to take the trouble extracting components and performing tedious calculations yourself.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"cpm"</span>) <span class="ot">&lt;-</span> edgeR<span class="sc">::</span><span class="fu">cpm</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="assay(se, &quot;cpm&quot;) <- edgeR::cpm(se)">
+<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assay</span>(se, <span class="st">"cpm"</span>) <span class="ot">&lt;-</span> edgeR<span class="sc">::</span><span class="fu">cpm</span>(se)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>I also left out any discussion of the <code>metadata()</code> slot of the <code>SummarizedExperiment</code>. The metadata slot is simply a list of any R object that contains information about the experiment. The <code>metadata</code> in the metadata slots are not subjected to the same subsetting rules as the other slots. In practice this assay contains additional information about the experiment as a whole. For example, I typically store bootstrap alignments for each sample here.</p>
 <p>To add something to the <code>SummarizedExperiment</code> metadata slot you can do:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span>(se)<span class="sc">$</span>additional_info <span class="ot">&lt;-</span> <span class="st">"Experiment performed on 6 samples with three replicates each"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="metadata(se)$additional_info <- &quot;Experiment performed on 6 samples with three replicates each&quot;">
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span>(se)<span class="sc">$</span>additional_info <span class="ot">&lt;-</span> <span class="st">"Experiment performed on 6 samples with three replicates each"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>And to retrieve this:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span>(se)<span class="sc">$</span>additional_info</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell" data-original.code="metadata(se)$additional_info">
+<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span>(se)<span class="sc">$</span>additional_info</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Experiment performed on 6 samples with three replicates each"</code></pre>
 </div>

@@ -321,7 +321,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <h2 class="anchored" data-anchor-id="a-basic-ggplot">A basic ggplot</h2>
 <p><code>ggplot()</code> constructs a plot from data, what it calls aesthetic mappings, and layers. Aesthetic mappings describe how variables in the data are mapped to visual properties (aesthetics) of geoms. geoms then determine <em>how</em> the data is displayed. The other parts of the ggplot object have been handled automatically (i.e.&nbsp;scales, stats, coordinates, and theme). These, however, can be modified to enhance the plot. Check out the <a href="https://ggplot2.tidyverse.org/articles/ggplot2.html">ggplot2 homepage</a> for an overview or the <a href="https://ggplot2-book.org/">ggplot2 book</a> for details.</p>
 <p>The code below demonstrates the most basic way of creating a plot with <code>ggplot2</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(data = mtcars, mapping = aes(x = wt, y = mpg)) +&quot;,&quot;  geom_point()&quot;]">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> mtcars, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg)) <span class="sc">+</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
@@ -329,7 +329,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>This plot is okay but can be improved. Let’s improve this plot by removing the grey background and gridlines, increasing the font size of the axis ticks, improving the axis labels, and creating an informative title.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(data = mtcars, mapping = aes(x = wt, y = mpg)) +&quot;,&quot;  geom_point(size = 2) +        # increase the size of the points&quot;,&quot;  labs(                         # labs() can be used to modify axis label text&quot;,&quot;    title = &quot;Fuel Efficiency Decreases with Increasing Weight&quot;,    &quot;,&quot;    x  = &quot;Weight (1000 lbs)&quot;,&quot;,&quot;    y = &quot;Fuel Efficiency (mpg)&quot;) +&quot;,&quot;  theme_classic() +             # Removes grey background and gridlines&quot;,&quot;  theme(                        # Adjust the plot and axes titles, and text&quot;,&quot;    plot.title = element_text(size = 18, face = &quot;bold&quot;, color = &quot;black&quot;),&quot;,&quot;    axis.title = element_text(size = 14, color = &quot;black&quot;),&quot;,&quot;    axis.text = element_text(size = 12, color = &quot;black&quot;)&quot;,&quot;  )&quot;]">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> mtcars, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg)) <span class="sc">+</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span>        <span class="co"># increase the size of the points</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(                         <span class="co"># labs() can be used to modify axis label text</span></span>
@@ -349,7 +349,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="saving-themes" class="level3">
 <h3 class="anchored" data-anchor-id="saving-themes">Saving themes</h3>
 <p>If you’re going to be using the same theme elements often, it can be helpful to save those as a new custom theme. <em>You don’t have to understand exactly how this function works right now - simply modify the arguments to the <code>theme()</code> function and figure this out as you improve</em></p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;theme_clean <- function(...) {&quot;,&quot;  ggplot2::theme_classic(...) %+replace%&quot;,&quot;  ggplot2::theme(&quot;,&quot;      text = ggplot2::element_text(family = &quot;Helvetica&quot;),&quot;,&quot;      plot.title = ggplot2::element_text(size = 18, face = &quot;bold&quot;, color = &quot;black&quot;, hjust = 0),&quot;,&quot;      axis.title = ggplot2::element_text(size = 14, color = &quot;black&quot;),&quot;,&quot;      axis.text = ggplot2::element_text(size = 12, color = &quot;black&quot;)&quot;,&quot;    )&quot;,&quot;}&quot;,&quot;&quot;,&quot;# The new theme can be applied to other plots&quot;,&quot;ggplot(data = mtcars, mapping = aes(x = wt, y = mpg)) +&quot;,&quot;  geom_point() +        &quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>theme_clean <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_classic</span>(...) <span class="sc">%+replace%</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme</span>(</span>
@@ -374,7 +374,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="scatter-plots" class="level2">
 <h2 class="anchored" data-anchor-id="scatter-plots">Scatter plots</h2>
 <p>We already showed a basic example of creating a scatter plot above. You can use that as a starting point for generating scatter plots. However, one common issue when designing scatter plots is <em>overplotting</em>, or, showing so many points that the data is cluttered. Below is an example of overplotting.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(diamonds, aes(carat, price)) +&quot;,&quot;  geom_point() +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds, <span class="fu">aes</span>(carat, price)) <span class="sc">+</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_clean</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -383,7 +383,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>One technique to overcome overplotting is to add transparency to the points</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(diamonds, aes(carat, price)) +&quot;,&quot;  geom_point(alpha = 0.05) +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds, <span class="fu">aes</span>(carat, price)) <span class="sc">+</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.05</span>) <span class="sc">+</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_clean</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -392,7 +392,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>Another is to change the point type. Here, we plot each point as a single dot</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(diamonds, aes(carat, price)) +&quot;,&quot;  geom_point(shape = &quot;.&quot;) +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds, <span class="fu">aes</span>(carat, price)) <span class="sc">+</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">shape =</span> <span class="st">"."</span>) <span class="sc">+</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_clean</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -401,7 +401,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>And another is random subsampling.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;random_rows <- sample.int(nrow(diamonds), size = 500)&quot;,&quot;&quot;,&quot;ggplot(diamonds[random_rows, ], aes(carat, price)) +&quot;,&quot;  geom_point() +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>random_rows <span class="ot">&lt;-</span> <span class="fu">sample.int</span>(<span class="fu">nrow</span>(diamonds), <span class="at">size =</span> <span class="dv">500</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds[random_rows, ], <span class="fu">aes</span>(carat, price)) <span class="sc">+</span></span>
@@ -413,7 +413,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 <p>The density of the points could also be summarized. For example, explore <code>geom_hex()</code> or <code>geom_density2d()</code> geoms.</p>
 <p>Let’s make a final version of this plot by cleaning up the background, axes, and titles. We’ll add a trendline to emphasize the relationship and we’ll also use a function to transform the y-axis to dollar format.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(diamonds[random_rows, ], aes(carat, price)) +&quot;,&quot;  geom_point() +&quot;,&quot;  geom_smooth(se = FALSE, color = &quot;red&quot;) +   # Adds a smooth trendline&quot;,&quot;  labs(&quot;,&quot;    title = &quot;Larger Diamonds are More Expensive&quot;,    &quot;,&quot;    x  = &quot;Carat&quot;,&quot;,&quot;    y = &quot;Price ($)&quot;) +&quot;,&quot;  scale_y_continuous(             # Formats the y-axis labels as dollar amounts&quot;,&quot;    labels = scales::dollar_format()&quot;,&quot;    )  +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds[random_rows, ], <span class="fu">aes</span>(carat, price)) <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span>   <span class="co"># Adds a smooth trendline</span></span>
@@ -442,7 +442,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li>Dashed lines can be hard to read. Use contrasting colors instead</li>
 <li>If presenting two graphs next to each other be sure to match the axes ranges</li>
 </ul>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(economics, aes(date, unemploy)) + &quot;,&quot;  geom_line() +&quot;,&quot;  labs(&quot;,&quot;    title = &quot;Unemployed Individuals Over Time&quot;,&quot;,&quot;    x = &quot;Year&quot;, &quot;,&quot;    y = &quot;Thousands of Persons&quot;&quot;,&quot;    ) +&quot;,&quot;  scale_y_continuous(labels = scales::number_format(big.mark = &quot;,&quot;)) +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(economics, <span class="fu">aes</span>(date, unemploy)) <span class="sc">+</span> </span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
@@ -457,7 +457,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>We can also explore adding multiple colors to the plot to compare values. Another useful technique is to add the legend to the plot area.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;econ_2 <- economics_long[!economics_long$variable %in% c(&quot;pce&quot;, &quot;pop&quot;), ]&quot;,&quot;&quot;,&quot;ggplot(econ_2, aes(date, value01, colour = variable)) +&quot;,&quot;  geom_line() +&quot;,&quot;  labs(&quot;,&quot;    x = &quot;Year&quot;, &quot;,&quot;    y = &quot;Variable&quot;,&quot;,&quot;    color = NULL&quot;,&quot;    ) +&quot;,&quot;  scale_color_brewer(                             # Add better colors and labels&quot;,&quot;    palette = &quot;Set1&quot;, &quot;,&quot;    breaks = c(&quot;psavert&quot;, &quot;uempmed&quot;, &quot;unemploy&quot;),&quot;,&quot;    labels = c(&quot;Savings&quot;, &quot;Duration&quot;, &quot;Unemployed&quot;)&quot;,&quot;    ) +&quot;,&quot;  scale_y_continuous(labels = scales::number_format(big.mark = &quot;,&quot;)) +&quot;,&quot;  guides(color = guide_legend(position = &quot;inside&quot;)) +  # add the legend inside the plot&quot;,&quot;  theme_clean() +&quot;,&quot;  theme(&quot;,&quot;    legend.position.inside = c(0.5, 0.85),      # specify where to put the legend&quot;,&quot;    legend.text = element_text(size = 12)&quot;,&quot;    )&quot;]">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>econ_2 <span class="ot">&lt;-</span> economics_long[<span class="sc">!</span>economics_long<span class="sc">$</span>variable <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"pce"</span>, <span class="st">"pop"</span>), ]</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(econ_2, <span class="fu">aes</span>(date, value01, <span class="at">colour =</span> variable)) <span class="sc">+</span></span>
@@ -496,7 +496,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li>If showing statistical information try not to overwhelm the data. Use subtle thin lines for comparisons and asterisks for significance.</li>
 </ul>
 <p>Activity: Make this example plot better.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;df <- data.frame(trt = c(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;), outcome = c(2.3, 1.9, 3.2))&quot;,&quot;&quot;,&quot;ggplot(df, aes(trt, outcome)) +&quot;,&quot;  geom_col() +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">trt =</span> <span class="fu">c</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>), <span class="at">outcome =</span> <span class="fu">c</span>(<span class="fl">2.3</span>, <span class="fl">1.9</span>, <span class="fl">3.2</span>))</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df, <span class="fu">aes</span>(trt, outcome)) <span class="sc">+</span></span>
@@ -517,7 +517,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li>If displaying two datasets, you can either overlay each with a different fill and some transparency or split into two histograms with the same y-axis.</li>
 </ul>
 <p>Activity: Make this example plot better.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(diamonds, aes(carat)) +&quot;,&quot;  geom_histogram() +&quot;,&quot;  theme_clean()&quot;]">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(diamonds, <span class="fu">aes</span>(carat)) <span class="sc">+</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_clean</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -532,14 +532,14 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="saving-images" class="level2">
 <h2 class="anchored" data-anchor-id="saving-images">Saving images</h2>
 <p>Using <code>ggplot2</code> you can save images with the <code>ggsave()</code> function. <code>ggsave()</code> can automatically detect the image format by the file extension. The <code>ggsave()</code> function works by saving the last plot created.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ggplot(data, aes(x, y)) + &quot;,&quot;  geom_point()&quot;,&quot;&quot;,&quot;ggsave(&quot;my-pretty-plot.pdf&quot;, width = 8, height = 6)&quot;]">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(data, <span class="fu">aes</span>(x, y)) <span class="sc">+</span> </span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"my-pretty-plot.pdf"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">6</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>If using base R, you typically open the graphics device (<code>png()</code>, <code>pdf()</code>, <code>jpeg()</code>, etc.) first, depending on the file format you want to save, then create the plot, and close the plot device.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;pdf(&quot;another-pretty-plot.pdf&quot;, width = 8, height = 6)&quot;,&quot;plot(x, y)&quot;,&quot;dev.off()&quot;]">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pdf</span>(<span class="st">"another-pretty-plot.pdf"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, y)</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dev.off</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>

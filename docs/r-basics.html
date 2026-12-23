@@ -295,7 +295,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <section id="subsetting-vectors" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-vectors">Subsetting vectors</h3>
 <p>Below, we’ll use the built-in R constant called <code>LETTERS</code>. The <code>LETTERS</code> vector is simply a list of all uppercase letters in the Roman alphabet.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# &quot;A&quot; &quot;B&quot; &quot;C&quot;, ...&quot;,&quot;LETTERS&quot;]">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># "A" "B" "C", ...</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>LETTERS</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -304,7 +304,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>We can subset the vector by position. For example, to get the 3rd letter we use the <code>[</code> operator and the position we want to extract. It is important to stop here and appreciate that R uses 1-based indexing. Meaning that positions in vectors start at the value of 1. This is different from other programming languages like Python that use <a href="https://en.wikipedia.org/wiki/Zero-based_numbering">0-based indexing</a>.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# &quot;A&quot; &quot;B&quot; &quot;C&quot;&quot;,&quot;#  1   2   3&quot;,&quot;LETTERS[3]&quot;]">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># "A" "B" "C"</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#  1   2   3</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>LETTERS[<span class="dv">3</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -313,21 +313,21 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>We can also use a range of positions. The notation <code>3:7</code> is a shortcut that generates the numbers 3, 4, 5, 6, 7.</p>
-<div class="cell">
+<div class="cell" data-original.code="LETTERS[3:7]">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>LETTERS[<span class="dv">3</span><span class="sc">:</span><span class="dv">7</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "C" "D" "E" "F" "G"</code></pre>
 </div>
 </div>
 <p>We don’t have to select sequential elements either. We can extract elements by using another vector of positions.</p>
-<div class="cell">
+<div class="cell" data-original.code="LETTERS[c(7, 5, 14, 14, 1, 18, 15)]">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>LETTERS[<span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">5</span>, <span class="dv">14</span>, <span class="dv">14</span>, <span class="dv">1</span>, <span class="dv">18</span>, <span class="dv">15</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "G" "E" "N" "N" "A" "R" "O"</code></pre>
 </div>
 </div>
 <p>Vectors become really powerful when we start combining them with logical operations. R supports all of the usual logical and comparison operators you can expect from a programming language: <code>&lt;</code>, <code>&gt;</code>, <code>==</code>, <code>!=</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>%in%</code>, <code>&amp;</code>, and <code>|</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;my_favorite_letters <- c(&quot;A&quot;, &quot;B&quot;, &quot;C&quot;)&quot;,&quot;&quot;,&quot;# See that this produces a logical vector of (TRUE/FALSE) values&quot;,&quot;# TRUE when LETTERS is one of my_favorite_letters and FALSE otherwise&quot;,&quot;LETTERS %in% my_favorite_letters&quot;,&quot;&quot;,&quot;# We can use that same expression to filter the vector&quot;,&quot;LETTERS[LETTERS %in% my_favorite_letters]&quot;]">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>my_favorite_letters <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># See that this produces a logical vector of (TRUE/FALSE) values</span></span>
@@ -347,7 +347,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p>You may have also noticed that we used another special operator above: <code>&lt;-</code>. The <code>&lt;-</code> operator is an assignment operator. It takes the object on the right-hand side and assigns it to the variable on the left-hand side. Assigning objects to variables is a basic concept across all programming languages. R actually has a <a href="https://www.rdocumentation.org/packages/base/versions/3.6.2/topics/assignOps">few ways</a> to assign objects to variables, but using <code>&lt;-</code> is by far the most common and preferred for a number of <a href="https://stackoverflow.com/a/1742550">reasons</a>.</p>
 <p>This same kind of subsetting works on vectors that contain numeric data as well. For example, we can filter the measurements of annual flow of water through the Nile river like so:</p>
 <p><em>(Note: <code>Nile</code> is another built-in dataset)</em></p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Any values strictly greater than 1200&quot;,&quot;Nile[Nile > 1200]&quot;,&quot;&quot;,&quot;# Any even number - `%%` is the modulus operator (returns the remainder)&quot;,&quot;Nile[Nile %% 2 == 0]&quot;]">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Any values strictly greater than 1200</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>Nile[Nile <span class="sc">&gt;</span> <span class="dv">1200</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -369,7 +369,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <h3 class="anchored" data-anchor-id="subsetting-data.frames">Subsetting data.frames</h3>
 <p>But these are just one-dimensional vectors. In R, we usually deal with <code>data.frame</code>s (tibbles for you tidyverse folks) and matrices. Lucky for us, the subsetting operations we learned for vectors work the same way for <code>data.frame</code>s and matrices.</p>
 <p>Let’s take a look at the built-in <code>ToothGrowth</code> dataset. The data consists of the length of odontoblasts in 60 guinea pigs receiving one of three levels of vitamin C by one of two delivery methods.</p>
-<div class="cell">
+<div class="cell" data-original.code="head(ToothGrowth)">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ToothGrowth)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   len supp dose
@@ -382,14 +382,14 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>The dollar sign <code>$</code> is used to extract an individual column from the <code>data.frame</code>, which is just a vector.</p>
-<div class="cell">
+<div class="cell" data-original.code="head(ToothGrowth$len)">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ToothGrowth<span class="sc">$</span>len)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1]  4.2 11.5  7.3  5.8  6.4 10.0</code></pre>
 </div>
 </div>
 <p>We can also use <code>[[</code> to get the same thing. Double-brackets come in handy when your columns are not valid R names, since <code>$</code> only works when columns are valid names without spaces or special characters.</p>
-<div class="cell">
+<div class="cell" data-original.code="head(ToothGrowth[[&quot;len&quot;]])">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ToothGrowth[[<span class="st">"len"</span>]])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1]  4.2 11.5  7.3  5.8  6.4 10.0</code></pre>
@@ -398,14 +398,14 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <p>When subsetting a <code>data.frame</code> in base R, the general scheme is:</p>
 <pre><code>df[the rows you want, the columns you want]</code></pre>
 <p>So in order to get the value at the 5th row of the first column we could do:</p>
-<div class="cell">
+<div class="cell" data-original.code="ToothGrowth[5, 1]">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>ToothGrowth[<span class="dv">5</span>, <span class="dv">1</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 6.4</code></pre>
 </div>
 </div>
 <p>Again, we can combine this kind of thinking to extract rows and columns matching logical conditions. For example, if we want to get all of the animals administered orange juice (‘OJ’):</p>
-<div class="cell">
+<div class="cell" data-original.code="ToothGrowth[ToothGrowth$supp == &quot;OJ&quot;, ]">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>ToothGrowth[ToothGrowth<span class="sc">$</span>supp <span class="sc">==</span> <span class="st">"OJ"</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    len supp dose
@@ -442,7 +442,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>We can also combine logical statements. For example, to get all of the rows for animals administered orange juice <em>and</em> with an odontoblast length (‘len’) less than 10:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ToothGrowth[ToothGrowth$supp == &quot;OJ&quot; &amp; ToothGrowth$len < 10, ]&quot;,&quot;&quot;,&quot;# We can also use the bracket notation to select specific rows and columns at the same time&quot;,&quot;# Although this gets a little difficult to read&quot;,&quot;ToothGrowth[ToothGrowth$supp == &quot;OJ&quot; &amp; ToothGrowth$len < 10, c(&quot;len&quot;, &quot;supp&quot;)]&quot;]">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>ToothGrowth[ToothGrowth<span class="sc">$</span>supp <span class="sc">==</span> <span class="st">"OJ"</span> <span class="sc">&amp;</span> ToothGrowth<span class="sc">$</span>len <span class="sc">&lt;</span> <span class="dv">10</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   len supp dose
@@ -463,7 +463,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>It gets annoying typing <code>ToothGrowth</code> every time we want to subset the <code>data.frame</code>. Base R has a very useful function called <code>subset()</code> that can help us type less. <code>subset()</code> essentially ‘looks inside’ the <code>data.frame</code> for the given columns and evaluates the expression without having to explicitly tell R where to find them. Think of it like <code>dplyr::filter()</code>, if you are familiar with that function.</p>
-<div class="cell">
+<div class="cell" data-original.code="subset(ToothGrowth, supp == &quot;OJ&quot; &amp; len < 10)">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(ToothGrowth, supp <span class="sc">==</span> <span class="st">"OJ"</span> <span class="sc">&amp;</span> len <span class="sc">&lt;</span> <span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   len supp dose
@@ -478,7 +478,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <h3 class="anchored" data-anchor-id="subsetting-lists">Subsetting Lists</h3>
 <p>Another data structure to be aware of, which is used frequently, is the List. We’ve actually already encountered lists above: <code>data.frame</code>s are really just lists where each vector contains the same data type and all list elements are the exact same length.</p>
 <p>We can create a list in R using the <code>list()</code> function. Notice how each list element has a name and can contain a different type of data and number of data elements.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;l <- list(&quot;,&quot;  element1 = c(1, 10, 12, 3, 6, 12, 13, 2, 5, 6, 3, 7),&quot;,&quot;  element2 = c(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;),&quot;,&quot;  element3 = c(TRUE, TRUE, FALSE, FALSE, FALSE),&quot;,&quot;  element4 = c(0.001, 0.05, 0.86, 1.098, 345.0)&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>l <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">element1 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">13</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">3</span>, <span class="dv">7</span>),</span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">element2 =</span> <span class="fu">c</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>),</span>
@@ -487,7 +487,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Lists can be tricky at first. To extract the underlying data from a particular list element, you can use <code>[[</code> or <code>$</code> (as in the case of <code>data.frame</code>s above). Like vectors, you can use either the index or the name of the element you wish to extract.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;l[[1]]&quot;,&quot;&quot;,&quot;l[[&quot;element1&quot;]]&quot;,&quot;&quot;,&quot;l$element1&quot;]">
 <div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>l[[<span class="dv">1</span>]]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> [1]  1 10 12  3  6 12 13  2  5  6  3  7</code></pre>
@@ -502,7 +502,7 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>What is returned if you only use the single bracket <code>[</code>?</p>
-<div class="cell">
+<div class="cell" data-original.code="l[1]">
 <div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>l[<span class="dv">1</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$element1
@@ -510,14 +510,14 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 <p>You get another List, but now with a single element. This behavior might seem unintuitive at first, but it can be very useful for creating new, smaller lists.</p>
-<div class="cell">
+<div class="cell" data-original.code="numeric_l <- l[c(1, 4)]">
 <div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>numeric_l <span class="ot">&lt;-</span> l[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="subsetting-matrices" class="level3">
 <h3 class="anchored" data-anchor-id="subsetting-matrices">Subsetting matrices</h3>
 <p>Matrices behave much like <code>data.frame</code>s, but unlike <code>data.frame</code>s, matrices can only contain <em>one</em> type of data (e.g., all numeric or all character). This might sound like a limitation at first, but you’ll soon come to realize that matrices are very powerful (and fast) to work with in R.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;set.seed(123)&quot;,&quot;&quot;,&quot;# Create some random data that looks like methylation values&quot;,&quot;# runif() generates random numbers between 0 and 1&quot;,&quot;(m <- matrix(&quot;,&quot;  data = runif(6 * 10),&quot;,&quot;  ncol = 6,&quot;,&quot;  dimnames = list(&quot;,&quot;    paste0(&quot;CpG.&quot;, 1:10),&quot;,&quot;    paste0(&quot;Sample&quot;, 1:6)&quot;,&quot;  )&quot;,&quot;))&quot;]">
 <div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Create some random data that looks like methylation values</span></span>
@@ -545,14 +545,14 @@ CpG.10 0.4566147 0.95450365 0.1471136 0.23162579 0.8578277 0.37446278</code></pr
 </div>
 </div>
 <p>If we want to extract the value for CpG.3 for Sample3:</p>
-<div class="cell">
+<div class="cell" data-original.code="m[3, 3]">
 <div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>m[<span class="dv">3</span>, <span class="dv">3</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.6405068</code></pre>
 </div>
 </div>
 <p>Or all values of CpG.3 for every sample:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;m[3, ]&quot;,&quot;&quot;,&quot;# Or refer to the row by its name&quot;,&quot;m[&quot;CpG.3&quot;, ]&quot;]">
 <div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>m[<span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Sample1   Sample2   Sample3   Sample4   Sample5   Sample6 
@@ -566,7 +566,7 @@ CpG.10 0.4566147 0.95450365 0.1471136 0.23162579 0.8578277 0.37446278</code></pr
 </div>
 </div>
 <p>Or all CpGs for Sample3:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;m[, 3]&quot;,&quot;&quot;,&quot;# Or refer to the column by its name&quot;,&quot;m[, &quot;Sample3&quot;]&quot;]">
 <div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>m[, <span class="dv">3</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    CpG.1     CpG.2     CpG.3     CpG.4     CpG.5     CpG.6     CpG.7     CpG.8 
@@ -584,7 +584,7 @@ CpG.10 0.4566147 0.95450365 0.1471136 0.23162579 0.8578277 0.37446278</code></pr
 </div>
 </div>
 <p>We can also apply a logical mask to the entire matrix at once. For example, the following will mark any value that is greater than 0.5 with <code>TRUE</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="m > 0.5">
 <div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>m <span class="sc">&gt;</span> <span class="fl">0.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       Sample1 Sample2 Sample3 Sample4 Sample5 Sample6
@@ -601,7 +601,7 @@ CpG.10   FALSE    TRUE   FALSE   FALSE    TRUE   FALSE</code></pre>
 </div>
 </div>
 <p>We can use this kind of masking to filter rows of the matrix using some very helpful base R functions. For example, to get only those CpGs where 3 or more samples have a value &gt; 0.5, we can use <code>rowSums()</code> like so:</p>
-<div class="cell">
+<div class="cell" data-original.code="m[rowSums(m > 0.5) > 3, ]">
 <div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>m[<span class="fu">rowSums</span>(m <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">&gt;</span> <span class="dv">3</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        Sample1   Sample2   Sample3   Sample4   Sample5   Sample6
@@ -611,7 +611,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 </div>
 <p>This pattern is very common when dealing with sequencing data. Base R functions like <code>rowSums()</code> and <code>colMeans()</code> are specialized to operate over matrices and are the most efficient way to summarize matrix data. The R package <a href="https://github.com/HenrikBengtsson/matrixStats">matrixStats</a> also contains highly optimized functions for operating on matrices.</p>
 <p>Compare the elegance of the base R matrix subsetting above to the <code>tidy</code> solution given the same matrix:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;tidyr::as_tibble(m, rownames = &quot;CpG&quot;) |>&quot;,&quot;  tidyr::pivot_longer(!CpG, names_to = &quot;SampleName&quot;, values_to = &quot;beta&quot;) |>&quot;,&quot;  dplyr::group_by(CpG) |>&quot;,&quot;  dplyr::mutate(n = sum(beta > 0.5)) |>&quot;,&quot;  dplyr::filter(n > 3) |>&quot;,&quot;  tidyr::pivot_wider(&quot;,&quot;    id_cols = CpG,&quot;,&quot;    names_from = &quot;SampleName&quot;,&quot;,&quot;    values_from = &quot;beta&quot;&quot;,&quot;  ) |>&quot;,&quot;  tibble::column_to_rownames(var = &quot;CpG&quot;) |>&quot;,&quot;  data.matrix()&quot;]">
 <div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>tidyr<span class="sc">::</span><span class="fu">as_tibble</span>(m, <span class="at">rownames =</span> <span class="st">"CpG"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="sc">!</span>CpG, <span class="at">names_to =</span> <span class="st">"SampleName"</span>, <span class="at">values_to =</span> <span class="st">"beta"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(CpG) <span class="sc">|&gt;</span></span>
@@ -640,7 +640,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 <h3 class="anchored" data-anchor-id="data-import">Data import</h3>
 <p>We’ll use the built-in <code>penguins_raw</code> dataset to learn some basic data cleaning. This dataset is built into R version 4.5, so you can just load it by running <code>penguins_raw</code> if you have that R version installed. However, to illustrate data import, we’ll read in the data from an external source.</p>
 <p>The <code>read.csv()</code> function can read in comma-separated value files that are located either on your local machine or from remote sources if provided a URL.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;url <-&quot;,&quot;  &quot;https://raw.githubusercontent.com/allisonhorst/palmerpenguins/refs/heads/main/inst/extdata/penguins_raw.csv&quot;&quot;,&quot;&quot;,&quot;penguins <- read.csv(url)&quot;]">
 <div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span></span>
 <span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/allisonhorst/palmerpenguins/refs/heads/main/inst/extdata/penguins_raw.csv"</span></span>
 <span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -651,7 +651,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 <section id="data-export" class="level3">
 <h3 class="anchored" data-anchor-id="data-export">Data export</h3>
 <p>If you have a <code>data.frame</code> then you can also export it as a file for later. The most common format to export data to is a csv file like that used above. To export a csv file we can use the <code>write.csv()</code> function and supply the <code>data.frame</code> we wish to write out along with the filename we wish to write the data to.</p>
-<div class="cell">
+<div class="cell" data-original.code="write.csv(penguins, &quot;~/Downloads/my-penguins.csv&quot;)">
 <div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(penguins, <span class="st">"~/Downloads/my-penguins.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>You can also save R objects into files that only R can read using the <code>saveRDS()</code> function. These objects can then be read back into an R session using the <code>readRDS()</code> function.</p>
@@ -659,7 +659,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 <section id="viewing-data" class="level3">
 <h3 class="anchored" data-anchor-id="viewing-data">Viewing data</h3>
 <p>The code above read the data into a <code>data.frame</code> that we called <code>penguins</code>. We can take a look at the first few rows using the <code>head()</code> function.</p>
-<div class="cell">
+<div class="cell" data-original.code="head(penguins)">
 <div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  studyName Sample.Number                             Species Region    Island
@@ -693,7 +693,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 </div>
 </div>
 <p>If we want to get a general overview of the data types, we can use the <code>str()</code> (structure) function.</p>
-<div class="cell">
+<div class="cell" data-original.code="str(penguins)">
 <div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(penguins)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>'data.frame':   344 obs. of  17 variables:
@@ -719,7 +719,7 @@ CpG.4 0.8830174 0.5726334 0.9942698 0.7954674 0.3688455 0.1218993</code></pre>
 <p>There are a few external packages that are also very useful for getting summaries of <code>data.frame</code>s. <code>Hmisc::describe()</code> and <code>skimr::skim()</code> are two standouts.</p>
 <p>One of the most basic ways to get an idea of the data is to summarize each variable. There are a few functions we can use to get summaries of the data. The <code>table()</code> function will count the number of occurrences of each type in a vector.</p>
 <p>For example, how many observations of each species of penguin are in the dataset?</p>
-<div class="cell">
+<div class="cell" data-original.code="table(penguins$Species)">
 <div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(penguins<span class="sc">$</span>Species)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -733,24 +733,24 @@ Chinstrap penguin (Pygoscelis antarctica)
 </div>
 <p>R also provides the typical summary functions that you would expect from a statistical programming language such as <code>mean()</code>, <code>median()</code>, <code>min()</code>, <code>max()</code>, and <code>length()</code>.</p>
 <p>For example, what is the mean flipper length?</p>
-<div class="cell">
+<div class="cell" data-original.code="mean(penguins$Flipper.Length..mm.)">
 <div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(penguins<span class="sc">$</span>Flipper.Length..mm.)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] NA</code></pre>
 </div>
 </div>
 <p>Oh no! This returned <code>NA</code>, but there is clearly data in this column. What happened? Missing data is commonly observed across all data domains. <code>NA</code>s simply represent unknown values in this context, and it’s impossible to know how to take the mean of a value that’s known with a value that’s unknown. It is for this reason that many R functions have an argument called <code>na.rm</code>. Setting <code>na.rm = TRUE</code> in these functions tells R to ignore the <code>NA</code> values.</p>
-<div class="cell">
+<div class="cell" data-original.code="mean(penguins$Flipper.Length..mm., na.rm = TRUE)">
 <div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(penguins<span class="sc">$</span>Flipper.Length..mm., <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 200.9152</code></pre>
 </div>
 </div>
 <p>Now we can see that the mean flipper length is ~200 mm across all observations in the dataset. Another extremely useful function is <code>summary()</code>. Running <code>summary()</code> on a numeric vector returns a lot of useful information at once.</p>
-<div class="cell">
+<div class="cell" data-original.code="summary(penguins$Flipper.Length..mm., na.rm = TRUE)">
 <div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(penguins<span class="sc">$</span>Flipper.Length..mm., <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
   172.0   190.0   197.0   200.9   213.0   231.0       2 </code></pre>
 </div>
 </div>
@@ -760,7 +760,7 @@ Chinstrap penguin (Pygoscelis antarctica)
 <h3 class="anchored" data-anchor-id="splitting-data">Splitting data</h3>
 <p>You may have noticed above that we computed the mean flipper length across all species of penguins combined. But do all species have the same mean? A common pattern in R is called “split-apply-combine”. This pattern means: split the data into groups you’re interested in, apply a function to each of those groups, and combine the results. One such function that performs this operation is called <code>tapply()</code>.</p>
 <p>For example, to find the mean flipper length for <em>each</em> species, we could use:</p>
-<div class="cell">
+<div class="cell" data-original.code="tapply(penguins$Flipper.Length..mm., penguins$Species, mean, na.rm = TRUE)">
 <div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(penguins<span class="sc">$</span>Flipper.Length..mm., penguins<span class="sc">$</span>Species, mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Adelie Penguin (Pygoscelis adeliae) 
@@ -772,20 +772,20 @@ Chinstrap penguin (Pygoscelis antarctica)
 </div>
 </div>
 <p>The basic format of the <code>tapply()</code> function is:</p>
-<div class="cell">
+<div class="cell" data-original.code="tapply(X = &quot;data to split&quot;, INDEX = &quot;what to split by&quot;, FUN = &quot;what to compute&quot;)">
 <div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(<span class="at">X =</span> <span class="st">"data to split"</span>, <span class="at">INDEX =</span> <span class="st">"what to split by"</span>, <span class="at">FUN =</span> <span class="st">"what to compute"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Splitting can also be applied directly to <code>data.frame</code>s using the <code>split()</code> function. Let’s say we wanted to split the penguins <code>data.frame</code> into separate <code>data.frame</code>s for each species.</p>
-<div class="cell">
+<div class="cell" data-original.code="by_species <- split(penguins, f = penguins$Species)">
 <div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>by_species <span class="ot">&lt;-</span> <span class="fu">split</span>(penguins, <span class="at">f =</span> penguins<span class="sc">$</span>Species)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>This function returns a list of <code>data.frame</code>s, one for each species in the original data. Use <code>names(by_species)</code> to see what each list element is named. To extract the first <code>data.frame</code> from this list, which contains Adelie penguin data only, we can subset the list.</p>
-<div class="cell">
+<div class="cell" data-original.code="adelie <- by_species[[1]]">
 <div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>adelie <span class="ot">&lt;-</span> by_species[[<span class="dv">1</span>]]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Performing operations on lists is such a common task in R that a function exists specifically to apply functions to list elements. This function is called <code>lapply()</code>. <code>lapply()</code> takes a list and a function, applies that function to each list element, and returns the results as a new list. We’ll learn more about this later in the functional programming section.</p>
 <p>For example, to see how many rows are in each of the <code>data.frame</code>s in the <code>by_species</code> list:</p>
-<div class="cell">
+<div class="cell" data-original.code="lapply(by_species, nrow)">
 <div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(by_species, nrow)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$`Adelie Penguin (Pygoscelis adeliae)`
@@ -803,14 +803,14 @@ $`Gentoo penguin (Pygoscelis papua)`
 <h3 class="anchored" data-anchor-id="plotting-data">Plotting data</h3>
 <p>Data cleaning and data visualization go hand-in-hand. To effectively clean data, you should be examining the changes you’re making in real-time. Base R actually has very powerful graphics capabilities for quickly visualizing data. Packages like <a href="https://ggplot2.tidyverse.org/">ggplot2</a> and <a href="https://lattice.r-forge.r-project.org/">lattice</a> provide powerful alternatives to base R plots, and we’ll cover <code>ggplot2</code> later. For now, base R plotting can provide all we need for exploratory analyses.</p>
 <p>One of the most useful plots for numeric data is a histogram. Histograms bin the data and plot how many occurrences of a particular bin are present, giving you an idea of the distribution.</p>
-<div class="cell">
+<div class="cell" data-original.code="hist(penguins$Flipper.Length..mm.)">
 <div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(penguins<span class="sc">$</span>Flipper.Length..mm.)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <p><img src="r-basics_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid" width="672"></p>
 </div>
 </div>
 <p>The histogram has a few arguments we can use to adjust the plot. Use <code>?hist()</code> to see the full list. Below, we can adjust the axes to be more informative and modify the number of bins we’re computing.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;hist(&quot;,&quot;  penguins$Flipper.Length..mm.,&quot;,&quot;  breaks = 30,&quot;,&quot;  main = &quot;Flipper Length of All Palmer Penguins&quot;,&quot;,&quot;  xlab = &quot;Flipper Length (mm)&quot;,&quot;,&quot;  ylab = &quot;Count&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(</span>
 <span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>Flipper.Length..mm.,</span>
 <span id="cb84-3"><a href="#cb84-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">breaks =</span> <span class="dv">30</span>,</span>
@@ -823,7 +823,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 </div>
 <p>The distribution appears to be bimodal. Is this because there are different species present in this plot? We can check by applying the <code>hist()</code> function to each of the groups using the list of <code>data.frame</code>s from earlier.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Adelie penguins&quot;,&quot;hist(&quot;,&quot;  by_species[[1]]$Flipper.Length..mm.,&quot;,&quot;  breaks = 20,&quot;,&quot;  main = &quot;Adelie&quot;,&quot;,&quot;  xlab = &quot;Flipper Length (mm)&quot;&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Chinstrap penguins&quot;,&quot;hist(&quot;,&quot;  by_species[[2]]$Flipper.Length..mm.,&quot;,&quot;  breaks = 20,&quot;,&quot;  main = &quot;Chinstrap&quot;,&quot;,&quot;  xlab = &quot;Flipper Length (mm)&quot;&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Gentoo penguins&quot;,&quot;hist(&quot;,&quot;  by_species[[3]]$Flipper.Length..mm.,&quot;,&quot;  breaks = 20,&quot;,&quot;  main = &quot;Gentoo&quot;,&quot;,&quot;  xlab = &quot;Flipper Length (mm)&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Adelie penguins</span></span>
 <span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(</span>
 <span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a>  by_species[[<span class="dv">1</span>]]<span class="sc">$</span>Flipper.Length..mm.,</span>
@@ -856,7 +856,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 </div>
 <p>Histograms are useful for plotting the distribution of a single numeric variable. Often, we wish to see how two variables are related. The <code>plot()</code> function provides a way to create a scatter plot of two variables against each other.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;plot(&quot;,&quot;  x = penguins$Culmen.Length..mm.,&quot;,&quot;  y = penguins$Culmen.Depth..mm.,&quot;,&quot;  xlab = &quot;Culmen Length (mm)&quot;,&quot;,&quot;  ylab = &quot;Culmen Depth (mm)&quot;,&quot;,&quot;  main = &quot;Relationship between culmen length and depth&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
 <span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> penguins<span class="sc">$</span>Culmen.Length..mm.,</span>
 <span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> penguins<span class="sc">$</span>Culmen.Depth..mm.,</span>
@@ -869,7 +869,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 </div>
 <p>Again, these data points seem to be split by the different species of penguins present in the dataset. We can color these points using an additional variable in the call to the <code>plot()</code> function.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;plot(&quot;,&quot;  x = penguins$Culmen.Length..mm.,&quot;,&quot;  y = penguins$Culmen.Depth..mm.,&quot;,&quot;  col = factor(penguins$Species),&quot;,&quot;  xlab = &quot;Culmen Length (mm)&quot;,&quot;,&quot;  ylab = &quot;Culmen Depth (mm)&quot;,&quot;,&quot;  main = &quot;Relationship between culmen length and depth&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
 <span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> penguins<span class="sc">$</span>Culmen.Length..mm.,</span>
 <span id="cb89-3"><a href="#cb89-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> penguins<span class="sc">$</span>Culmen.Depth..mm.,</span>
@@ -884,7 +884,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 <p>You may have noticed that we did something special to that vector of species. We wrapped it in the <code>factor()</code> function. In R, factors are used when we have categorical values. R uses factors to represent the different levels of each category. It may not seem important now, but factors are very useful for statistical analysis and plotting. We’ll build on this topic shortly.</p>
 <p>The <code>plot()</code> function is very versatile. You can use it to create line plots as well to show trends of variables over time. Here is a contrived example of using <code>plot()</code> to create a simple line chart.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;plot(&quot;,&quot;  x = adelie$Sample.Number,&quot;,&quot;  y = adelie$Body.Mass..g.,&quot;,&quot;  type = &quot;l&quot;,&quot;,&quot;  main = &quot;Body mass vs sample number in Adelie penguins&quot;,&quot;,&quot;  xlab = &quot;Sample Number&quot;,&quot;,&quot;  ylab = &quot;Body Mass (g)&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
 <span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> adelie<span class="sc">$</span>Sample.Number,</span>
 <span id="cb90-3"><a href="#cb90-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> adelie<span class="sc">$</span>Body.Mass..g.,</span>
@@ -898,7 +898,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 </div>
 <p>Scatter plots display two numeric values against each other, but you’ll often want to compare numeric values across categorical values. A boxplot is perfect for this. Boxplots show the median and interquartile range (IQR) for a set of data.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;boxplot(&quot;,&quot;  Flipper.Length..mm. ~ Species,&quot;,&quot;  data = penguins,&quot;,&quot;  main = &quot;Flipper length by species&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(</span>
 <span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>  Flipper.Length..mm. <span class="sc">~</span> Species,</span>
 <span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> penguins,</span>
@@ -910,7 +910,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 <p>The <code>boxplot()</code> function is a little funny because it uses formula notation. Many functions in R accept formula notation as input. In this case, <code>Flipper.Length..mm. ~ Species</code> means “plot the flipper length as a function of the species type”. You may have also noticed that we gave this function the <code>penguins</code> <code>data.frame</code> via the <code>data =</code> argument. This allows the function to look up the column names without us having to explicitly type <code>penguins$</code> every time.</p>
 <p>If there’s not too much data, boxplots can actually hide a lot of information. In this case, another option is to use a stripchart, which shows every data point on the plot.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;stripchart(&quot;,&quot;  Flipper.Length..mm. ~ Species,&quot;,&quot;  data = penguins,&quot;,&quot;  method = &quot;jitter&quot;,&quot;,&quot;  pch = 1,&quot;,&quot;  main = &quot;Flipper length by species&quot;,&quot;,&quot;  vertical = TRUE&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb92"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stripchart</span>(</span>
 <span id="cb92-2"><a href="#cb92-2" aria-hidden="true" tabindex="-1"></a>  Flipper.Length..mm. <span class="sc">~</span> Species,</span>
 <span id="cb92-3"><a href="#cb92-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> penguins,</span>
@@ -924,7 +924,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 </div>
 </div>
 <p>Bar charts are another common way to show summaries of data. To create a barplot of the mean flipper length for each species, we first need to summarize the flipper length for each group and then supply these summaries to <code>barplot()</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;species_means <- tapply(&quot;,&quot;  penguins$Flipper.Length..mm.,&quot;,&quot;  penguins$Species,&quot;,&quot;  mean,&quot;,&quot;  na.rm = TRUE&quot;,&quot;)&quot;,&quot;&quot;,&quot;barplot(species_means, main = &quot;Mean flipper length by species&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a>species_means <span class="ot">&lt;-</span> <span class="fu">tapply</span>(</span>
 <span id="cb93-2"><a href="#cb93-2" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>Flipper.Length..mm.,</span>
 <span id="cb93-3"><a href="#cb93-3" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>Species,</span>
@@ -943,7 +943,7 @@ $`Gentoo penguin (Pygoscelis papua)`
 <h3 class="anchored" data-anchor-id="filtering-data">Filtering data</h3>
 <p>We’ve already learned how to subset a <code>data.frame</code>, but let’s quickly revisit it. To subset a <code>data.frame</code> means to select rows based on some condition. This is accomplished using the <code>[</code> operator and the <code>df[rows we want, cols we want]</code> syntax.</p>
 <p>For example, in the above plots, it looked like the Gentoo penguins typically had the largest flippers. It looked like a value &gt; 205 roughly separated the Gentoo penguins from the others. How could we select the rows where the flipper length is greater than or equal to 205 and count the species types?</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;big_flippers <- penguins[penguins$Flipper.Length..mm. >= 205, ]&quot;,&quot;table(big_flippers$Species)&quot;]">
 <div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>big_flippers <span class="ot">&lt;-</span> penguins[penguins<span class="sc">$</span>Flipper.Length..mm. <span class="sc">&gt;=</span> <span class="dv">205</span>, ]</span>
 <span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(big_flippers<span class="sc">$</span>Species)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -957,7 +957,7 @@ Chinstrap penguin (Pygoscelis antarctica)
 </div>
 </div>
 <p>We can combine conditions to select on multiple parameters. For example, let’s select the female penguins with flippers &gt;= 205 mm.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;big_females <- penguins[&quot;,&quot;  penguins$Sex == &quot;FEMALE&quot; &amp; penguins$Flipper.Length..mm. >= 205,&quot;,&quot;]&quot;,&quot;&quot;,&quot;head(big_females)&quot;]">
 <div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>big_females <span class="ot">&lt;-</span> penguins[</span>
 <span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>Sex <span class="sc">==</span> <span class="st">"FEMALE"</span> <span class="sc">&amp;</span> penguins<span class="sc">$</span>Flipper.Length..mm. <span class="sc">&gt;=</span> <span class="dv">205</span>,</span>
 <span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>]</span>
@@ -996,7 +996,7 @@ NA    &lt;NA&gt;                NA                NA     &lt;NA&gt;
 </div>
 <p>Another important aspect of base R <code>data.frame</code>s is that they utilize <code>rownames()</code>. Using <code>rownames()</code> is uncommon in workflows from the <code>tidyverse</code> or <code>data.table</code>. However, <code>rownames()</code> can be very useful when dealing with bioinformatics data. One R package that utilizes <code>rownames()</code> extensively is <a href="https://www.bioconductor.org/packages/devel/bioc/vignettes/SummarizedExperiment/inst/doc/SummarizedExperiment.html">SummarizedExperiment</a>, which uses row and column names to ensure that data stays coordinated during an analysis.</p>
 <p>You can view and set the rownames on a <code>data.frame</code> using the <code>rownames()</code> function.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# View the current rownames&quot;,&quot;head(rownames(penguins))&quot;,&quot;&quot;,&quot;# Set the rownames based on a new value&quot;,&quot;# paste() concatenates strings together&quot;,&quot;rownames(penguins) <- paste(&quot;row_number&quot;, 1:nrow(penguins), sep = &quot;.&quot;)&quot;,&quot;&quot;,&quot;# View the new rownames&quot;,&quot;head(rownames(penguins))&quot;]">
 <div class="sourceCode cell-code" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a><span class="co"># View the current rownames</span></span>
 <span id="cb98-2"><a href="#cb98-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">rownames</span>(penguins))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1014,7 +1014,7 @@ NA    &lt;NA&gt;                NA                NA     &lt;NA&gt;
 </div>
 </div>
 <p>Above, we filtered by a column in the <code>data.frame</code>. We can also filter by selecting specific rownames.</p>
-<div class="cell">
+<div class="cell" data-original.code="penguins[c(&quot;row_number.1&quot;, &quot;row_number.5&quot;), ]">
 <div class="sourceCode cell-code" id="cb102"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a>penguins[<span class="fu">c</span>(<span class="st">"row_number.1"</span>, <span class="st">"row_number.5"</span>), ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             studyName Sample.Number                             Species Region
@@ -1039,7 +1039,7 @@ row_number.5         -25.32426                           &lt;NA&gt;</code></pre>
 <h3 class="anchored" data-anchor-id="reordering-data">Reordering data</h3>
 <p>We can also change the order of the rows in a <code>data.frame</code>. This is similar to subsetting but instead rearranges the data based on some condition. To reorder, we use the <code>order()</code> function.</p>
 <p>For example, we can order the data by decreasing flipper length:</p>
-<div class="cell">
+<div class="cell" data-original.code="head(penguins[order(penguins$Flipper.Length..mm., decreasing = TRUE), ])">
 <div class="sourceCode cell-code" id="cb104"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins[<span class="fu">order</span>(penguins<span class="sc">$</span>Flipper.Length..mm., <span class="at">decreasing =</span> <span class="cn">TRUE</span>), ])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>               studyName Sample.Number                           Species Region
@@ -1081,7 +1081,7 @@ row_number.242         -26.11657     &lt;NA&gt;</code></pre>
 </div>
 <p>R also provides the <code>sort()</code> function. See if you can understand the difference between <code>order()</code> and <code>sort()</code> by looking up their help pages!</p>
 <p>Similar to filtering above, we can also reorder by the <code>rownames()</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="head(penguins[order(rownames(penguins)), ])">
 <div class="sourceCode cell-code" id="cb106"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins[<span class="fu">order</span>(<span class="fu">rownames</span>(penguins)), ])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>               studyName Sample.Number                             Species
@@ -1133,7 +1133,7 @@ row_number.103                                 &lt;NA&gt;</code></pre>
 <section id="selecting-columns-of-data" class="level3">
 <h3 class="anchored" data-anchor-id="selecting-columns-of-data">Selecting columns of data</h3>
 <p>Similarly to how we select rows, we can also select columns. First, to see what columns are in our <code>data.frame</code>, we use the <code>colnames()</code> function.</p>
-<div class="cell">
+<div class="cell" data-original.code="colnames(penguins)">
 <div class="sourceCode cell-code" id="cb108"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(penguins)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> [1] "studyName"           "Sample.Number"       "Species"            
@@ -1145,7 +1145,7 @@ row_number.103                                 &lt;NA&gt;</code></pre>
 </div>
 </div>
 <p>To select columns, we can either specify them by name:</p>
-<div class="cell">
+<div class="cell" data-original.code="head(penguins[, c(&quot;studyName&quot;, &quot;Species&quot;)])">
 <div class="sourceCode cell-code" id="cb110"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb110-1"><a href="#cb110-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins[, <span class="fu">c</span>(<span class="st">"studyName"</span>, <span class="st">"Species"</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             studyName                             Species
@@ -1158,7 +1158,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </div>
 </div>
 <p>Or by their numeric index:</p>
-<div class="cell">
+<div class="cell" data-original.code="head(penguins[, c(1, 3)])">
 <div class="sourceCode cell-code" id="cb112"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             studyName                             Species
@@ -1171,7 +1171,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </div>
 </div>
 <p>If we want to rename a column, we can use the <code>colnames()</code> function to reassign a specific position with a new name.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# This returns the numeric index of the colname that matches &quot;Species&quot;&quot;,&quot;which_col_to_change <- which(colnames(penguins) == &quot;Species&quot;)&quot;,&quot;&quot;,&quot;# Rename &quot;Species&quot; to &quot;species&quot;&quot;,&quot;colnames(penguins)[which_col_to_change] <- &quot;species&quot;&quot;]">
 <div class="sourceCode cell-code" id="cb114"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb114-1"><a href="#cb114-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This returns the numeric index of the colname that matches "Species"</span></span>
 <span id="cb114-2"><a href="#cb114-2" aria-hidden="true" tabindex="-1"></a>which_col_to_change <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">colnames</span>(penguins) <span class="sc">==</span> <span class="st">"Species"</span>)</span>
 <span id="cb114-3"><a href="#cb114-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1179,7 +1179,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <span id="cb114-5"><a href="#cb114-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(penguins)[which_col_to_change] <span class="ot">&lt;-</span> <span class="st">"species"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>One tricky aspect of base R subsetting has to do with selecting a <em>single</em> column. If you select a single column using bracket notation, R simplifies it and returns a vector. To ensure that you return a <code>data.frame</code>, add the <code>drop = FALSE</code> argument.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Returns a vector&quot;,&quot;class(penguins[, &quot;species&quot;])&quot;,&quot;&quot;,&quot;# Returns a data.frame&quot;,&quot;class(penguins[, &quot;species&quot;, drop = FALSE])&quot;]">
 <div class="sourceCode cell-code" id="cb115"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns a vector</span></span>
 <span id="cb115-2"><a href="#cb115-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(penguins[, <span class="st">"species"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1196,11 +1196,11 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <h3 class="anchored" data-anchor-id="modifying-columns-of-data">Modifying columns of data</h3>
 <p>Adding or removing columns is as simple as specifying the name of the new column using the <code>$</code> operator and assigning data to it.</p>
 <p>For example, if I wanted to convert the flipper length from mm to m, I could multiply each value by 0.001.</p>
-<div class="cell">
+<div class="cell" data-original.code="penguins$flipper_length_m <- penguins$Flipper.Length..mm. * 0.001">
 <div class="sourceCode cell-code" id="cb119"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb119-1"><a href="#cb119-1" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>flipper_length_m <span class="ot">&lt;-</span> penguins<span class="sc">$</span>Flipper.Length..mm. <span class="sc">*</span> <span class="fl">0.001</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>This data transformation works seamlessly because of R’s <em>vectorization</em> rule described earlier. What if I wanted to define a new variable based on a logical condition? A useful function for performing this action is <code>ifelse()</code>. <code>ifelse()</code> evaluates a logical condition and returns one value if TRUE, and another if FALSE.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;penguins$is_adelie <- ifelse(&quot;,&quot;  penguins$species == &quot;Adelie Penguin (Pygoscelis adeliae)&quot;,&quot;,&quot;  &quot;Adelie&quot;,&quot;,&quot;  &quot;Other&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb120"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb120-1"><a href="#cb120-1" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>is_adelie <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(</span>
 <span id="cb120-2"><a href="#cb120-2" aria-hidden="true" tabindex="-1"></a>  penguins<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Adelie Penguin (Pygoscelis adeliae)"</span>,</span>
 <span id="cb120-3"><a href="#cb120-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Adelie"</span>,</span>
@@ -1208,7 +1208,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <span id="cb120-5"><a href="#cb120-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>If I want to remove a column from the <code>data.frame</code>, I can simply set its value to <code>NULL</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="penguins$Flipper.Length..mm. <- NULL">
 <div class="sourceCode cell-code" id="cb121"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb121-1"><a href="#cb121-1" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>Flipper.Length..mm. <span class="ot">&lt;-</span> <span class="cn">NULL</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
@@ -1218,7 +1218,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <p>String operations are an important part of data cleaning. Base R supports many functions for transforming strings. Again, these functions are typically vectorized, meaning they can easily be used to modify entire columns at once.</p>
 <p>The “species” column of the penguins <code>data.frame</code> is annoying to work with. We can simplify this column by extracting just the core species name and dropping the scientific name.</p>
 <p>One base R function we can use to find and replace text is <code>gsub()</code>. <code>gsub()</code> takes a <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference">regular expression</a> to find text inside of a string and replaces it with the text you supply. Regular expressions can become incredibly complex, but taking some time to understand the basics will go a long way during data cleaning.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Replace a space followed by the word 'penguin' and any other character with nothing (&quot;&quot;)&quot;,&quot;penguins$species_clean <- gsub(&quot;,&quot;  pattern = &quot; penguin.*&quot;,&quot;,&quot;  replacement = &quot;&quot;,&quot;,&quot;  x = penguins$species,&quot;,&quot;  ignore.case = TRUE&quot;,&quot;)&quot;,&quot;&quot;,&quot;# Show the counts for these new, cleaner categories&quot;,&quot;table(penguins$species_clean)&quot;]">
 <div class="sourceCode cell-code" id="cb122"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb122-1"><a href="#cb122-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace a space followed by the word 'penguin' and any other character with nothing ("")</span></span>
 <span id="cb122-2"><a href="#cb122-2" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>species_clean <span class="ot">&lt;-</span> <span class="fu">gsub</span>(</span>
 <span id="cb122-3"><a href="#cb122-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">" penguin.*"</span>,</span>
@@ -1236,7 +1236,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </div>
 </div>
 <p>Another base R function that is useful for extracting text is <code>substr()</code>. <code>substr()</code> extracts sub-strings from the supplied text based on numeric start and stop positions.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;penguins$species_simple <- substr(penguins$species, start = 1, stop = 1)&quot;,&quot;table(penguins$species_simple)&quot;]">
 <div class="sourceCode cell-code" id="cb124"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb124-1"><a href="#cb124-1" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>species_simple <span class="ot">&lt;-</span> <span class="fu">substr</span>(penguins<span class="sc">$</span>species, <span class="at">start =</span> <span class="dv">1</span>, <span class="at">stop =</span> <span class="dv">1</span>)</span>
 <span id="cb124-2"><a href="#cb124-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(penguins<span class="sc">$</span>species_simple)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1246,14 +1246,14 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </div>
 </div>
 <p>A slightly more complicated string operation involves finding and extracting a specific pattern. This involves two functions: <code>regexpr()</code> to find the match, and <code>regmatches()</code> to extract it. Let’s extract the word ‘penguin’ from each of the original species strings.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;penguins$only_penguin <- regmatches(&quot;,&quot;  x = penguins$species,&quot;,&quot;  m = regexpr(pattern = &quot;penguin&quot;, text = penguins$species, ignore.case = TRUE)&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb126"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb126-1"><a href="#cb126-1" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>only_penguin <span class="ot">&lt;-</span> <span class="fu">regmatches</span>(</span>
 <span id="cb126-2"><a href="#cb126-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> penguins<span class="sc">$</span>species,</span>
 <span id="cb126-3"><a href="#cb126-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">m =</span> <span class="fu">regexpr</span>(<span class="at">pattern =</span> <span class="st">"penguin"</span>, <span class="at">text =</span> penguins<span class="sc">$</span>species, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb126-4"><a href="#cb126-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>R also supports basic operations for changing case. For example, to ensure <code>only_penguin</code> contains ‘penguin’ entirely in lowercase:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# lower case&quot;,&quot;head(tolower(penguins$only_penguin))&quot;,&quot;&quot;,&quot;# or upper case&quot;,&quot;head(toupper(penguins$only_penguin))&quot;]">
 <div class="sourceCode cell-code" id="cb127"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb127-1"><a href="#cb127-1" aria-hidden="true" tabindex="-1"></a><span class="co"># lower case</span></span>
 <span id="cb127-2"><a href="#cb127-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">tolower</span>(penguins<span class="sc">$</span>only_penguin))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1266,7 +1266,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </div>
 </div>
 <p>String splitting in base R can be accomplished using <code>strsplit()</code>. This function is a little tricky because it returns a <em>list</em> of split strings.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;split_species <- strsplit(&quot;,&quot;  x = penguins$species,&quot;,&quot;  split = &quot; &quot;&quot;,&quot;)&quot;,&quot;&quot;,&quot;# strsplit returns a list of character vectors split on every space&quot;,&quot;head(split_species)&quot;,&quot;&quot;,&quot;# To extract just the first word from each split list element, we can use sapply&quot;,&quot;# The `[[` tells sapply to apply the double-bracket extraction, and `1` means get the first element.&quot;,&quot;penguins$extracted_species <- sapply(split_species, `[[`, 1)&quot;]">
 <div class="sourceCode cell-code" id="cb131"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb131-1"><a href="#cb131-1" aria-hidden="true" tabindex="-1"></a>split_species <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(</span>
 <span id="cb131-2"><a href="#cb131-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> penguins<span class="sc">$</span>species,</span>
 <span id="cb131-3"><a href="#cb131-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">split =</span> <span class="st">" "</span></span>
@@ -1302,14 +1302,14 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <h2 class="anchored" data-anchor-id="control-flow">Control flow</h2>
 <p>R contains all of the typical control flow mechanisms you expect from a programming language.</p>
 <p>For-loops are somewhat under-utilized by many R users but can often be the clearest approach for new (and experienced) users. One common for-loop idiom in R is to use it in conjunction with the <code>seq_along()</code> function. <code>seq_along()</code> generates an index of the given vector that you can safely loop over.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;for (i in seq_along(x)) {&quot;,&quot;  doSomething(x[i])&quot;,&quot;}&quot;]">
 <div class="sourceCode cell-code" id="cb134"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb134-1"><a href="#cb134-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(x)) {</span>
 <span id="cb134-2"><a href="#cb134-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">doSomething</span>(x[i])</span>
 <span id="cb134-3"><a href="#cb134-3" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Other looping operations in base R include <code>while</code> and <code>repeat</code>.</p>
 <p>Conditional statements can be tested using <code>if</code> statements. These follow a familiar syntax:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;x <- 10&quot;,&quot;if (x == 10) {&quot;,&quot;  print(&quot;the value of x is 10&quot;)&quot;,&quot;} else {&quot;,&quot;  print(&quot;the value of x is something else&quot;)&quot;,&quot;}&quot;]">
 <div class="sourceCode cell-code" id="cb135"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb135-1"><a href="#cb135-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="dv">10</span></span>
 <span id="cb135-2"><a href="#cb135-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (x <span class="sc">==</span> <span class="dv">10</span>) {</span>
 <span id="cb135-3"><a href="#cb135-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">"the value of x is 10"</span>)</span>
@@ -1322,7 +1322,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 </div>
 <p>Standard <code>if</code> statements in R are <em>not</em> vectorized. Use <code>ifelse()</code> to perform a vectorized conditional statement on a column, as demonstrated earlier.</p>
 <p><code>if</code> statements are often combined with for-loops.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Make some space to save the result&quot;,&quot;result <- vector(&quot;character&quot;, length = 10)&quot;,&quot;&quot;,&quot;# Determine if the number is even or odd&quot;,&quot;for (i in 1:10) {&quot;,&quot;  if (i %% 2 == 0) {&quot;,&quot;    result[i] <- &quot;even&quot;&quot;,&quot;  } else {&quot;,&quot;    result[i] <- &quot;odd&quot;&quot;,&quot;  }&quot;,&quot;}&quot;,&quot;&quot;,&quot;result&quot;]">
 <div class="sourceCode cell-code" id="cb137"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb137-1"><a href="#cb137-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Make some space to save the result</span></span>
 <span id="cb137-2"><a href="#cb137-2" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"character"</span>, <span class="at">length =</span> <span class="dv">10</span>)</span>
 <span id="cb137-3"><a href="#cb137-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1345,13 +1345,13 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <section id="functions" class="level2">
 <h2 class="anchored" data-anchor-id="functions">Functions</h2>
 <p>Eventually, you’ll want to create your own functions to do stuff. Functions can be defined in R using the following syntax:</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;f <- function(args) {&quot;,&quot;  expr&quot;,&quot;}&quot;]">
 <div class="sourceCode cell-code" id="cb139"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb139-1"><a href="#cb139-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(args) {</span>
 <span id="cb139-2"><a href="#cb139-2" aria-hidden="true" tabindex="-1"></a>  expr</span>
 <span id="cb139-3"><a href="#cb139-3" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>To make this a little more concrete, let’s define a function that classifies a penguin based on its flipper size. Our function will take in a flipper size and a threshold value for determining whether the penguin is “large” or “small”. The function will return the resulting size designation.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;determine_size <- function(flipper_size, threshold = 0.2) {&quot;,&quot;  if (flipper_size >= threshold) {&quot;,&quot;    size_category <- &quot;large&quot;&quot;,&quot;  } else {&quot;,&quot;    size_category <- &quot;small&quot;&quot;,&quot;  }&quot;,&quot;&quot;,&quot;  return(size_category)&quot;,&quot;}&quot;,&quot;&quot;,&quot;# Is a 0.5 meter flipper length large or small?&quot;,&quot;determine_size(flipper_size = 0.5)&quot;]">
 <div class="sourceCode cell-code" id="cb140"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb140-1"><a href="#cb140-1" aria-hidden="true" tabindex="-1"></a>determine_size <span class="ot">&lt;-</span> <span class="cf">function</span>(flipper_size, <span class="at">threshold =</span> <span class="fl">0.2</span>) {</span>
 <span id="cb140-2"><a href="#cb140-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (flipper_size <span class="sc">&gt;=</span> threshold) {</span>
 <span id="cb140-3"><a href="#cb140-3" aria-hidden="true" tabindex="-1"></a>    size_category <span class="ot">&lt;-</span> <span class="st">"large"</span></span>
@@ -1373,7 +1373,7 @@ row_number.6   PAL0708 Adelie Penguin (Pygoscelis adeliae)</code></pre>
 <h2 class="anchored" data-anchor-id="functional-programming">Functional programming</h2>
 <p>For-loops in R are simple to understand, but most R programmers heavily utilize functions in the <code>apply()</code> family. These functions supply abstractions over common for-loops that make applying functions over lists and matrices much easier in R.</p>
 <p>The most commonly used functional programming paradigm in R is the <code>lapply()</code> function. <code>lapply()</code> takes a list as input, applies a function to each element of that list, and returns the results as a list. For example, earlier we split the penguins <code>data.frame</code> into a list of smaller <code>data.frame</code>s for each species. Instead of writing a loop to create a histogram for each one, let’s define a function and <code>lapply()</code> it.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;# Define a function for plotting a histogram of flipper lengths&quot;,&quot;plot_histogram <- function(df) {&quot;,&quot;  hist(df[, &quot;Flipper.Length..mm.&quot;], breaks = 20)&quot;,&quot;}&quot;,&quot;&quot;,&quot;# Apply this function to every data.frame&quot;,&quot;# invisible() is used to suppress the text output from the hist() function&quot;,&quot;invisible(&quot;,&quot;  lapply(X = by_species, FUN = plot_histogram)&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb142"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb142-1"><a href="#cb142-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define a function for plotting a histogram of flipper lengths</span></span>
 <span id="cb142-2"><a href="#cb142-2" aria-hidden="true" tabindex="-1"></a>plot_histogram <span class="ot">&lt;-</span> <span class="cf">function</span>(df) {</span>
 <span id="cb142-3"><a href="#cb142-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">hist</span>(df[, <span class="st">"Flipper.Length..mm."</span>], <span class="at">breaks =</span> <span class="dv">20</span>)</span>

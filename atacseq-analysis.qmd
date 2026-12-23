@@ -1,8 +1,38 @@
 # ATAC-seq Analysis {.unnumbered}
 
-**Work in progress**
+This chapter walks through paired-end ATAC-seq processing one step at a time
+using simple Bash and R scripts. The steps mirror the coriell
+[Snakemake ATAC-seq workflow](https://github.com/coriell-research/snakemake-pipelines/tree/main/atacseq-pe),
+which is the more complete (and automated) version of what is shown here.
 
-Check out the coriell [Snakemake ATAC-seq workflow](https://github.com/coriell-research/snakemake-pipelines/tree/main/atacseq-pe) for a more complete example workflow.
+The processing steps are:
+
+| Step | Tool | Output directory |
+|:-----|:-----|:-----------------|
+| Trim reads | `fastp` | `01_fastp` |
+| Align, remove chrM, mark duplicates | `bowtie2` + `samtools` | `02_align` |
+| Filter alignments | `samtools view` | `03_filter` |
+| Call peaks | `Genrich` | `04_callpeak` |
+| Create signal tracks | `awk` + `bedGraphToBigWig` | `05_bg2bw` |
+| Signal around TSS, fragment sizes, sample QC | `deeptools` | `06_deeptools` |
+| Count reads in promoters and in peaks | `featureCounts` | `07_featurecounts` |
+| QC plots and summary | R | `08_qc` |
+
+All of the scripts assume one pair of fastq files per sample (no lane merging)
+and use the following layout:
+
+```
+project/
+|-- 00_fastq/
+|-- 01_fastp/
+|-- 02_align/
+|-- 03_filter/
+|-- 04_callpeak/
+|-- 05_bg2bw/
+|-- 06_deeptools/
+|-- 07_featurecounts/
+`-- 08_qc/
+```
 
 ## Filter raw fastq files
 
@@ -19,8 +49,8 @@ on raw fastq files. Turn on adapter detection for paired end reads.
 # ----------------------------------------------------------------------------
 set -Eeou pipefail
 
-FQ=/path/to/raw-fastq/00_fastq
-SAMPLES=/path/to/sample-names.txt   
+FQ=/path/to/00_fastq
+SAMPLES=/path/to/sample-names.txt
 OUT=/path/to/01_fastp
 THREADS=12
 
@@ -34,14 +64,14 @@ do
           -O $OUT/${SAMPLE}.trimmed.2.fq.gz \
           -h $OUT/${SAMPLE}.fastp.html \
           -j $OUT/${SAMPLE}.fastp.json \
-	        --detect_adapter_for_pe \
+          --detect_adapter_for_pe \
           -w $THREADS
 done
 ```
 
-`sample-names.txt` is a plain text file listing the basenames for all samples. 
-For example, if you have "sample1_R1.fq.gz", "sample2_R1.fq.gz", 
-"sample3_R1.fq.gz" then `sample-names.txt` would be:
+`sample-names.txt` is a plain text file listing the basenames for all samples.
+For example, if you have "sample1_R1.fastq.gz", "sample2_R1.fastq.gz",
+"sample3_R1.fastq.gz" then `sample-names.txt` would be:
 
 ```
 sample1
@@ -49,64 +79,142 @@ sample2
 sample3
 ```
 
-This file gets used throughout. 
+This file gets used throughout.
 
 ## Perform alignment with Bowtie2
 
-This command is doing a lot of work. 
+This step does a lot of work in a single pipe:
 
-1. Align the trimmed reads with `Bowtie2` in `--very-sensitive` mode disallowing mixed and discordant reads
-2. The output gets piped through `samtools view` to remove any reads from mitochondrial sequences
+1. Align the trimmed reads with `Bowtie2` in `--very-sensitive` mode, disallowing mixed and discordant alignments and limiting the maximum fragment size (`--maxins`)
+2. The output is piped through `samtools view` to remove any reads from mitochondrial sequences (`chrM` or `MT`). The removed reads are saved to a separate BAM (`-U`) so we can calculate the mitochondrial fraction later
 3. `samtools collate` is then used to quickly name sort the alignments
 4. Name sorted alignments are piped to `samtools fixmate` to fill in mate coordinates and insert size fields
 5. The alignments then need to be position sorted with `samtools sort` before
-6. Marking duplicates with `samtools markdup`
+6. Marking duplicates with `samtools markdup`. Duplicates are only *marked* here, not removed
 
-It's assumed that you have a bowtie2 index generated for your species of 
-interest. The number of jobs, threads, and memory allowed per thread will all
-be machine dependent.
+It's assumed that you have a bowtie2 index generated for your species of
+interest. The number of threads and memory allowed per thread will be
+machine dependent.
 
 ```{bash}
 #| eval: false
 
 #!/usr/bin/env bash
 #
-# Align trimmed reads with bowtie2, fixmate tags, and output name sorted BAMs
+# Align trimmed reads with bowtie2, remove chrM, mark duplicates
 #
 # ----------------------------------------------------------------------------
 set -Eeou pipefail
 
 FQ=/path/to/01_fastp
-SAMPLES=/path/to/sample-names.txt   
+SAMPLES=/path/to/sample-names.txt
 OUT=/path/to/02_align
 IDX=/path/to/bt2_idx
 INSERT=2000
-JOBS=6
+THREADS=8
+COMP_THREADS=4
+
+mkdir -p $OUT
+
+for SAMPLE in $(cat $SAMPLES)
+do
+    bowtie2 -x $IDX \
+            -1 $FQ/${SAMPLE}.trimmed.1.fq.gz \
+            -2 $FQ/${SAMPLE}.trimmed.2.fq.gz \
+            --very-sensitive \
+            --no-mixed \
+            --no-discordant \
+            --maxins $INSERT \
+            --threads $THREADS \
+            2> $OUT/${SAMPLE}.bowtie2.log | \
+    samtools view -u -h -e 'rname != "chrM" && rname != "MT"' -U $OUT/${SAMPLE}.chrM.bam - | \
+    samtools collate -u -O -@ $COMP_THREADS - | \
+    samtools fixmate -m -u -@ $COMP_THREADS - - | \
+    samtools sort -u -@ $COMP_THREADS -m 4G - | \
+    samtools markdup --write-index -f $OUT/${SAMPLE}.stats.txt -@ $THREADS - $OUT/${SAMPLE}.sorted.bam
+done
+```
+
+### Record the mitochondrial fraction
+
+ATAC-seq libraries often contain a large number of reads from the
+mitochondrial genome. These reads were just removed from the alignments so we
+need to calculate the fraction of mapped reads that were lost *before* deleting
+the chrM BAMs. This fraction gets plotted in the [QC section](#quality-control-plots) below.
+
+```{bash}
+#| eval: false
+
+#!/usr/bin/env bash
+#
+# Calculate the fraction of mapped reads that came from chrM
+#
+# ----------------------------------------------------------------------------
+set -Eeou pipefail
+
+SAMPLES=/path/to/sample-names.txt
+BAM=/path/to/02_align
+
+for SAMPLE in $(cat $SAMPLES)
+do
+    # -F 4 excludes unmapped reads
+    CHRM=$(samtools view -c -F 4 $BAM/${SAMPLE}.chrM.bam)
+    KEPT=$(samtools view -c -F 4 $BAM/${SAMPLE}.sorted.bam)
+
+    printf "Sample\tchrM_fraction\n" > $BAM/${SAMPLE}.chrM_fraction.tsv
+    awk -v s=$SAMPLE -v c=$CHRM -v k=$KEPT \
+        'BEGIN { printf "%s\t%.4f\n", s, (c + k > 0 ? c / (c + k) : 0) }' \
+        >> $BAM/${SAMPLE}.chrM_fraction.tsv
+
+    rm $BAM/${SAMPLE}.chrM.bam
+done
+```
+
+## Filter alignments
+
+Next, we keep only the high quality alignments that will be used for peak
+calling and all downstream QC.
+
+- `-f 2` keeps only reads mapped in a proper pair
+- `-F 780` removes unmapped reads, reads whose mate is unmapped, secondary alignments, and reads that failed QC
+- `-q 10` removes alignments with a mapping quality below 10
+
+Duplicate reads are *not* removed here, they are still flagged in the BAM.
+`Genrich` removes them when we use the `-r` option during peak calling and
+downstream tools can ignore them with their `--ignoreDuplicates` options.
+
+```{bash}
+#| eval: false
+
+#!/usr/bin/env bash
+#
+# Filter alignments to properly paired, high quality reads
+#
+# ----------------------------------------------------------------------------
+set -Eeou pipefail
+
+SAMPLES=/path/to/sample-names.txt
+BAM=/path/to/02_align
+OUT=/path/to/03_filter
+MAPQ=10
 THREADS=4
 
 mkdir -p $OUT
 
-parallel -q --jobs $JOBS \
-  "bowtie2 -x $IDX \
-           -1 $FQ/{}.trimmed.1.fq.gz \
-           -2 $FQ/{}.trimmed.2.fq.gz \
-           --very-sensitive \
-           --no-mixed \
-           --no-discordant \
-           --maxins $INSERT \
-           --threads {threads} \
-            2> {log} | \
-        samtools view -u -h -e 'rname != "chrM" && rname != "MT"' - | \
-        samtools collate -u -O -@4 - | \
-        samtools fixmate -m -u -@4 - - | \
-        samtools sort -u -@4 -m8G - | \
-        samtools markdup --write-index -f $OUT/{}.sorted.bam.stats -@4 - $OUT/{}.sorted.bam" :::: $SAMPLES
+for SAMPLE in $(cat $SAMPLES)
+do
+    samtools view -b -h -f 2 -F 780 -q $MAPQ -@ $THREADS \
+        --write-index \
+        -o $OUT/${SAMPLE}.filtered.bam##idx##$OUT/${SAMPLE}.filtered.bam.csi \
+        $BAM/${SAMPLE}.sorted.bam
+done
 ```
 
-## Collate BAMS
+## Collate BAMs
 
-Genrich (the peak caller I prefer downstream) needs name sorted BAMs. We have just position sorted 
-our BAMs so we'll need to name sort or collate them again before running `Genrich`
+Genrich (the peak caller I prefer downstream) needs name sorted BAMs. We have
+position sorted our BAMs so we'll need to name sort or collate them again
+before running `Genrich`.
 
 ```{bash}
 #| eval: false
@@ -118,18 +226,21 @@ our BAMs so we'll need to name sort or collate them again before running `Genric
 # ----------------------------------------------------------------------------
 set -Eeou pipefail
 
-SAMPLES=/path/to/sample-names.txt   
-BAM=/path/to/02_align
+SAMPLES=/path/to/sample-names.txt
+BAM=/path/to/03_filter
+OUT=/path/to/04_callpeak
 JOBS=6
 
-parallel --jobs $JOBS "samtools collate -r 100000 -@4 -o $BAM/{}.collated.bam $BAM/{}.sorted.bam" :::: $SAMPLES
+mkdir -p $OUT
+
+parallel --jobs $JOBS "samtools collate -r 100000 -@4 -o $OUT/{}.collated.bam $BAM/{}.filtered.bam" :::: $SAMPLES
 ```
 
 ## Call peaks with `Genrich`
 
-[Genrich](https://github.com/jsh58/Genrich) is a fast peak caller designed to 
-work with single samples or replicates. It has a dedicated option for peak 
-calling ATAC-seq samples.
+[Genrich](https://github.com/jsh58/Genrich) is a fast peak caller designed to
+work with single samples or replicates. It has a dedicated option for peak
+calling ATAC-seq samples. Here, each sample is called individually.
 
 The options used below:
 
@@ -139,8 +250,10 @@ The options used below:
 - Exclude reads mapping to chrM (-e)
 - Call in ATAC-seq mode (-j)
 - Remove PCR duplicates (-r)
-- Specify p-value threshold for peak calling (-p)
 - Skip name sorting check (-S)
+
+By default, `Genrich` calls peaks using an adjusted p-value (q-value) cutoff of
+0.05. This can be changed with the `-q` or `-p` options.
 
 ```{bash}
 #| eval: false
@@ -152,11 +265,10 @@ The options used below:
 # ----------------------------------------------------------------------------
 set -Eeou pipefail
 
-SAMPLES=/path/to/sample-names.txt   
-BAM=/path/to/02_align
-OUT=/path/to/03_callpeak
+SAMPLES=/path/to/sample-names.txt
+BAM=/path/to/04_callpeak
+OUT=/path/to/04_callpeak
 EXCLUDE=/path/to/excluderanges.bed
-PVAL=0.05
 JOBS=6
 
 parallel --jobs $JOBS \
@@ -165,14 +277,17 @@ parallel --jobs $JOBS \
         -k $OUT/{}.pileup.txt \
         -f $OUT/{}.log \
         -E $EXCLUDE \
-        -p $PVAL -j -r -e chrM -S " :::: $SAMPLES
+        -j -r -e chrM -S" :::: $SAMPLES
+
+# The name sorted BAMs are only needed by Genrich
+parallel --jobs $JOBS "rm $BAM/{}.collated.bam" :::: $SAMPLES
 ```
 
 ### Exclusion lists
 
-The "excluderanges.bed" file used above contains blacklisted regions of 
-high-mappability that can be excluded from peak calling. This BED file can be 
-created using the [excluderanges](https://www.bioconductor.org/packages/release/data/annotation/vignettes/excluderanges/inst/doc/excluderanges.html) R package. For example, to generate the 
+The "excluderanges.bed" file used above contains blacklisted regions of
+high-mappability that can be excluded from peak calling. This BED file can be
+created using the [excluderanges](https://www.bioconductor.org/packages/release/data/annotation/vignettes/excluderanges/inst/doc/excluderanges.html) R package. For example, to generate the
 excluded regions for mm39:
 
 ```{r}
@@ -189,15 +304,15 @@ rtracklayer::export.bed(mm39_exclude_gr, "mm39-excluderanges.bed")
 
 ## Create raw signal tracks
 
-`Genrich` outputs a bedgraph-ish file using the `-k` flag that can be used to 
-quickly create a a bigwig file of the raw signal which can be viewed in IGV. I 
-find it useful to look at the raw signal tracks after peak calling so I can 
-assess the absolute magnitude of the pileup that went into calling a peak. 
+`Genrich` outputs a bedgraph-ish file using the `-k` flag that can be used to
+quickly create a bigwig file of the raw signal which can be viewed in IGV. I
+find it useful to look at the raw signal tracks after peak calling so I can
+assess the absolute magnitude of the pileup that went into calling a peak.
 Then, if the peaks look too permissive or too stringent, adjust the peak calls.
 
-Creating bigwigs from the bedgraph-ish files can be accomplished using `awk` 
+Creating bigwigs from the bedgraph-ish files can be accomplished using `awk`
 and [bedGraphToBigWig](https://www.encodeproject.org/software/bedgraphtobigwig/)
-from UCSC. 
+from UCSC.
 
 ```{bash}
 #| eval: false
@@ -209,9 +324,9 @@ from UCSC.
 # ----------------------------------------------------------------------------
 set -Eeou pipefail
 
-SAMPLES=/path/to/sample-names.txt   
-PEAKS=/path/to/03_callpeak
-OUT=/path/to/04_bg2bw
+SAMPLES=/path/to/sample-names.txt
+PEAKS=/path/to/04_callpeak
+OUT=/path/to/05_bg2bw
 CHROM_SIZES=/path/to/chrom.sizes
 JOBS=6
 
@@ -231,55 +346,25 @@ find $OUT -type f -name "*.bedGraph" -delete
 
 ### Chrom sizes files
 
-You can supply a URL to `bedGraphToBigWig` to get the chrom.sizes if you're 
-genome is supported. Otherwise, you can create a chrom.sizes file using another 
-UCSC utility, `faSize`, and your genome fasta.
+You can supply a URL to `bedGraphToBigWig` to get the chrom.sizes if your
+genome is supported. Otherwise, you can create a chrom.sizes file using another
+UCSC utility, `faSize`, and your genome fasta. The chrom.sizes file must list
+the same contigs as the bowtie2 index that was used for alignment.
 
 ```{bash}
 #| eval: false
 faSize -detailed -tab genome.fasta > genome.chrom.sizes
 ```
 
-## Check fragment size distributions
-
-Now that we have bigwig files of the raw signal tracks we can generate some more QC plots. Here, we
-want to check the [fragment size distributions](https://nbis-workshop-epigenomics.readthedocs.io/en/latest/content/tutorials/data-preproc/data-qc-atac.html#fragment-length-distribution). These fragment size 
-distributions should display characteristic peaks derived from nucleosome-free regions (NFR), 
-mononucleosome, dinucleosome, trinucleosome and longer oligonucleosome from open chromatin regions.
-
-Histograms of fragment size distributions can be generated with [deeptools](https://deeptools.readthedocs.io/en/latest/content/tools/bamPEFragmentSize.html)
-
-```{bash}
-#| eval: false
-
-#!/usr/bin/env bash
-#
-# Generate fragment size distribution histograms from each BAM file
-#
-# ----------------------------------------------------------------------------
-set -Eeou pipefail
-
-SAMPLES=/path/to/sample-names.txt
-BAM=/path/to/02_align
-OUT=/path/to/05_deeptools
-EXCLUDE=/path/to/excluderanges.bed
-JOBS=6
-
-parallel -q --jobs $JOBS "bamPEFragmentSize --bamfiles $BAM/{}.sorted.bam \
-            --histogram $OUT/{}.fragmentsizes.pdf \
-            --plotFileFormat 'pdf' \
-            --numberOfProcessors 4 \
-            --maxFragmentLength 2000 \
-            --blackListFileName $EXCLUDE" :::: $SAMPLES
-```
-
 ## Check signal around transcription start sites (TSS)
 
-We expect ATAC-seq reads to pileup at the TSS of active genes. We can generate plots from the raw
-signal files around the TSS using `deeptools`. The first step is to compute a matrix of pileups 
-around the TSSs which `deeptools` can reuse for downstream plotting functions.
+We expect ATAC-seq reads to pileup at the TSS of active genes. We can generate
+plots from the raw signal files around the TSS using `deeptools`. The first
+step is to compute a matrix of pileups around the TSSs (here, +/- 3 kb) which
+`deeptools` can reuse for downstream plotting functions. The matrix files are
+also used for the TSS enrichment QC plots below.
 
-Here, it is assumed that you have a [GTF file](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz) with the gene annotations for you species of interest.
+Here, it is assumed that you have a [GTF file](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz) with the gene annotations for your species of interest.
 
 ```{bash}
 #| eval: false
@@ -292,26 +377,27 @@ Here, it is assumed that you have a [GTF file](https://ftp.ebi.ac.uk/pub/databas
 set -Eeou pipefail
 
 SAMPLES=/path/to/sample-names.txt
-BW=/path/to/04_bg2bw
-OUT=/path/to/05_deeptools
+BW=/path/to/05_bg2bw
+OUT=/path/to/06_deeptools
 EXCLUDE=/path/to/excluderanges.bed
 GTF=/path/to/annotation.gtf
 JOBS=6
 
+mkdir -p $OUT
 
-# Compute the pileup matrices of the raw signal arounf the TSS for genes
-parallel --jobs $JOB "computeMatrix reference-point \
+# Compute the pileup matrices of the raw signal around the TSS for genes
+parallel --jobs $JOBS "computeMatrix reference-point \
             --regionsFileName $GTF \
             --scoreFileName $BW/{}.bw \
             --outFileName $OUT/{}.tss.mat.gz \
             --referencePoint TSS \
-            --beforeRegionStartLength 2000 \
-            --afterRegionStartLength 2000 \
+            --beforeRegionStartLength 3000 \
+            --afterRegionStartLength 3000 \
             --blackListFileName $EXCLUDE \
+            --averageTypeBins 'median' \
+            --sortUsing 'median' \
             --skipZeros \
             --missingDataAsZero \
-            --metagene \
-            --transcriptID gene \
             --numberOfProcessors 6" :::: $SAMPLES
 
 # Generate profile plots of the signals for each sample
@@ -321,62 +407,92 @@ parallel --jobs $JOBS "plotProfile --matrixFile $OUT/{}.tss.mat.gz \
             --plotFileFormat 'pdf'" :::: $SAMPLES
 ```
 
-## Count reads in promoters
+## Check fragment size distributions
 
-For ATAC-seq, we are sometimes interested in the counts of reads only in the promoter regions. This 
-can simplify downstream analysis, especially when RNA-seq is available, by allowing direct 
-comparisons between promoter accessibility and gene expression. To count reads in promoters we'll 
-need a file of the promoter regions. 
+We can also check the [fragment size distributions](https://nbis-workshop-epigenomics.readthedocs.io/en/latest/content/tutorials/data-preproc/data-qc-atac.html#fragment-length-distribution).
+These fragment size distributions should display characteristic peaks derived
+from nucleosome-free regions (NFR), mononucleosome, dinucleosome,
+trinucleosome and longer oligonucleosome from open chromatin regions.
 
-### Generating promoter regions from a GTF
-
-We can use `awk` to extract and compute promoter regions for all genes in a GTF file and format them
-into an SAF file for downstream use in `featureCounts`
+Histograms of fragment size distributions can be generated with [deeptools](https://deeptools.readthedocs.io/en/latest/content/tools/bamPEFragmentSize.html).
+Use `--outRawFragmentLengths` to also save the fragment length counts to a text
+file. We will use these files to make our own QC plots below.
 
 ```{bash}
 #| eval: false
 
-GTF=/path/to/annotation.gtf
-SAF=/path/to/promoters.saf
+#!/usr/bin/env bash
+#
+# Generate fragment size distribution histograms from each filtered BAM file
+#
+# ----------------------------------------------------------------------------
+set -Eeou pipefail
 
-zcat $GTF | awk -F'\t' '
-BEGIN {{
-    OFS="\t"; 
-    # Print the required SAF header
-    print "GeneID", "Chr", "Start", "End", "Strand";
-    
-    up = {params.upstream};       # Base pairs upstream of TSS
-    down = {params.downstream};   # Base pairs downstream of TSS
-}}
-!/^#/ && $3 == "gene" {{
-    # Extract the gene_id from the attributes column ($9)
-    split($9, a, "gene_id \\""); 
-    split(a[2], b, "\\""); 
-    gene_id = b[1];
-    
-    # Calculate coordinates based on DNA strand
-    if ($7 == "+") {{
-        start = $4 - up; 
-        if (start < 1) start = 1; # Prevent negative coordinates
-        end = $4 + down;
-    }} else if ($7 == "-") {{
-        start = $5 - down; 
-        if (start < 1) start = 1;
-        end = $5 + up;
-    }} else {{
-        next; # Skip if strand is undefined
-    }}
-    
-    # Print in SAF format
-    print gene_id, $1, start, end, $7
-}}' > $SAF
+SAMPLES=/path/to/sample-names.txt
+BAM=/path/to/03_filter
+OUT=/path/to/06_deeptools
+EXCLUDE=/path/to/excluderanges.bed
+INSERT=2000
+JOBS=6
+
+mkdir -p $OUT
+
+parallel -q --jobs $JOBS "bamPEFragmentSize --bamfiles $BAM/{}.filtered.bam \
+            --histogram $OUT/{}.fragSizes.pdf \
+            --plotFileFormat 'pdf' \
+            --outRawFragmentLengths $OUT/{}.fragSizes.txt \
+            --numberOfProcessors 4 \
+            --maxFragmentLength $INSERT \
+            --blackListFileName $EXCLUDE" :::: $SAMPLES
+```
+
+## Count reads in promoters
+
+For ATAC-seq, we are sometimes interested in the counts of reads only in the
+promoter regions. This can simplify downstream analysis, especially when
+RNA-seq is available, by allowing direct comparisons between promoter
+accessibility and gene expression. To count reads in promoters we'll need a
+file of the promoter regions.
+
+### Generating promoter regions from a GTF
+
+We can use `rtracklayer` and `GenomicRanges::promoters()` to compute promoter
+windows for all genes in a GTF file. Here, each promoter is the region from 2 kb
+upstream to 2 kb downstream of the gene's TSS (the window sizes are set with
+`upstream` and `downstream`). `promoters()` takes the strand of each gene into
+account. The windows are written as a new GTF file where each feature has the
+type "promoter_window" and the same `gene_id` as the original gene so that
+`featureCounts` can summarize on it.
+
+```{r}
+#| eval: false
+
+suppressPackageStartupMessages(library(GenomicRanges))
+suppressPackageStartupMessages(library(rtracklayer))
+
+# Read in the annotation and keep only the gene records
+gtf <- import("/path/to/annotation.gtf.gz")
+genes <- gtf[gtf$type == "gene"]
+
+# Promoter windows around the TSS -- strand aware
+promoter_windows <- promoters(genes, upstream = 2000, downstream = 2000)
+
+# Prevent negative coordinates for genes near the start of a chromosome
+start(promoter_windows) <- pmax(start(promoter_windows), 1L)
+
+# featureCounts uses the feature type (-t), gene_id (-g) and Name (--extraAttributes)
+promoter_windows$type <- "promoter_window"
+promoter_windows$Name <- promoter_windows$gene_name
+promoter_windows <- promoter_windows[, c("type", "gene_id", "Name")]
+
+export(promoter_windows, "/path/to/promoters.gtf")
 ```
 
 ### Count reads in promoters with `featureCounts`
 
-We can now use `featureCounts` to count reads in the promoter regions extracted from above. The 
-most important parameter here is counting reads at the 5' position to account for the Tn5 
-transposases position. 
+We can now use `featureCounts` to count reads in the promoter regions created
+above. The most important parameter here is counting reads at the 5' position
+(`--read2pos 5`) to account for the Tn5 transposase's position.
 
 ```{bash}
 #| eval: false
@@ -389,30 +505,764 @@ transposases position.
 set -Eeou pipefail
 
 SAMPLES=/path/to/sample-names.txt
-BAM=/path/to/02_align
-OUT=/path/to/06_featurecounts
-SAF=/path/to/promoters.saf
+BAM=/path/to/03_filter
+OUT=/path/to/07_featurecounts
+PROMOTERS=/path/to/promoters.gtf
+INSERT=2000
 JOBS=6
 
+mkdir -p $OUT
+
 parallel --jobs $JOBS "featureCounts \
-            -a $SAF \
+            -a $PROMOTERS \
             -o $OUT/{}.featurecounts.txt \
-            -F 'SAF' \
+            -F 'GTF' \
+            -t 'promoter_window' \
+            -g 'gene_id' \
+            --extraAttributes 'Name' \
             -p \
             -d 0 \
-            -D 2000 \
+            -D $INSERT \
             --read2pos 5 \
             -O \
             --fraction \
             --ignoreDup \
             -T 8 \
-            $BAM/{}.sorted.bam" :::: $SAMPLES
+            $BAM/{}.filtered.bam" :::: $SAMPLES
 ```
+
+The `.summary` file written by `featureCounts` next to each count file is used
+to compute the fraction of reads in promoters in the QC section below.
+
+## Count reads in peaks (FRiP)
+
+The fraction of reads in peaks (FRiP) is computed by counting how many
+(non-duplicate) reads fall within each sample's *own* called peaks. First,
+convert each sample's narrowPeak file into an SAF file with `awk`, then count
+with `featureCounts` using the same options as above. Genrich peaks within a
+sample do not overlap, so we don't need `-O` or `--fraction` here.
+
+```{bash}
+#| eval: false
+
+#!/usr/bin/env bash
+#
+# Count reads in each sample's own peaks
+#
+# ----------------------------------------------------------------------------
+set -Eeou pipefail
+
+SAMPLES=/path/to/sample-names.txt
+BAM=/path/to/03_filter
+PEAKS=/path/to/04_callpeak
+OUT=/path/to/07_featurecounts
+INSERT=2000
+JOBS=6
+
+mkdir -p $OUT
+
+# narrowPeak is 0-based, SAF is 1-based so add 1 to the start
+parallel --jobs $JOBS \
+  "awk 'BEGIN { OFS = \"\t\"; print \"GeneID\", \"Chr\", \"Start\", \"End\", \"Strand\" }
+        { print \$1\":\"\$2\"-\"\$3, \$1, \$2 + 1, \$3, \".\" }' $PEAKS/{}.narrowPeak > $OUT/{}.peaks.saf" :::: $SAMPLES
+
+parallel --jobs $JOBS "featureCounts \
+            -a $OUT/{}.peaks.saf \
+            -o $OUT/{}.peaks.featurecounts.txt \
+            -F 'SAF' \
+            -p \
+            -d 0 \
+            -D $INSERT \
+            --read2pos 5 \
+            --ignoreDup \
+            -T 8 \
+            $BAM/{}.filtered.bam" :::: $SAMPLES
+```
+
+## Sample-level QC with `deeptools`
+
+The last three QC plots compare *across* samples rather than looking at one
+sample at a time.
+
+- `multiBigwigSummary` averages the signal in 10 kb bins across the genome (skipping chrM and the exclusion regions) for all samples
+- `plotCorrelation` uses those bins to make a Spearman correlation heatmap
+- `plotPCA` makes a PCA plot of the log2 binned signal
+- `plotFingerprint` shows how concentrated the reads are in a small fraction of the genome
+
+The bigwigs are the raw Genrich pileups which are not normalized for sequencing
+depth. That's acceptable here since Spearman correlation is rank-based and the
+PCA is on log2 signal. `plotFingerprint` is run on the filtered BAMs. Since
+duplicates are only flagged in those BAMs we need `--ignoreDuplicates`. There
+is no input control in ATAC-seq so we don't use `--JSDsample`.
+
+```{bash}
+#| eval: false
+
+#!/usr/bin/env bash
+#
+# Compare samples using the bigwigs and filtered BAMs
+#
+# ----------------------------------------------------------------------------
+set -Eeou pipefail
+
+SAMPLES=/path/to/sample-names.txt
+BW=/path/to/05_bg2bw
+BAM=/path/to/03_filter
+OUT=/path/to/08_qc
+EXCLUDE=/path/to/excluderanges.bed
+MAPQ=10
+THREADS=8
+
+mkdir -p $OUT
+
+# Space separated lists of bigwig files, bam files and sample labels
+BWS=$(sed "s|^|$BW/|; s|\$|.bw|" $SAMPLES | tr '\n' ' ')
+BAMS=$(sed "s|^|$BAM/|; s|\$|.filtered.bam|" $SAMPLES | tr '\n' ' ')
+LABELS=$(tr '\n' ' ' < $SAMPLES)
+
+multiBigwigSummary bins \
+    --bwfiles $BWS \
+    --labels $LABELS \
+    --binSize 10000 \
+    --blackListFileName $EXCLUDE \
+    --chromosomesToSkip chrM \
+    --numberOfProcessors $THREADS \
+    --outFileName $OUT/bigwig_summary.npz \
+    --outRawCounts $OUT/bigwig-summary-counts.tsv
+
+plotCorrelation \
+    --corData $OUT/bigwig_summary.npz \
+    --corMethod spearman \
+    --whatToPlot heatmap \
+    --skipZeros \
+    --removeOutliers \
+    --plotNumbers \
+    --plotTitle 'spearman correlation of binned signal' \
+    --plotFileFormat pdf \
+    --plotFile $OUT/bigwig-correlation.pdf \
+    --outFileCorMatrix $OUT/bigwig-correlation.tsv
+
+plotPCA \
+    --corData $OUT/bigwig_summary.npz \
+    --transpose \
+    --log2 \
+    --plotTitle 'PCA of binned signal' \
+    --plotFileFormat pdf \
+    --plotFile $OUT/bigwig-pca.pdf \
+    --outFileNameData $OUT/bigwig-pca.tsv
+
+plotFingerprint \
+    --bamfiles $BAMS \
+    --labels $LABELS \
+    --extendReads \
+    --ignoreDuplicates \
+    --minMappingQuality $MAPQ \
+    --blackListFileName $EXCLUDE \
+    --skipZeros \
+    --numberOfProcessors $THREADS \
+    --plotTitle 'Fingerprint' \
+    --plotFileFormat pdf \
+    --plotFile $OUT/fingerprint.pdf \
+    --outRawCounts $OUT/fingerprint-counts.tsv \
+    --outQualityMetrics $OUT/fingerprint-metrics.tsv
+```
+
+What these plots tell you:
+
+- **Correlation heatmap**: biological replicates should cluster together and have higher correlations than samples from different conditions. A replicate that doesn't cluster with its group is a candidate outlier
+- **PCA**: the first principal components should separate the experimental conditions. If the largest source of variation is a batch or a single outlier sample, investigate before doing any differential analysis
+- **Fingerprint**: a high-quality ATAC-seq library has most of the reads concentrated in a small fraction of the genome (a curve that bows far away from the diagonal). A curve close to the diagonal means the reads are spread out evenly like background and there is little enrichment. The AUC and elbow point in `fingerprint-metrics.tsv` summarize this
+
+## Quality control plots {#quality-control-plots}
+
+All of the outputs above can be summarized with a handful of simple R plots.
+Each plot below is meant to answer a specific question about the library
+quality. The thresholds mentioned are the ENCODE standards where noted. The
+others are rules of thumb used in the Snakemake workflow and can be adjusted
+for your data.
+
+First, load the packages and define a few helper functions that are shared by
+the plots. Sample names are the base names listed in `sample-names.txt`.
+
+```{r}
+#| eval: false
+
+library(data.table)
+library(tinyplot)
+
+align_dir <- "02_align"
+deeptools_dir <- "06_deeptools"
+fc_dir <- "07_featurecounts"
+peak_dir <- "04_callpeak"
+qc_dir <- "08_qc"
+samples <- readLines("sample-names.txt")
+
+# Sample IDs from file paths -- strip the known suffix from the basename
+name_by_sample <- function(paths, suffix) {
+  setNames(
+    paths,
+    substr(basename(paths), 1, nchar(basename(paths)) - nchar(suffix))
+  )
+}
+
+# Standard barplot with one bar per sample
+sample_barplot <- function(formula, data, main, ylab, file, ...) {
+  plt(
+    formula,
+    data = data,
+    type = "bar",
+    xaxr = 45,
+    main = main,
+    xlab = "Sample",
+    ylab = ylab,
+    theme = "broadsheet",
+    file = file,
+    width = 8,
+    height = 6,
+    ...
+  )
+}
+
+# Read featureCounts .summary files. Duplicates are ignored by featureCounts
+# (--ignoreDup) so drop them from the denominator
+read_fc_summary <- function(files, suffix) {
+  files <- name_by_sample(files, suffix)
+  fc <- rbindlist(
+    lapply(files, function(x) setnames(fread(x), c("Status", "Count"))),
+    idcol = "Sample"
+  )
+  fc[
+    Status != "Unassigned_Duplicate",
+    .(Assigned_reads = Count[Status == "Assigned"], Total_reads = sum(Count)),
+    by = Sample
+  ]
+}
+```
+
+### Mitochondrial fraction
+
+**What it QCs:** the proportion of mapped reads that came from the
+mitochondrial genome. Tn5 readily cuts the accessible, protein-free
+mitochondrial DNA so a large chrM fraction means fewer reads were spent on
+nuclear open chromatin. Fractions below ~0.2 are good, above ~0.4 indicates a
+poor library (often due to cell lysis/nuclei prep problems). Since the chrM
+reads were already removed, a high fraction also means you have much less usable
+data than the sequencing depth suggests.
+
+```{r}
+#| eval: false
+
+mt_files <- file.path(align_dir, paste0(samples, ".chrM_fraction.tsv"))
+mt <- rbindlist(lapply(mt_files, fread))
+fwrite(mt, file.path(qc_dir, "mito-fraction.tsv"), sep = "\t")
+
+sample_barplot(
+  chrM_fraction ~ Sample,
+  data = mt,
+  main = "Mitochondrial Fraction",
+  ylab = "Proportion MT Reads",
+  file = file.path(qc_dir, "mito-fraction.pdf"),
+  xord = "asc"
+)
+```
+
+### Fragment size distributions
+
+**What it QCs:** the size of the DNA fragments that were sequenced. Because
+Tn5 inserts into the open space between nucleosomes, a good library has a large
+peak of short (< 100 bp) nucleosome-free fragments followed by a periodic
+pattern of peaks at ~200 bp (mono-nucleosome), ~400 bp (di-nucleosome),
+and so on. A smooth, decaying curve with no periodicity suggests over-
+transposition, poor nuclei, or a failed experiment.
+
+```{r}
+#| eval: false
+
+frag_files <- name_by_sample(
+  file.path(deeptools_dir, paste0(samples, ".fragSizes.txt")),
+  ".fragSizes.txt"
+)
+frag <- rbindlist(
+  lapply(frag_files, function(f) {
+    fread(f, skip = "Size", select = c("Size", "Occurrences"))
+  }),
+  idcol = "Sample"
+)
+fwrite(frag, file.path(qc_dir, "fragment-sizes.tsv"), sep = "\t")
+
+plt(
+  Occurrences ~ Size,
+  data = frag,
+  facet = ~Sample,
+  type = "l",
+  lwd = 0.5,
+  xlim = c(0, 500),
+  facet.args = list(free = TRUE),
+  main = "Fragment Size Distributions",
+  xlab = "Fragment size (bp)",
+  ylab = "Frequency",
+  theme = "broadsheet",
+  file = file.path(qc_dir, "fragment-sizes.pdf"),
+  width = 9,
+  height = 6
+)
+```
+
+### Nucleosome banding
+
+**What it QCs:** a numeric summary of the fragment size plot. Fragments are
+binned using the ENCODE ATAC-seq bands: nucleosome-free (0-100 bp),
+mono-nucleosome (180-247 bp), and di-nucleosome (315-473 bp). We then compute
+the fraction of fragments in each band and the NFR/mono ratio. A healthy
+library has more nucleosome-free than mono-nucleosome fragments (NFR/mono
+ratio > 1.5 is good, < 1 is a warning). We also check that the mono-nucleosome
+band has *more* fragments than expected if fragment sizes were uniformly
+distributed, which tells us that nucleosome banding is actually present.
+
+```{r}
+#| eval: false
+
+bands <- list(NFR = c(0, 100), Mono = c(180, 247), Di = c(315, 473))
+in_band <- function(size, b) size >= b[1] & size <= b[2]
+
+banding <- frag[,
+  {
+    total <- sum(Occurrences)
+    fr <- lapply(bands, function(b) sum(Occurrences[in_band(Size, b)]) / total)
+    # fraction expected in the mono band if fragments were spread evenly over all sizes
+    mono_expected <- (diff(bands$Mono) + 1) / max(Size)
+    .(
+      Total_fragments = total,
+      NFR = fr$NFR,
+      Mono = fr$Mono,
+      Di = fr$Di,
+      Other = 1 - fr$NFR - fr$Mono - fr$Di,
+      NFR_mono_ratio = fr$NFR / fr$Mono,
+      Mono_present = fr$Mono > mono_expected
+    )
+  },
+  by = Sample
+]
+fwrite(banding, file.path(qc_dir, "nucleosome-banding.tsv"), sep = "\t")
+
+long <- melt(
+  banding,
+  id.vars = "Sample",
+  measure.vars = c("NFR", "Mono", "Di", "Other"),
+  variable.name = "Band",
+  value.name = "Fraction"
+)
+
+plt(
+  Fraction ~ Sample | Band,
+  data = long,
+  type = type_barplot(beside = FALSE, lighten = FALSE),
+  xaxr = 45,
+  main = "Nucleosome Banding",
+  xlab = "Sample",
+  ylab = "Fraction of fragments",
+  palette = "Dark 2",
+  legend = legend("right!", title = "Band"),
+  theme = "broadsheet",
+  file = file.path(qc_dir, "nucleosome-banding.pdf"),
+  width = 9,
+  height = 6
+)
+```
+
+### TSS enrichment
+
+**What it QCs:** the signal-to-noise ratio of the library. Reads should pile
+up at the TSS of active genes relative to the flanking regions. The profile
+for each sample is computed from the `computeMatrix` output by averaging the
+signal at each position around the TSS and dividing by the average signal in
+the outermost bins on each flank (the background). The TSS enrichment score is
+the maximum of this normalized profile. ENCODE recommends scores > 7 for GRCh38
+(5-7 is acceptable, < 5 is concerning).
+
+```{r}
+#| eval: false
+
+upstream <- 3000
+downstream <- 3000
+bin_size <- 10
+bg_bins <- 10
+
+# The first line of the deeptools matrix is a header and the first six columns are region info
+read_tss_profile <- function(f) {
+  mat <- as.matrix(fread(cmd = paste("zcat", shQuote(f)), skip = 1, drop = 1:6))
+  data.table(
+    Position = seq(-upstream, downstream - bin_size, by = bin_size) +
+      bin_size / 2,
+    Signal = colMeans(mat, na.rm = TRUE)
+  )
+}
+
+mat_files <- name_by_sample(
+  file.path(deeptools_dir, paste0(samples, ".tss.mat.gz")),
+  ".tss.mat.gz"
+)
+profiles <- rbindlist(lapply(mat_files, read_tss_profile), idcol = "Sample")
+
+# Normalize to the mean signal of the outer bins of each flank
+bg_cutoff <- min(upstream, downstream) - bg_bins * bin_size
+profiles[, Background := mean(Signal[abs(Position) > bg_cutoff]), by = Sample]
+profiles[, Enrichment := Signal / Background]
+
+scores <- profiles[, .(TSS_enrichment = max(Enrichment)), by = Sample]
+fwrite(profiles, file.path(qc_dir, "tss-enrichment-profiles.tsv"), sep = "\t")
+fwrite(scores, file.path(qc_dir, "tss-enrichment-scores.tsv"), sep = "\t")
+
+plt(
+  Enrichment ~ Position | Sample,
+  data = profiles,
+  type = "l",
+  lwd = 2,
+  main = "TSS Enrichment",
+  xlab = "Distance from TSS (bp)",
+  ylab = "Normalized signal",
+  legend = legend("bottom!", title = "Sample", bty = "o", ncol = 2),
+  theme = "broadsheet",
+  file = file.path(qc_dir, "tss-enrichment-profiles.pdf"),
+  width = 8,
+  height = 6
+)
+
+sample_barplot(
+  TSS_enrichment ~ Sample,
+  data = scores,
+  main = "TSS Enrichment Score",
+  ylab = "TSS enrichment",
+  file = file.path(qc_dir, "tss-enrichment-scores.pdf"),
+  xord = "asc"
+)
+```
+
+### Fraction of reads in promoters
+
+**What it QCs:** the proportion of (non-duplicate) reads that fall in the
+promoter windows. This is a second measure of enrichment that does not depend on
+peak calling. Samples with a much lower fraction than their replicates have
+less signal at regulatory regions.
+
+```{r}
+#| eval: false
+
+prom <- read_fc_summary(
+  file.path(fc_dir, paste0(samples, ".featurecounts.txt.summary")),
+  ".featurecounts.txt.summary"
+)
+prom[, FRiP := Assigned_reads / Total_reads]
+fwrite(prom, file.path(qc_dir, "fraction-reads-in-promoters.tsv"), sep = "\t")
+
+sample_barplot(
+  FRiP ~ Sample,
+  data = prom,
+  main = "Fraction of Reads in Promoters",
+  ylab = "Proportion of Reads in Promoters",
+  file = file.path(qc_dir, "fraction-reads-in-promoters.pdf"),
+  xord = "asc"
+)
+```
+
+### Fraction of reads in peaks (FRiP)
+
+**What it QCs:** the proportion of (non-duplicate) reads that fall within the
+sample's own called peaks. This is the classic measure of ATAC-seq signal
+enrichment. ENCODE considers FRiP > 0.3 ideal and FRiP > 0.2 acceptable. The
+dashed lines on the plot mark these thresholds.
+
+```{r}
+#| eval: false
+
+frip <- read_fc_summary(
+  file.path(fc_dir, paste0(samples, ".peaks.featurecounts.txt.summary")),
+  ".peaks.featurecounts.txt.summary"
+)
+frip[, FRiP_peaks := Assigned_reads / Total_reads]
+fwrite(frip, file.path(qc_dir, "frip-peaks.tsv"), sep = "\t")
+
+sample_barplot(
+  FRiP_peaks ~ Sample,
+  data = frip,
+  main = "Fraction of Reads in Peaks (dashed: 0.2 acceptable, 0.3 ideal)",
+  ylab = "FRiP",
+  file = file.path(qc_dir, "frip-peaks.pdf"),
+  xord = "asc",
+  ylim = c(0, max(c(frip$FRiP_peaks, 0.3)) * 1.05),
+  draw = abline(h = c(0.2, 0.3), lty = 2, col = c("orange", "darkgreen"))
+)
+```
+
+### Peak counts, widths, and overlaps
+
+**What it QCs:** the number and size of the peaks called in each sample and how
+well they agree across samples.
+
+- *Peak counts*: Very few peaks (tens of thousands or fewer) suggests low
+  complexity or low signal. As a rough guide, > 150,000 peaks is good and < 50,000 is a warning
+  for human samples. Large differences in the number of peaks between replicates
+  usually mean differences in sequencing depth or library quality
+- *Peak widths*: should be centered around a few hundred bp. Many extremely wide
+  peaks can indicate overly permissive peak calling
+- *Overlaps*: an UpSet plot of the consensus regions shows how many regions are
+  called in all samples versus only one sample. Replicates should share most of
+  their peaks
+
+```{r}
+#| eval: false
+
+library(ChIPseeker)
+library(GenomicRanges)
+library(ComplexHeatmap)
+
+peak_files <- name_by_sample(
+  file.path(peak_dir, paste0(samples, ".narrowPeak")),
+  ".narrowPeak"
+)
+peaks <- lapply(peak_files, readPeakFile)
+
+# Peak counts and size summaries
+peak_stats <- rbindlist(
+  lapply(peaks, function(x) {
+    w <- width(x)
+    data.table(
+      N_peaks = length(x),
+      Total_bp = sum(w),
+      Median_width = median(w),
+      Mean_width = mean(w),
+      Min_width = min(w),
+      Max_width = max(w)
+    )
+  }),
+  idcol = "Sample"
+)
+fwrite(peak_stats, file.path(qc_dir, "peak-counts.tsv"), sep = "\t")
+
+sample_barplot(
+  N_peaks ~ Sample,
+  data = peak_stats,
+  main = "Number of Peaks",
+  ylab = "Peaks",
+  file = file.path(qc_dir, "peak-counts.pdf")
+)
+
+# Peak widths
+peak_widths <- rbindlist(
+  lapply(peaks, function(x) data.table(Width = width(x))),
+  idcol = "Sample"
+)
+peak_widths[, Sample := factor(Sample)]
+
+plt(
+  Sample ~ log10(Width),
+  data = peak_widths,
+  type = "ridge",
+  main = "Peak Width Distributions",
+  xaxb = 2:4,
+  xaxl = function(x) format(10^x, big.mark = ",", scientific = FALSE),
+  xlab = "Peak width (bp)",
+  ylab = "Sample",
+  theme = "broadsheet",
+  file = file.path(qc_dir, "peak-widths.pdf"),
+  width = 8,
+  height = 6
+)
+
+# Overlaps: merge all peaks into consensus regions and check which samples
+# have a peak overlapping each region
+consensus <- reduce(unlist(GRangesList(lapply(unname(peaks), granges))))
+peak_sets <- lapply(peaks, function(x) which(overlapsAny(consensus, x)))
+comb_mat <- make_comb_mat(peak_sets)
+
+# Only show the 20 largest combinations
+top <- head(order(comb_size(comb_mat), decreasing = TRUE), 20)
+comb_mat <- comb_mat[top]
+
+pdf(file.path(qc_dir, "peak-overlaps-upset.pdf"), width = 9, height = 6)
+draw(
+  UpSet(
+    comb_mat,
+    comb_order = order(comb_size(comb_mat), decreasing = TRUE),
+    top_annotation = upset_top_annotation(comb_mat, add_numbers = TRUE),
+    right_annotation = upset_right_annotation(comb_mat, add_numbers = TRUE)
+  )
+)
+invisible(dev.off())
+```
+
+### Peak annotation
+
+**What it QCs:** where the peaks fall relative to genes. ATAC-seq peaks are
+expected to be a mix of promoter, intronic, and distal intergenic regions.
+Peaks that are almost all in a single class, or a very different distribution
+in one sample compared to its replicates, can point to technical problems.
+
+First, build a `TxDb` object from the GTF file once and save it so it can be
+reused. Then annotate each sample's peaks with [ChIPseeker](https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html),
+defining the TSS region as +/- 3 kb to match the TSS profiles above.
+
+```{r}
+#| eval: false
+
+library(txdbmaker)
+library(AnnotationDbi)
+
+# Build the TxDb once and cache it
+txdb <- makeTxDbFromGFF("/path/to/annotation.gtf", format = "gtf")
+saveDb(txdb, file.path(qc_dir, "annotation.txdb.sqlite"))
+```
+
+```{r}
+#| eval: false
+
+txdb <- loadDb(file.path(qc_dir, "annotation.txdb.sqlite"))
+
+anno <- lapply(
+  peaks,
+  annotatePeak,
+  TxDb = txdb,
+  tssRegion = c(-3000, 3000),
+  verbose = FALSE
+)
+
+anno_stats <- rbindlist(
+  lapply(anno, function(x) as.data.table(x@annoStat)),
+  idcol = "Sample"
+)
+anno_stats[, Feature := as.character(Feature)]
+# consistent feature order across samples
+anno_stats[, Feature := factor(Feature, levels = unique(Feature))]
+fwrite(anno_stats, file.path(qc_dir, "peak-annotation-barplot.tsv"), sep = "\t")
+
+plt(
+  Frequency ~ Sample | Feature,
+  data = anno_stats,
+  type = type_barplot(beside = FALSE, lighten = FALSE),
+  xaxr = 45,
+  main = "Peak Annotation",
+  xlab = "Sample",
+  ylab = "Percentage of peaks (%)",
+  palette = "Paired",
+  legend = legend("right!", title = "Feature"),
+  theme = "broadsheet",
+  file = file.path(qc_dir, "peak-annotation-barplot.pdf"),
+  width = 9,
+  height = 6
+)
+```
+
+### Duplication rate
+
+**What it QCs:** library complexity. `samtools markdup` wrote a stats file for
+each sample during alignment. The duplication rate is the fraction of read
+pairs that were marked as duplicates. High duplication (> 0.5) means the library
+was over-amplified or started from too little material, so the number of
+unique fragments is small relative to the sequencing depth. The estimated
+library size in the same file is the number of unique fragments the library
+could yield.
+
+```{r}
+#| eval: false
+
+parse_markdup <- function(f) {
+  x <- fread(
+    f,
+    sep = ":",
+    header = FALSE,
+    col.names = c("Key", "Value"),
+    fill = TRUE,
+    skip = "READ:"
+  )
+  v <- setNames(as.numeric(trimws(x$Value)), trimws(x$Key))
+  data.table(
+    Dup_rate = v[["DUPLICATE PAIR"]] / v[["PAIRED"]],
+    Est_library_size = v[["ESTIMATED_LIBRARY_SIZE"]]
+  )
+}
+
+markdup_files <- name_by_sample(
+  file.path(align_dir, paste0(samples, ".stats.txt")),
+  ".stats.txt"
+)
+markdup <- rbindlist(lapply(markdup_files, parse_markdup), idcol = "Sample")
+```
+
+### QC summary
+
+Finally, we can join all of the metrics into a single table and flag each one
+as PASS, WARN, or FAIL. The thresholds below are the ones used in the
+Snakemake workflow. For metrics where higher is better a value >= `pass` is a
+PASS and >= `warn` is a WARN. For metrics where lower is better
+(chrM fraction and duplication rate) a value <= `pass` is a PASS and <= `warn` is a WARN.
+
+| Metric | WARN | PASS | Source |
+|:-------|:-----|:-----|:-------|
+| TSS enrichment | 5 | 7 | ENCODE (GRCh38) |
+| FRiP (peaks) | 0.2 | 0.3 | ENCODE |
+| Number of peaks | 50,000 | 150,000 | rule of thumb |
+| chrM fraction (lower is better) | 0.4 | 0.2 | rule of thumb |
+| Duplication rate (lower is better) | 0.5 | 0.3 | rule of thumb |
+| NFR / mono-nucleosome ratio | 1 | 1.5 | rule of thumb |
+
+```{r}
+#| eval: false
+
+# Join all of the metrics together
+summary_dt <- Reduce(
+  function(a, b) merge(a, b, by = "Sample", all = TRUE),
+  list(
+    mt[, .(Sample, chrM_fraction)],
+    scores,
+    frip[, .(Sample, FRiP_peaks)],
+    prom[, .(Sample, FRiP_promoters = FRiP)],
+    peak_stats[, .(Sample, N_peaks)],
+    banding[, .(Sample, NFR_mono_ratio, Mono_present)],
+    markdup
+  )
+)
+
+# Thresholds: pass >= warn means higher is better, otherwise lower is better
+thresholds <- list(
+  TSS_enrichment = c(warn = 5, pass = 7),
+  FRiP_peaks = c(warn = 0.2, pass = 0.3),
+  N_peaks = c(warn = 50000, pass = 150000),
+  chrM_fraction = c(warn = 0.4, pass = 0.2),
+  Dup_rate = c(warn = 0.5, pass = 0.3),
+  NFR_mono_ratio = c(warn = 1, pass = 1.5)
+)
+
+grade <- function(x, thr) {
+  if (thr[["pass"]] >= thr[["warn"]]) {
+    fifelse(
+      x >= thr[["pass"]],
+      "PASS",
+      fifelse(x >= thr[["warn"]], "WARN", "FAIL")
+    )
+  } else {
+    fifelse(
+      x <= thr[["pass"]],
+      "PASS",
+      fifelse(x <= thr[["warn"]], "WARN", "FAIL")
+    )
+  }
+}
+
+for (m in names(thresholds)) {
+  summary_dt[, (paste0(m, "_status")) := grade(get(m), thresholds[[m]])]
+}
+summary_dt[, Mono_present_status := fifelse(Mono_present, "PASS", "FAIL")]
+
+fwrite(summary_dt, file.path(qc_dir, "qc-summary.tsv"), sep = "\t")
+```
+
+Samples with several FAIL flags should be examined closely (look at the raw
+signal tracks in IGV) and may need to be excluded from downstream analysis.
 
 ## Determine consensus peaks for replicate samples
 
-After peak calling finishes, I create consensus peak calls for replicate 
-samples. The consensus peak calls can be used in downstream differential 
+After peak calling finishes, I create consensus peak calls for replicate
+samples. The consensus peak calls can be used in downstream differential
 accessibility analysis or for visualization. Creating consensus peak calls
 can be done in R by requiring all or some peaks to be called across replicate
 samples.
@@ -426,10 +1276,10 @@ suppressPackageStartupMessages(library(GenomicRanges))
 # Read in peak calls
 peak_files <- list.files(
   here("data", "04_callpeak"),
-  pattern = "*.narrowPeak",
+  pattern = "\\.narrowPeak$",
   full.names = TRUE
 )
-names(peak_files) <- gsub(".narrowPeak", "", basename(peak_files))
+names(peak_files) <- gsub("\\.narrowPeak$", "", basename(peak_files))
 peak_calls <- lapply(peak_files, rtracklayer::import)
 
 # Separate into groups
@@ -438,21 +1288,20 @@ treatment_calls <- peak_calls[c("treatment1", "treatment2", "treatment3")]
 control_calls <- GRangesList(control_calls)
 treatment_calls <- GRangesList(treatment_calls)
 
-# Compute coverage across ranges
+# Compute coverage across ranges. Peaks within a sample do not overlap so the
+# coverage is the number of replicates that have a peak at that position
 control_coverage <- coverage(control_calls)
 treatment_coverage <- coverage(treatment_calls)
 
 # Determine regions with coverage in N replicates -- here require all 3 to have the same peaks
-control_covered <- GRanges(slice(
-  control_coverage,
-  lower = length(control_calls),
-  rangesOnly = TRUE
-))
-treatment_covered <- GRanges(slice(
-  treatment_coverage,
-  lower = length(treatment_calls),
-  rangesOnly = TRUE
-))
+control_covered <- as(
+  slice(control_coverage, lower = length(control_calls)),
+  "GRanges"
+)
+treatment_covered <- as(
+  slice(treatment_coverage, lower = length(treatment_calls)),
+  "GRanges"
+)
 
 # Close gaps in the resulting regions -- min.gapwidth can be adjusted
 control_consensus <- reduce(control_covered, min.gapwidth = 101)
@@ -474,46 +1323,43 @@ rtracklayer::export.bed(
 )
 ```
 
-## ATACSeqQC
+## Differential abundance
 
-**TODO: complete this section**
+Differential accessibility can be tested using the read counts over the
+promoter windows (from the `featureCounts` step above) or over the consensus
+peaks. In both cases the counts are modeled with the same negative binomial
+framework used for RNA-seq.
 
-The [ATACseqQC](https://bioconductor.org/packages/release/bioc/vignettes/ATACseqQC/inst/doc/ATACseqQC.html)
-R package can be used to calculate various QC stats on the filtered BAM files. 
-These should be assessed closely and compared to the 
-[ENCODE data standards](https://www.encodeproject.org/atac-seq/).
+- The [edgeR User's Guide](https://bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf) describes how to import counts, normalize (TMM), build the design matrix, and test for differences
+- The [csaw book](https://bioconductor.org/books/release/csawBook/) describes differential abundance analysis for ChIP-seq/ATAC-seq data using sliding windows *or* counts over pre-defined regions such as the consensus peaks defined above
+- This [paper](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/s13072-020-00342-y) contains some code for performing and assessing ATAC-seq DA analysis using both methods
 
-## Differential abundance using `csaw` and `edgeR`
-
-**TODO: elaborate on this section**
-
-[csaw](https://bioconductor.org/books/release/csawBook/) can be used to perform
-differential abundance over sliding windows *or* by counting reads in the 
-consensus peaks defined above. This [paper](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/s13072-020-00342-y) 
-contains some code for performing and assessing ATAC-seq DA analysis using both 
-methods. 
-
-I usually generate read counts over the consensus peaks using `featureCounts` 
-from the [Rsubread](https://bioconductor.org/packages/devel/bioc/vignettes/Rsubread/inst/doc/SubreadUsersGuide.pdf) package. An SAF formatted file can be generated easily from the 
-"consensus.bed" file. To get the read counts to align with the Genrich called 
-peaks, set the `-read2Pos 5` flag to count alignments over the 5' end of reads.
+To count reads over the consensus peaks, I use `featureCounts` from the
+[Rsubread](https://bioconductor.org/packages/devel/bioc/vignettes/Rsubread/inst/doc/SubreadUsersGuide.pdf) package.
+An SAF formatted file can be generated easily from the "consensus.bed" file.
+To get the read counts to align with the Genrich called peaks, count alignments
+over the 5' end of reads (`--read2pos 5` on the command line, or
+`read2pos = 5` in `Rsubread::featureCounts()`).
 
 ## Create normalized TSS and region plots with `deeptools`
 
 [deeptools](https://deeptools.readthedocs.io/en/latest/) can be used to compute
-normalized coverage files in bigwig format for visualization in IGV. 
-Normalization in `deeptools` can be really context dependent and what 
-normalization strategy to use can often be unclear. 
+normalized coverage files in bigwig format for visualization in IGV.
+Normalization in `deeptools` can be really context dependent and what
+normalization strategy to use can often be unclear.
 
 If you've performed differential abundance analysis and have global scaling
-normalization factors, they can be used at this step to generate [TMM normalized](https://www.biostars.org/p/413626/#414440) 
-bigwigs. Below, scale each bigwig file using TMM scaling factors computed by 
+normalization factors, they can be used at this step to generate [TMM normalized](https://www.biostars.org/p/413626/#414440)
+bigwigs. Below, scale each bigwig file using TMM scaling factors computed by
 `edgeR::normLibSizes()`
 
 First, compute the reciprocal of the TMM scaling factors in R:
 
 ```{r}
 #| eval: false
+
+library(data.table)
+library(edgeR)
 
 # This assumes you have used featureCounts and imported into edgeR DGEList object 'y'
 y <- normLibSizes(y)
@@ -543,26 +1389,24 @@ Then, to compute TMM scaled bigwigs using `deeptools`
 #
 # 'deeptools' mamba env must be activated before running
 # -----------------------------------------------------------------------------
-SAMPLES=/path/to/sample-names.txt
+set -Eeou pipefail
+
 SCALE_FACTORS=/path/to/scale-factors.csv
 BLACKLIST=/path/to/excluderanges.bed
 CODING=/path/to/coding.bed
 PEAKS=/path/to/consensus.bed
-BAM=/path/to/02_align
-OUT=/path/to/05_deeptools
+BAM=/path/to/03_filter
+OUT=/path/to/06_deeptools
 JOBS=6
 THREADS=4
 
 mkdir -p $OUT
 
-echo "Position sorting BAMs..."
-parallel --jobs $JOBS "samtools sort -@$THREADS -m4G -o $OUT/{}.sorted.bam $BAM/{}.bam" :::: $SAMPLES
-parallel --jobs $JOBS "samtools index $OUT/{}.sorted.bam" :::: $SAMPLES
-
-echo "Computing coverage over all BAM files..." 
-parallel --csv --jobs $JOBS \
-    "bamCoverage --bam $BAM/{1}.sorted.bam \
-                 --outFileName $OUT/{1}.bw \
+echo "Computing coverage over all BAM files..."
+# scale-factors.csv has two columns: sample name, scale factor
+parallel --colsep ',' --jobs $JOBS \
+    "bamCoverage --bam $BAM/{1}.filtered.bam \
+                 --outFileName $OUT/{1}.tmm.bw \
                  --scaleFactor {2} \
                  --outFileFormat 'bigwig' \
                  --blackListFileName $BLACKLIST \
@@ -571,20 +1415,20 @@ parallel --csv --jobs $JOBS \
 
 echo "Computing matrix over TSS regions..."
 computeMatrix reference-point \
- --regionsFileName  \
- --scoreFileName $OUT/*.bw \
- --outFileName $OUT/tss.mat.gz \
- --referencePoint TSS \
- --beforeRegionStartLength 3000 \
- --afterRegionStartLength 3000 \
- --blackListFileName $BLACKLIST \
- --missingDataAsZero \
- --numberOfProcessors $JOBS
+  --regionsFileName $CODING \
+  --scoreFileName $OUT/*.tmm.bw \
+  --outFileName $OUT/tss.mat.gz \
+  --referencePoint TSS \
+  --beforeRegionStartLength 3000 \
+  --afterRegionStartLength 3000 \
+  --blackListFileName $BLACKLIST \
+  --missingDataAsZero \
+  --numberOfProcessors $JOBS
 
 echo "Computing coverage over peak BEDs..."
 computeMatrix reference-point \
   --regionsFileName $PEAKS \
-  --scoreFileName $OUT/*.bw \
+  --scoreFileName $OUT/*.tmm.bw \
   --outFileName $OUT/peak.mat.gz \
   --referencePoint 'center' \
   --beforeRegionStartLength 3000 \
@@ -603,9 +1447,9 @@ plotHeatmap -m $OUT/tss.mat.gz \
   --yAxisLabel "RPGC" \
   --perGroup \
   --plotFileFormat "pdf" \
-  --dpi 300 \
+  --dpi 300
 
-echo "Plotting heatmap of MACS peak enrichment..."
+echo "Plotting heatmap of consensus peak enrichment..."
 plotHeatmap -m $OUT/peak.mat.gz \
   -o $OUT/peak-heatmap.pdf \
   --colorMap "viridis" \
@@ -616,17 +1460,19 @@ plotHeatmap -m $OUT/peak.mat.gz \
   --yAxisLabel "RPGC" \
   --perGroup \
   --plotFileFormat "pdf" \
-  --dpi 300 \
+  --dpi 300
 ```
 
 ### Getting TSS coding region ranges
 
-For ATAC-seq, I plot the enrichment over the TSS region for each sample as 
-well as the coverage centered over the consensus peaks. To generate a BED file 
+For ATAC-seq, I plot the enrichment over the TSS region for each sample as
+well as the coverage centered over the consensus peaks. To generate a BED file
 for protein coding gene regions ("coding.bed" above) in R:
 
 ```{r}
 #| eval: false
+
+library(here)
 
 # Get mouse annotation GTF, for example
 url <- "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M37/gencode.vM37.annotation.gtf.gz"
@@ -644,11 +1490,11 @@ rtracklayer::export.bed(coding, here("doc", "gencode.vM37.coding.bed"))
 
 ## Motif analysis with `MEME`
 
-The [MEME suite](https://meme-suite.org/meme/) can be used to perform motif 
-analysis on peaks that have been determined to have differential abundance. 
-You can use R to generate fasta files for these regions based on GRanges 
+The [MEME suite](https://meme-suite.org/meme/) can be used to perform motif
+analysis on peaks that have been determined to have differential abundance.
+You can use R to generate fasta files for these regions based on GRanges
 extracted from DA analysis. These fasta files can then be used as input to
-`XSTREME`, which performs de novo motif discovery, enrichment analysis, and 
+`XSTREME`, which performs de novo motif discovery, enrichment analysis, and
 comparisons with known motif databases.
 
 For example, you can extract fasta regions like so (this uses hg38 as an example):

@@ -295,7 +295,7 @@ GSM2299715 60-65um-B 60um GSM2299715_RRBS_60-65oocyte_LibB.cov.txt.gz</code></pr
 <section id="the-bismark-cov.txt.gz-output-format" class="level2">
 <h2 class="anchored" data-anchor-id="the-bismark-cov.txt.gz-output-format">The Bismark cov.txt.gz output format</h2>
 <p>The Bismark coverage files include the data for each sample representing methylation in the CpG context. These files will contain 6 columns describing the: chromosome, start position, end position, methylation proportion in percentage, number of methylated C’s, and the number of unmethylated C’s.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;s1 <- read.delim(&quot;,&quot;  file=&quot;GSM2299710_RRBS_40-45oocyte_LibA.cov.txt.gz&quot;, &quot;,&quot;  header=FALSE, &quot;,&quot;  nrows=6&quot;,&quot;)&quot;,&quot;&quot;,&quot;s1&quot;]">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>s1 <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">file=</span><span class="st">"GSM2299710_RRBS_40-45oocyte_LibA.cov.txt.gz"</span>, </span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">header=</span><span class="cn">FALSE</span>, </span>
@@ -316,7 +316,7 @@ V1 V2 V3 V4 V5 V6
 <section id="reading-in-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="reading-in-the-data">Reading in the data</h2>
 <p>To read in the data, we can use edgeR’s helper function <code>readBismark2DGE</code></p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;md <- read.table(&quot;/path/to/metadata/MethylationMetadata.csv&quot;, sep = &quot;,&quot;, header = TRUE)&quot;,&quot;rownames(md) <- md$Source&quot;,&quot;md$Filepath <- vapply(&quot;,&quot;  md$File,&quot;,&quot;  function(x) list.files(&quot;,&quot;    path = &quot;/path/to/geo/data&quot;,&quot;,&quot;    pattern = x,&quot;,&quot;    recursive = TRUE,&quot;,&quot;    full.names = TRUE&quot;,&quot;  ),&quot;,&quot;  character(1)&quot;,&quot;)&quot;,&quot;yall <- edgeR::readBismark2DGE(md$Filepath, sample.names = md$Source)&quot;]">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> <span class="fu">read.table</span>(<span class="st">"/path/to/metadata/MethylationMetadata.csv"</span>, <span class="at">sep =</span> <span class="st">","</span>, <span class="at">header =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(md) <span class="ot">&lt;-</span> md<span class="sc">$</span>Source</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>Filepath <span class="ot">&lt;-</span> <span class="fu">vapply</span>(</span>
@@ -332,7 +332,7 @@ V1 V2 V3 V4 V5 V6
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>yall <span class="ot">&lt;-</span> edgeR<span class="sc">::</span><span class="fu">readBismark2DGE</span>(md<span class="sc">$</span>Filepath, <span class="at">sample.names =</span> md<span class="sc">$</span>Source)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The edgeR package will format this data such that in <code>yall$counts</code> for each sample you will have two columns called “Me” which corresponds to the methylated reads and “Un” which corresponds to the unmethylated reads. Each row correpsonds to a CpG locus found in the files. The genomic coordinates of the CpGs are stored in <code>yall$genes</code>. <code>yall$samples</code> corresponds to the metadata of the samples. It might be helpful to add the metadata you download to the <code>samples</code> component.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;yall$samples <- cbind(yall$samples, md[md[rep(seq_len(nrow(md)), each = 2),],])&quot;,&quot;yall$samples$methylation <- rep(c(&quot;Me&quot;, &quot;Un&quot;), length(unique(yall$samples$Source)))&quot;]">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>yall<span class="sc">$</span>samples <span class="ot">&lt;-</span> <span class="fu">cbind</span>(yall<span class="sc">$</span>samples, md[md[<span class="fu">rep</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(md)), <span class="at">each =</span> <span class="dv">2</span>),],])</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>yall<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Me"</span>, <span class="st">"Un"</span>), <span class="fu">length</span>(<span class="fu">unique</span>(yall<span class="sc">$</span>samples<span class="sc">$</span>Source)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -340,19 +340,19 @@ V1 V2 V3 V4 V5 V6
 <section id="filtering-and-normalization" class="level2">
 <h2 class="anchored" data-anchor-id="filtering-and-normalization">Filtering and Normalization</h2>
 <p>For this example we will remove the mitochondrial (MT) CpGs since they are typically not of interest.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;table(yall$genes$Chr)&quot;,&quot;yall <- yall[yall$genes$Chr!=&quot;MT&quot;, ]&quot;]">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(yall<span class="sc">$</span>genes<span class="sc">$</span>Chr)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>yall <span class="ot">&lt;-</span> yall[yall<span class="sc">$</span>genes<span class="sc">$</span>Chr<span class="sc">!=</span><span class="st">"MT"</span>, ]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>It might be useful to order your chromosomes in genomic order.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;ChrNames <- c(1:19,&quot;X&quot;,&quot;Y&quot;)&quot;,&quot;yall$genes$Chr <- factor(yall$genes$Chr, levels=ChrNames)&quot;,&quot;o <- order(yall$genes$Chr, yall$genes$Locus)&quot;,&quot;yall <- yall[o,]&quot;]">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ChrNames <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">19</span>,<span class="st">"X"</span>,<span class="st">"Y"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>yall<span class="sc">$</span>genes<span class="sc">$</span>Chr <span class="ot">&lt;-</span> <span class="fu">factor</span>(yall<span class="sc">$</span>genes<span class="sc">$</span>Chr, <span class="at">levels=</span>ChrNames)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>o <span class="ot">&lt;-</span> <span class="fu">order</span>(yall<span class="sc">$</span>genes<span class="sc">$</span>Chr, yall<span class="sc">$</span>genes<span class="sc">$</span>Locus)</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>yall <span class="ot">&lt;-</span> yall[o,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>You should also annotate your CpGs with the nearest gene transcription start site.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;TSS <- nearestTSS(yall$genes$Chr, yall$genes$Locus, species=&quot;Mm&quot;)&quot;,&quot;yall$genes$EntrezID <- TSS$gene_id&quot;,&quot;yall$genes$Symbol <- TSS$symbol&quot;,&quot;yall$genes$Strand <- TSS$strand&quot;,&quot;yall$genes$Distance <- TSS$distance&quot;,&quot;yall$genes$Width <- TSS$width&quot;]">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>TSS <span class="ot">&lt;-</span> <span class="fu">nearestTSS</span>(yall<span class="sc">$</span>genes<span class="sc">$</span>Chr, yall<span class="sc">$</span>genes<span class="sc">$</span>Locus, <span class="at">species=</span><span class="st">"Mm"</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>yall<span class="sc">$</span>genes<span class="sc">$</span>EntrezID <span class="ot">&lt;-</span> TSS<span class="sc">$</span>gene_id</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>yall<span class="sc">$</span>genes<span class="sc">$</span>Symbol <span class="ot">&lt;-</span> TSS<span class="sc">$</span>symbol</span>
@@ -362,31 +362,31 @@ V1 V2 V3 V4 V5 V6
 </div>
 <p>The <code>Distance</code> column will describe the genomic distance in base pairs of the nearest gene to the CpG. If the distance is negative the TSS is upstream of the CpG and positive distances are downstream.</p>
 <p>Before we can examine the methylation of the samples, we should remove any CpGs that have low coverage. In order to do this we should sum the Me and Un columns for each sample to obtain the total coverage for the loci.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;Me <- yall$counts[,yall$samples$methylation == &quot;Me&quot;]&quot;,&quot;Un <- yall$counts[,yall$samples$methylation == &quot;Un&quot;]&quot;,&quot;&quot;,&quot;Coverage <- Me + Un&quot;]">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Me <span class="ot">&lt;-</span> yall<span class="sc">$</span>counts[,yall<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Me"</span>]</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>Un <span class="ot">&lt;-</span> yall<span class="sc">$</span>counts[,yall<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Un"</span>]</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>Coverage <span class="ot">&lt;-</span> Me <span class="sc">+</span> Un</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>To be conservative in our filtering we can make sure every sample has sufficient coverage for it to be included.</p>
-<div class="cell">
+<div class="cell" data-original.code="hasCoverage <- rowSums(Coverage >= 8) == 6">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>hasCoverage <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(Coverage <span class="sc">&gt;=</span> <span class="dv">8</span>) <span class="sc">==</span> <span class="dv">6</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>If you have an adequate number of CpGs to test, you may proceed. If the number of CpGs seems to low, maybe consider other filtering strategies.</p>
 <p>We will also filer out CpGs that are never methylated or are always methylated because they will provide little information in the differential methylation and will dilute our testing.</p>
-<div class="cell">
+<div class="cell" data-original.code="hasBoth <- rowSums(Me) > 0 &amp; rowSums(Un) > 0">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>hasBoth <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(Me) <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="fu">rowSums</span>(Un) <span class="sc">&gt;</span> <span class="dv">0</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>You should check the table to get an understanding of how many CpGs fell into each category.</p>
-<div class="cell">
+<div class="cell" data-original.code="table(hasCoverage, hasBoth)">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(hasCoverage, hasBoth)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Now you can filter your DGEList for the desired CpGs to test in downstream analysis.</p>
-<div class="cell">
+<div class="cell" data-original.code="y <- yall[hasCoverage &amp; hasBoth,,keep.lib.sizes=FALSE]">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> yall[hasCoverage <span class="sc">&amp;</span> hasBoth,,keep.lib.sizes<span class="ot">=</span><span class="cn">FALSE</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We need to calculate the actual library sizes since the reads are divides into the Un and Me categories.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;TotalLibSize <- 0.5 * y$samples$lib.size[y$samples$methylation == &quot;Me&quot;] + &quot;,&quot;                0.5 * y$samples$lib.size[y$samples$methylation == &quot;Un&quot;]&quot;,&quot;&quot;,&quot;y$samples$lib.size <- rep(TotalLibSize, each = 2)&quot;]">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>TotalLibSize <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> y<span class="sc">$</span>samples<span class="sc">$</span>lib.size[y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Me"</span>] <span class="sc">+</span> </span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                <span class="fl">0.5</span> <span class="sc">*</span> y<span class="sc">$</span>samples<span class="sc">$</span>lib.size[y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Un"</span>]</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -397,7 +397,7 @@ V1 V2 V3 V4 V5 V6
 <h2 class="anchored" data-anchor-id="quality-control">Quality Control</h2>
 <p>To observe the methylation/coverage distributions for a given sample we can plot histograms of each sample.</p>
 <p>You can look at the sample distribution for coverage to see if there might be any max coverage you wish to filter for. This might be indicated by a secondary peak at the high coverage ranges.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;Me <- y$counts[, y$samples$methylation == &quot;Me&quot;]&quot;,&quot;Un <- y$counts[, y$samples$methylation == &quot;Un&quot;]&quot;,&quot;Coverage <- Me + Un&quot;,&quot;&quot;,&quot;par(mfrow = c(2, 3))&quot;,&quot;for (i in md$Source) {&quot;,&quot;  hist(Me/Coverage, breaks = 100, main = i)&quot;,&quot;}&quot;,&quot;&quot;,&quot;par(mfrow = c(2, 3))&quot;,&quot;for (i in md$Source) {&quot;,&quot;  hist(log10(Coverage), breaks = 100, main = i)&quot;,&quot;}&quot;]">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Me <span class="ot">&lt;-</span> y<span class="sc">$</span>counts[, y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Me"</span>]</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>Un <span class="ot">&lt;-</span> y<span class="sc">$</span>counts[, y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Un"</span>]</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>Coverage <span class="ot">&lt;-</span> Me <span class="sc">+</span> Un</span>
@@ -425,7 +425,7 @@ V1 V2 V3 V4 V5 V6
 </figure>
 </div>
 <p>To observe sample concordance you can use the <code>plot_cor_pairs</code> function in the <code>coriell</code> package.</p>
-<div class="cell">
+<div class="cell" data-original.code="coriell::plot_cor_pairs(Me/Coverage, cex_labels = 1)">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>coriell<span class="sc">::</span><span class="fu">plot_cor_pairs</span>(Me<span class="sc">/</span>Coverage, <span class="at">cex_labels =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><img src="images/concordance-meth.png" class="img-fluid"></p>
@@ -433,14 +433,14 @@ V1 V2 V3 V4 V5 V6
 <section id="data-exploration" class="level2">
 <h2 class="anchored" data-anchor-id="data-exploration">Data Exploration</h2>
 <p>The data can be explored by generating PCA plots of the methylation level in the M-value format. More information of the M-value can be found <a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-587">“here”</a>. An M-value is calculated by taking the log of the ratio of methylated and unmethylated C’s. This is equivalent to the difference between methylated to the difference between methylated and unmethylated C’s on the log-scale. A prior count of 2 is added to avoid taking the log of zero.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;Me <- y$counts[, y$samples$methylation == &quot;Me&quot;]&quot;,&quot;Un <- y$counts[, y$samples$methylation == &quot;Un&quot;]&quot;,&quot;M <- log2(Me + 2) - log2(Un + 2)&quot;,&quot;colnames(M) <- md$Source&quot;]">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>Me <span class="ot">&lt;-</span> y<span class="sc">$</span>counts[, y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Me"</span>]</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>Un <span class="ot">&lt;-</span> y<span class="sc">$</span>counts[, y<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Un"</span>]</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">log2</span>(Me <span class="sc">+</span> <span class="dv">2</span>) <span class="sc">-</span> <span class="fu">log2</span>(Un <span class="sc">+</span> <span class="dv">2</span>)</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(M) <span class="ot">&lt;-</span> md<span class="sc">$</span>Source</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We can now use these M-values to generate a PCA biplot using the <code>PCAtools</code> package.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;pca <- PCAtools::pca(&quot;,&quot;  M,&quot;,&quot;  metadata = md&quot;,&quot;)&quot;,&quot;&quot;,&quot;PCAtools::biplot(&quot;,&quot;  pca,&quot;,&quot;  colby = &quot;Group&quot;,&quot;,&quot;  title = &quot;Principal Component Analysis of the M-values&quot;&quot;,&quot;)&quot;]">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> PCAtools<span class="sc">::</span><span class="fu">pca</span>(</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  M,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">metadata =</span> md</span>
@@ -454,7 +454,7 @@ V1 V2 V3 V4 V5 V6
 </div>
 <p><img src="images/PCA_methylation.png" class="img-fluid"></p>
 <p>It might be of interest to observe the sample to sample distances as well.</p>
-<div class="cell">
+<div class="cell" data-original.code="coriell::plot_dist(M, metadata = md[, &quot;Group&quot;, drop = FALSE])">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>coriell<span class="sc">::</span><span class="fu">plot_dist</span>(M, <span class="at">metadata =</span> md[, <span class="st">"Group"</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><img src="images/mval-dist.png" class="img-fluid"></p>
@@ -464,7 +464,7 @@ V1 V2 V3 V4 V5 V6
 <p>One aim of this study is to identify differentially methylated (DM) loci between the different cell populations. In edgeR, this can be done by fitting linear models under a specified design matrix and testing for corresponding coefficients or contrasts. A basic sample-level design matrix can be made as follows.</p>
 <p>We then expand this to the full design which models sample and methylation effects.</p>
 <p>The first six columns represent the sample coverage effects. The last three columns represent the methylation levels (in logit units) in the three groups.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;designSL <- model.matrix(~0+Group, data=md)&quot;,&quot;design <- edgeR::modelMatrixMeth(designSL)&quot;]">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>designSL <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span><span class="dv">0</span><span class="sc">+</span>Group, <span class="at">data=</span>md)</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>design <span class="ot">&lt;-</span> edgeR<span class="sc">::</span><span class="fu">modelMatrixMeth</span>(designSL)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -472,15 +472,15 @@ V1 V2 V3 V4 V5 V6
 <section id="differential-methylation-analysis-at-cpg-loci" class="level2">
 <h2 class="anchored" data-anchor-id="differential-methylation-analysis-at-cpg-loci">Differential methylation analysis at CpG loci</h2>
 <p>For simplicity, we only consider the CpG methylation in chromosome 1. We subset the coverage files so that they only contain methylation information of the first chromosome.</p>
-<div class="cell">
+<div class="cell" data-original.code="y1 <- y[y$genes$Chr==1,]">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>y1 <span class="ot">&lt;-</span> y[y<span class="sc">$</span>genes<span class="sc">$</span>Chr<span class="sc">==</span><span class="dv">1</span>,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Then we proceed to testing for differentially methylated CpG sites between different groups. We fit quasi NB GLM for all the CpG loci using the glmQLFit function.</p>
-<div class="cell">
+<div class="cell" data-original.code="fit <- glmQLFit(y1, design)">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glmQLFit</span>(y1, design)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We identify differentially methylated CpG loci between the 40-45 and 60-65<ce><bc>m group using the likelihood-ratio test. The contrast corresponding to this comparison is constructed using the makeContrasts function.</bc></ce></p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;contr <- makeContrasts(Group60vs40 = Group60um - Group40um, levels=design)&quot;,&quot;qlf <- glmQLFTest(fit, contrast=contr)&quot;]">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>contr <span class="ot">&lt;-</span> <span class="fu">makeContrasts</span>(<span class="at">Group60vs40 =</span> Group60um <span class="sc">-</span> Group40um, <span class="at">levels=</span>design)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>qlf <span class="ot">&lt;-</span> <span class="fu">glmQLFTest</span>(fit, <span class="at">contrast=</span>contr)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -498,7 +498,7 @@ Levels      Group60vs40
   Group50um           0
   Group60um           1</code></pre>
 <p>We could also make multiple contrasts in one go and then select the contrast we wish to use like this.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;contr <- makeContrasts(&quot;,&quot;  Group60vs40 = Group60um - Group40um,&quot;,&quot;  Group50vs40 = Group50um - Group40um, &quot;,&quot;  levels=design&quot;,&quot;)&quot;,&quot;qlf <- glmQLFTest(fit, contrast=contr[,&quot;Group60vs40&quot;])&quot;]">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>contr <span class="ot">&lt;-</span> <span class="fu">makeContrasts</span>(</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Group60vs40 =</span> Group60um <span class="sc">-</span> Group40um,</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Group50vs40 =</span> Group50um <span class="sc">-</span> Group40um, </span>
@@ -519,7 +519,7 @@ Levels      Group60vs40 Group50vs40
   Group50um           0           1
   Group60um           1           0</code></pre>
 <p>The top set of most significant DMRs can be examined with topTags. Here, positive log-fold changes represent CpG sites that have higher methylation level in the 60-65<ce><bc>m group com- pared to the 40-45<ce><bc>m group. Multiplicity correction is performed by applying the Benjamini- Hochberg method on the p-values, to control the false discovery rate (FDR).</bc></ce></bc></ce></p>
-<div class="cell">
+<div class="cell" data-original.code="topTags(qlf)">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">topTags</span>(qlf)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <pre><code>&gt; topTags(qlf)
@@ -536,7 +536,7 @@ Coefficient:  -1*Group40um 1*Group60um
 1-92943747    1  92943747  9.580566 2.358125 27.58701 1.539852e-07 0.0002302044
 1-36500213    1  36500213  9.957566 2.195456 27.49192 1.617172e-07 0.0002302044</code></pre>
 <p>The total number of DMRs in each direction at a FDR of 5% can be examined with <code>decideTests</code>.</p>
-<div class="cell">
+<div class="cell" data-original.code="summary(decideTests(qlf))">
 <div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">decideTests</span>(qlf))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <pre><code>&gt; summary(decideTests(qlf))
@@ -545,12 +545,12 @@ Down                          0
 NotSig                    13252
 Up                          983</code></pre>
 <p>The differential methylation results can be visualized using an MD plot. The difference of the M-value for each CpG site is plotted against the average abundance of that CpG site. Significantly DMRs at a FDR of 5% are highlighted.</p>
-<div class="cell">
+<div class="cell" data-original.code="plotMD(qlf)">
 <div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotMD</span>(qlf)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><img src="images/mdplot-meth.png" class="img-fluid"></p>
 <p>We can also plot volcanoes by calculating the difference in methylation of each group since log fold changes of these test might be hard to interpret as far as methylation levels go.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;Me <- y1$counts[,y1$samples$methylation == &quot;Me&quot;]&quot;,&quot;Un <- y1$counts[,y1$samples$methylation == &quot;Un&quot;]&quot;,&quot;Coverage <- Me + Un&quot;,&quot;Beta <- Me/Coverage&quot;,&quot;colnames(Beta) <- rownames(md)&quot;,&quot;&quot;,&quot;contr <- makeContrasts(&quot;,&quot;  Group60vs40 = Group60um - Group40um,&quot;,&quot;  levels=designSL&quot;,&quot;)&quot;,&quot;contr <- limma::contrastAsCoef(designSL, contr)&quot;,&quot;group1Methylation <- rowMeans(Beta[,which(contr$design[,&quot;Group60vs40&quot;] > 0)])&quot;,&quot;group2Methylation <- rowMeans(Beta[,which(contr$design[,&quot;Group60vs40&quot;] < 0)])&quot;,&quot;diffMethylation <- group1Methylation - group2Methylation&quot;,&quot;&quot;,&quot;dataframe <- coriell::edger_to_df(qlf)&quot;,&quot;dataframe$group1 <- group1Methylation&quot;,&quot;dataframe$group2 <- group2Methylation&quot;,&quot;dataframe$diffmeth <- diffMethylation&quot;]">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>Me <span class="ot">&lt;-</span> y1<span class="sc">$</span>counts[,y1<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Me"</span>]</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>Un <span class="ot">&lt;-</span> y1<span class="sc">$</span>counts[,y1<span class="sc">$</span>samples<span class="sc">$</span>methylation <span class="sc">==</span> <span class="st">"Un"</span>]</span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>Coverage <span class="ot">&lt;-</span> Me <span class="sc">+</span> Un</span>
@@ -572,7 +572,7 @@ Up                          983</code></pre>
 <span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>dataframe<span class="sc">$</span>diffmeth <span class="ot">&lt;-</span> diffMethylation</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Using these values we can plot a volcano plot using the <code>coriell</code> package.</p>
-<div class="cell">
+<div class="cell" data-original.code="[&quot;coriell::plot_volcano(dataframe, x = &quot;diffmeth&quot;, y = &quot;FDR&quot;, lfc = 0, fdr = 0.05) +&quot;,&quot;  coord_cartesian(xlim = c(-1,1))&quot;]">
 <div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>coriell<span class="sc">::</span><span class="fu">plot_volcano</span>(dataframe, <span class="at">x =</span> <span class="st">"diffmeth"</span>, <span class="at">y =</span> <span class="st">"FDR"</span>, <span class="at">lfc =</span> <span class="dv">0</span>, <span class="at">fdr =</span> <span class="fl">0.05</span>) <span class="sc">+</span></span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
